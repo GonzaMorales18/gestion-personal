@@ -6587,9 +6587,9 @@ function exportarCSV() {
       r.tipo || '',
       `"${(r.descripcion || r.ticker || '').replace(/"/g, '""')}"`,
       r.cantidad || 0,
-      Math.round(r.precioPromCompra || 0),
+      Number((r.precioPromCompra || 0).toFixed(4)),
       Number((r.precioPromUSD || 0).toFixed(4)),
-      Math.round(r.costoTotalARS || 0),
+      Number((r.costoTotalARS || 0).toFixed(2)),
       Number((r.costoTotalUSD || 0).toFixed(2))
     ].join(','));
     const csv  = [cabecera.join(','), ...filas].join('\n');
@@ -10312,6 +10312,39 @@ function getPrecioUSD(activo) {
   return ars / usdRate;
 }
 
+// Formateador inteligente para precios unitarios de compra y cotización actual
+function formatearPrecioUnitario(val, moneda = 'ARS') {
+  if (val == null || val === '' || isNaN(val)) return '—';
+  const num = Number(val);
+  const esUSD = moneda === 'USD' || moneda === 'U$S';
+  const prefix = esUSD ? 'U$S ' : '$';
+  if (num === 0) return esUSD ? 'U$S 0.00' : '$0';
+
+  const abs = Math.abs(num);
+  let minDec = 2;
+  let maxDec = 2;
+
+  if (abs < 1) {
+    // Para valores sub-unidad (ej: centavos de dólar, micro-cotizaciones)
+    minDec = 2;
+    maxDec = 4;
+  } else if (abs < 100) {
+    // Para cuotapartes de fondos (FCI), bonos o activos de bajo valor unitario
+    minDec = 2;
+    // Si tiene más de 2 decimales significativos (ej: 26.324815), mostrar hasta 4 decimales
+    maxDec = ((abs * 100) % 1 > 0.001) ? 4 : 2;
+  } else {
+    // Para valores >= 100 (acciones, CEDEARs de alto valor, bonos en miles)
+    const tieneDec = (abs % 1) > 0.001;
+    minDec = tieneDec ? 2 : 0;
+    maxDec = tieneDec ? 2 : 0;
+  }
+
+  const locale = esUSD ? 'en-US' : 'es-AR';
+  return prefix + num.toLocaleString(locale, { minimumFractionDigits: minDec, maximumFractionDigits: maxDec });
+}
+window.formatearPrecioUnitario = formatearPrecioUnitario;
+
 function renderCotizacionesBadge() {
   const el = document.getElementById('ah-cotizaciones');
   if (!el) return;
@@ -12307,6 +12340,8 @@ function renderTablaAhorros() {
     const sinPrecio = tipoRequiereTicker(a.tipo) && !precioARS;
     const fmtARS = v => v != null ? '$' + Math.round(v).toLocaleString('es-AR') : '<span class="text-slate-500">—</span>';
     const fmtUSD = v => v != null ? 'U$S ' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '<span class="text-slate-500">—</span>';
+    const fmtPrecioARS = v => v != null ? formatearPrecioUnitario(v, 'ARS') : '<span class="text-slate-500">—</span>';
+    const fmtPrecioUSD = v => v != null ? formatearPrecioUnitario(v, 'USD') : '<span class="text-slate-500">—</span>';
 
     let nombreActivo = '';
     let badgeTicker = '';
@@ -12450,17 +12485,17 @@ function renderTablaAhorros() {
         </td>
         <td class="px-2 py-2.5 text-xs text-right mono font-bold text-white whitespace-nowrap">${a.cantidad.toLocaleString('es-AR',{maximumFractionDigits:8})}</td>
         <td class="px-2 py-2.5 text-xs text-right mono whitespace-nowrap">
-          <div class="font-bold text-slate-300">${fmtARS(a.precioPromCompra)}</div>
-          <div class="text-[9px] text-emerald-400/80 font-bold">${fmtUSD(a.precioPromUSD)}</div>
+          <div class="font-bold text-slate-300" title="${a.precioPromCompra != null ? '$' + a.precioPromCompra : ''}">${fmtPrecioARS(a.precioPromCompra)}</div>
+          <div class="text-[9px] text-emerald-400/80 font-bold" title="${a.precioPromUSD != null ? 'U$S ' + a.precioPromUSD : ''}">${fmtPrecioUSD(a.precioPromUSD)}</div>
         </td>
         <td class="px-2 py-2.5 text-xs text-right mono whitespace-nowrap">
           <div class="flex items-center justify-end gap-1.5">
-            <span class="font-bold text-slate-200">${fmtARS(precioARS)}</span>
+            <span class="font-bold text-slate-200" title="${precioARS != null ? '$' + precioARS : ''}">${fmtPrecioARS(precioARS)}</span>
             <button type="button" onclick="abrirModalPrecioManualActivo('${safeKey}')" title="Modificar precio manualmente" class="text-slate-500 hover:text-violet-300 opacity-60 hover:opacity-100 transition-opacity">
               <i class="fas fa-pencil-alt text-[8.5px]"></i>
             </button>
           </div>
-          <div class="text-[9px] text-emerald-400/80 font-bold">${fmtUSD(precioUSD)}</div>
+          <div class="text-[9px] text-emerald-400/80 font-bold" title="${precioUSD != null ? 'U$S ' + precioUSD : ''}">${fmtPrecioUSD(precioUSD)}</div>
           <div class="mt-1 flex justify-end">
             ${syncBadgeHtml}
           </div>
@@ -12711,7 +12746,7 @@ function mostrarModalFallidos(items) {
               ${plat ? `<span class="text-[10px] text-emerald-400 font-normal truncate">(${plat})</span>` : ''}
             </p>
             <p class="text-[10px] text-slate-400 mt-0.5">
-              ${activo ? `P. Compra: <span class="mono">${esUSD ? 'U$S ' + Number(activo.precioPromUSD||0).toFixed(2) : '$' + Math.round(activo.precioPromCompra||0).toLocaleString('es-AR')}</span>` : ''}
+              ${activo ? `P. Compra: <span class="mono">${formatearPrecioUnitario(esUSD ? activo.precioPromUSD : activo.precioPromCompra, esUSD ? 'USD' : 'ARS')}</span>` : ''}
               ${manual?.fecha ? ` · Último: <span class="mono text-sky-300">${manual.moneda === 'USD' ? 'U$S ' : '$'}${manual.precio}</span>` : ''}
             </p>
           </div>
@@ -12808,7 +12843,7 @@ function abrirModalPrecioManualActivo(safeKey) {
       <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-800 text-xs space-y-1.5">
         <div class="flex justify-between items-center text-slate-300">
           <span>Precio prom. compra:</span>
-          <span class="mono font-bold text-white">${esUSD ? 'U$S ' + Number(activo.precioPromUSD||0).toFixed(2) : '$' + Math.round(activo.precioPromCompra||0).toLocaleString('es-AR')}</span>
+          <span class="mono font-bold text-white">${formatearPrecioUnitario(esUSD ? activo.precioPromUSD : activo.precioPromCompra, esUSD ? 'USD' : 'ARS')}</span>
         </div>
         ${manual?.fecha ? `
         <div class="flex justify-between items-center text-slate-400 text-[11px]">
@@ -12956,7 +12991,7 @@ async function buscarTicker() {
     cotizaciones.tickers[ticker] = precio;
     const pct = item.pct_change != null ? ` (${item.pct_change >= 0 ? '+' : ''}${item.pct_change.toFixed(2)}%)` : '';
     if (status) {
-      status.textContent = `✓ ${tipo} ${ticker}: $${Math.round(precio).toLocaleString('es-AR')} ARS${pct}`;
+      status.textContent = `✓ ${tipo} ${ticker}: ${formatearPrecioUnitario(precio, 'ARS')}${pct}`;
       status.className   = 'text-[11px] mono px-1 text-green-400 font-bold';
     }
     document.getElementById('ah-precio-manual').value = precio;
@@ -12991,7 +13026,7 @@ async function buscarTicker() {
   const precio = cotizaciones.tickers[ticker];
   if (precio) {
     if (status) {
-      status.textContent = `✓ Precio: $${Math.round(precio).toLocaleString('es-AR')} ARS`;
+      status.textContent = `✓ Precio: ${formatearPrecioUnitario(precio, 'ARS')}`;
       status.className   = 'text-[11px] mono px-1 text-green-400 font-bold';
     }
     document.getElementById('ah-precio-manual').value = precio;
@@ -13857,9 +13892,9 @@ function renderTablaOperaciones() {
     const badgeMon   = op.moneda === 'USD' ? '<span class="ml-1 px-1 py-0.2 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 rounded text-[8px] font-black mono">USD</span>' : '';
     const tickerBadge = op.ticker ? `<span class="ml-1.5 px-1.5 py-0.5 bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 rounded text-[9px] font-black mono">${op.ticker.toUpperCase()}</span>${badgeMon}` : (badgeMon);
 
-    const precioARSStr = fmtARS(op.precio);
+    const precioARSStr = formatearPrecioUnitario(op.precio, 'ARS');
     const precioUSDVal = op.precioUSD || 0;
-    const precioUSDStr = fmtUSD(precioUSDVal);
+    const precioUSDStr = precioUSDVal > 0 ? formatearPrecioUnitario(precioUSDVal, 'USD') : '<span class="text-slate-500">—</span>';
     const totalARSStr  = fmtARS(op.totalARS);
     const totalUSDVal  = op.totalUSD || 0;
     const totalUSDStr  = totalUSDVal > 0 ? ('U$S ' + totalUSDVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '<span class="text-slate-500">—</span>';
