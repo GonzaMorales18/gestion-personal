@@ -991,7 +991,8 @@
   html.light-mode .bg-blue-900\/20,
   html.light-mode .bg-blue-950\/35 { background-color: rgba(59, 130, 246, 0.10) !important; border-color: rgba(59, 130, 246, 0.25) !important; }
   html.light-mode .bg-indigo-900\/50,
-  html.light-mode .bg-indigo-900\/20 { background-color: rgba(99, 102, 241, 0.10) !important; border-color: rgba(99, 102, 241, 0.25) !important; }
+  html.light-mode .bg-indigo-900\/20,
+  html.light-mode .bg-indigo-950\/35 { background-color: rgba(99, 102, 241, 0.10) !important; border-color: rgba(99, 102, 241, 0.25) !important; }
   html.light-mode .bg-violet-900\/50,
   html.light-mode .bg-violet-900\/20,
   html.light-mode .bg-violet-950\/35,
@@ -2697,27 +2698,33 @@
                   <div class="chart-wrapper">
                     <canvas id="chartGastosRecurrentesPie" class="max-h-[180px]"></canvas>
                     <div class="chart-center-label" id="center-recurrentes">
-                      <p class="text-[9px] text-slate-500 uppercase tracking-widest">Recurrentes</p>
+                      <p id="center-recurrentes-lbl" class="text-[9px] text-slate-500 uppercase tracking-widest">Recurrentes</p>
                       <p id="center-recurrentes-val" class="text-base font-black text-indigo-300 mono">0%</p>
                     </div>
                   </div>
                   <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-indigo-950/35 border border-indigo-500/30 rounded-xl p-3">
-                      <div class="flex items-center justify-between mb-1">
-                        <span class="text-[9px] font-black text-indigo-300 uppercase tracking-wider">🔄 Recurrentes</span>
-                        <span id="card-rec-pct" class="text-[9px] font-black mono text-indigo-400">0%</span>
+                    <label id="card-gastos-rec-wrap" for="chk-gastos-rec" class="block bg-indigo-950/35 border border-indigo-500/30 hover:border-indigo-400/60 rounded-xl p-3 cursor-pointer select-none transition-all duration-200" title="Tildá o destildá para filtrar Gastos Recurrentes en los gráficos">
+                      <div class="flex items-center justify-between gap-1.5 mb-1">
+                        <span class="flex items-center gap-1.5 min-w-0">
+                          <input type="checkbox" id="chk-gastos-rec" checked autocomplete="off" onchange="toggleRecVarFilter('gastos', 'rec', this.checked)" class="w-3.5 h-3.5 rounded accent-indigo-500 cursor-pointer shrink-0">
+                          <span class="text-[9px] font-black text-indigo-300 uppercase tracking-wider truncate">🔄 Recurrentes</span>
+                        </span>
+                        <span id="card-rec-pct" class="text-[9px] font-black mono text-indigo-400 shrink-0">0%</span>
                       </div>
                       <p id="card-rec-monto" class="text-sm font-black text-white mono">$0</p>
                       <p id="card-rec-count" class="text-[9px] font-bold text-slate-400 mt-0.5">0 gastos</p>
-                    </div>
-                    <div class="bg-rose-950/35 border border-rose-500/30 rounded-xl p-3">
-                      <div class="flex items-center justify-between mb-1">
-                        <span class="text-[9px] font-black text-rose-300 uppercase tracking-wider">⚡ Variables</span>
-                        <span id="card-var-pct" class="text-[9px] font-black mono text-rose-400">0%</span>
+                    </label>
+                    <label id="card-gastos-var-wrap" for="chk-gastos-var" class="block bg-rose-950/35 border border-rose-500/30 hover:border-rose-400/60 rounded-xl p-3 cursor-pointer select-none transition-all duration-200" title="Tildá o destildá para filtrar Gastos Variables en los gráficos">
+                      <div class="flex items-center justify-between gap-1.5 mb-1">
+                        <span class="flex items-center gap-1.5 min-w-0">
+                          <input type="checkbox" id="chk-gastos-var" checked autocomplete="off" onchange="toggleRecVarFilter('gastos', 'var', this.checked)" class="w-3.5 h-3.5 rounded accent-rose-500 cursor-pointer shrink-0">
+                          <span class="text-[9px] font-black text-rose-300 uppercase tracking-wider truncate">⚡ Variables</span>
+                        </span>
+                        <span id="card-var-pct" class="text-[9px] font-black mono text-rose-400 shrink-0">0%</span>
                       </div>
                       <p id="card-var-monto" class="text-sm font-black text-white mono">$0</p>
                       <p id="card-var-count" class="text-[9px] font-bold text-slate-400 mt-0.5">0 gastos</p>
-                    </div>
+                    </label>
                   </div>
                   <div class="pt-3 border-t border-slate-800/80">
                     <div class="flex items-center justify-between mb-2">
@@ -2763,27 +2770,33 @@
                   <div class="chart-wrapper">
                     <canvas id="chartIngresosRecurrentesPie" class="max-h-[180px]"></canvas>
                     <div class="chart-center-label" id="center-ing-recurrentes">
-                      <p class="text-[9px] text-slate-500 uppercase tracking-widest">Recurrentes</p>
+                      <p id="center-ing-recurrentes-lbl" class="text-[9px] text-slate-500 uppercase tracking-widest">Recurrentes</p>
                       <p id="center-ing-recurrentes-val" class="text-base font-black text-emerald-300 mono">0%</p>
                     </div>
                   </div>
                   <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-emerald-950/35 border border-emerald-500/30 rounded-xl p-3">
-                      <div class="flex items-center justify-between mb-1">
-                        <span class="text-[9px] font-black text-emerald-300 uppercase tracking-wider">🔄 Recurrentes</span>
-                        <span id="card-ing-rec-pct" class="text-[9px] font-black mono text-emerald-400">0%</span>
+                    <label id="card-ingresos-rec-wrap" for="chk-ingresos-rec" class="block bg-emerald-950/35 border border-emerald-500/30 hover:border-emerald-400/60 rounded-xl p-3 cursor-pointer select-none transition-all duration-200" title="Tildá o destildá para filtrar Ingresos Recurrentes en los gráficos">
+                      <div class="flex items-center justify-between gap-1.5 mb-1">
+                        <span class="flex items-center gap-1.5 min-w-0">
+                          <input type="checkbox" id="chk-ingresos-rec" checked autocomplete="off" onchange="toggleRecVarFilter('ingresos', 'rec', this.checked)" class="w-3.5 h-3.5 rounded accent-emerald-500 cursor-pointer shrink-0">
+                          <span class="text-[9px] font-black text-emerald-300 uppercase tracking-wider truncate">🔄 Recurrentes</span>
+                        </span>
+                        <span id="card-ing-rec-pct" class="text-[9px] font-black mono text-emerald-400 shrink-0">0%</span>
                       </div>
                       <p id="card-ing-rec-monto" class="text-sm font-black text-white mono">$0</p>
                       <p id="card-ing-rec-count" class="text-[9px] font-bold text-slate-400 mt-0.5">0 ingresos</p>
-                    </div>
-                    <div class="bg-cyan-950/35 border border-cyan-500/30 rounded-xl p-3">
-                      <div class="flex items-center justify-between mb-1">
-                        <span class="text-[9px] font-black text-cyan-300 uppercase tracking-wider">⚡ Variables</span>
-                        <span id="card-ing-var-pct" class="text-[9px] font-black mono text-cyan-400">0%</span>
+                    </label>
+                    <label id="card-ingresos-var-wrap" for="chk-ingresos-var" class="block bg-cyan-950/35 border border-cyan-500/30 hover:border-cyan-400/60 rounded-xl p-3 cursor-pointer select-none transition-all duration-200" title="Tildá o destildá para filtrar Ingresos Variables en los gráficos">
+                      <div class="flex items-center justify-between gap-1.5 mb-1">
+                        <span class="flex items-center gap-1.5 min-w-0">
+                          <input type="checkbox" id="chk-ingresos-var" checked autocomplete="off" onchange="toggleRecVarFilter('ingresos', 'var', this.checked)" class="w-3.5 h-3.5 rounded accent-cyan-500 cursor-pointer shrink-0">
+                          <span class="text-[9px] font-black text-cyan-300 uppercase tracking-wider truncate">⚡ Variables</span>
+                        </span>
+                        <span id="card-ing-var-pct" class="text-[9px] font-black mono text-cyan-400 shrink-0">0%</span>
                       </div>
                       <p id="card-ing-var-monto" class="text-sm font-black text-white mono">$0</p>
                       <p id="card-ing-var-count" class="text-[9px] font-bold text-slate-400 mt-0.5">0 ingresos</p>
-                    </div>
+                    </label>
                   </div>
                   <div class="pt-3 border-t border-slate-800/80">
                     <div class="flex items-center justify-between mb-2">
@@ -6055,6 +6068,11 @@ let chartRecurrentesPieInst = null;
 let chartRecurrentesBarInst = null;
 let chartIngresosRecurrentesPieInst = null;
 let chartIngresosRecurrentesBarInst = null;
+let ultimosDatosGraficos = [];
+const recVarFilters = {
+  gastos:   { rec: true, var: true },
+  ingresos: { rec: true, var: true }
+};
 
 // ─── PERSISTENCIA LOCAL DE RECURRENTES Y BACKUP CONCILIADOR ──────────────────
 function esValorRecurrente(val) {
@@ -7421,8 +7439,9 @@ function actualizarResumen(datos) {
 
 // ─── GRÁFICOS ─────────────────────────────────────────────────────────────────
 function actualizarGraficos(datos) {
+  ultimosDatosGraficos = Array.isArray(datos) ? datos : [];
   const cIng = {}, cGas = {};
-  datos.forEach(r => {
+  ultimosDatosGraficos.forEach(r => {
     const tipo = r[1], cat = r[3], monto = parseFloat(r[4]) || 0;
     if (tipo === 'Ingreso') cIng[cat] = (cIng[cat] || 0) + monto;
     else                    cGas[cat] = (cGas[cat] || 0) + monto;
@@ -7430,19 +7449,43 @@ function actualizarGraficos(datos) {
   renderTablaCategorias("tbody-cat-gastos",   cGas, false);
   renderTablaCategorias("tbody-cat-ingresos", cIng, true);
 
-  renderGastosRecurrentesChart(datos);
-  renderIngresosRecurrentesChart(datos);
-  renderBalanceTrend(datos);
+  renderGastosRecurrentesChart(ultimosDatosGraficos);
+  renderIngresosRecurrentesChart(ultimosDatosGraficos);
+  renderBalanceTrend(ultimosDatosGraficos);
 }
 
-function renderGastosRecurrentesChart(datos) {
+function syncRecVarCardsUI(tipo) {
+  const st = recVarFilters[tipo];
+  if (!st) return;
+  ['rec', 'var'].forEach(clave => {
+    const active = Boolean(st[clave]);
+    const chk = document.getElementById(`chk-${tipo}-${clave}`);
+    if (chk) chk.checked = active;
+    const wrap = document.getElementById(`card-${tipo}-${clave}-wrap`);
+    if (wrap) {
+      wrap.classList.toggle('opacity-45', !active);
+      wrap.classList.toggle('border-dashed', !active);
+    }
+  });
+}
+
+function toggleRecVarFilter(tipo, clave, forceVal) {
+  if (!recVarFilters[tipo] || !(clave in recVarFilters[tipo])) return;
+  const nextVal = (typeof forceVal === 'boolean') ? forceVal : !recVarFilters[tipo][clave];
+  recVarFilters[tipo][clave] = nextVal;
+  syncRecVarCardsUI(tipo);
+  if (tipo === 'gastos')   renderGastosRecurrentesChart(ultimosDatosGraficos);
+  if (tipo === 'ingresos') renderIngresosRecurrentesChart(ultimosDatosGraficos);
+}
+
+function renderRecVarCharts(datos, cfg) {
   let recTotal = 0, varTotal = 0;
   let recCount = 0, varCount = 0;
   const porMes = {};
   const catPorTipo = {};
 
-  datos.forEach(r => {
-    if (r[1] !== 'Gasto') return;
+  (datos || []).forEach(r => {
+    if (r[1] !== cfg.tipoDato) return;
     const monto = parseFloat(r[4]) || 0;
     if (monto <= 0) return;
     const esRec = esValorRecurrente(r[6]);
@@ -7469,120 +7512,234 @@ function renderGastosRecurrentesChart(datos) {
     }
   });
 
-  const totalGasto = recTotal + varTotal;
-  const pctRec = totalGasto > 0 ? Math.round((recTotal / totalGasto) * 100) : 0;
-  const pctVar = totalGasto > 0 ? (100 - pctRec) : 0;
+  syncRecVarCardsUI(cfg.tipoKey);
+  const showRec = Boolean(recVarFilters[cfg.tipoKey]?.rec);
+  const showVar = Boolean(recVarFilters[cfg.tipoKey]?.var);
+
+  const total = recTotal + varTotal;
+  const pctRec = total > 0 ? Math.round((recTotal / total) * 100) : 0;
+  const pctVar = total > 0 ? (100 - pctRec) : 0;
   const fmt = n => '$' + Math.abs(n).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
-  const badgeEl = document.getElementById('rec-var-badge');
-  const centerValEl = document.getElementById('center-recurrentes-val');
-  const cardRecPct = document.getElementById('card-rec-pct');
-  const cardRecMonto = document.getElementById('card-rec-monto');
-  const cardRecCount = document.getElementById('card-rec-count');
-  const cardVarPct = document.getElementById('card-var-pct');
-  const cardVarMonto = document.getElementById('card-var-monto');
-  const cardVarCount = document.getElementById('card-var-count');
+  const badgeEl = document.getElementById(cfg.badgeId);
+  const centerLblEl = document.getElementById(cfg.centerLblId);
+  const centerValEl = document.getElementById(cfg.centerValId);
+  const cardRecPct = document.getElementById(cfg.cardRecPctId);
+  const cardRecMonto = document.getElementById(cfg.cardRecMontoId);
+  const cardRecCount = document.getElementById(cfg.cardRecCountId);
+  const cardVarPct = document.getElementById(cfg.cardVarPctId);
+  const cardVarMonto = document.getElementById(cfg.cardVarMontoId);
+  const cardVarCount = document.getElementById(cfg.cardVarCountId);
 
-  if (badgeEl) badgeEl.textContent = `Recurrentes ${pctRec}% · Variables ${pctVar}%`;
-  if (centerValEl) centerValEl.textContent = `${pctRec}%`;
   if (cardRecPct) cardRecPct.textContent = `${pctRec}%`;
   if (cardRecMonto) cardRecMonto.textContent = fmt(recTotal);
-  if (cardRecCount) cardRecCount.textContent = `${recCount} gasto${recCount !== 1 ? 's' : ''}`;
+  if (cardRecCount) cardRecCount.textContent = `${recCount} ${cfg.unidad}${recCount !== 1 ? 's' : ''}`;
   if (cardVarPct) cardVarPct.textContent = `${pctVar}%`;
   if (cardVarMonto) cardVarMonto.textContent = fmt(varTotal);
-  if (cardVarCount) cardVarCount.textContent = `${varCount} gasto${varCount !== 1 ? 's' : ''}`;
+  if (cardVarCount) cardVarCount.textContent = `${varCount} ${cfg.unidad}${varCount !== 1 ? 's' : ''}`;
+
+  if (showRec && showVar) {
+    if (badgeEl) {
+      badgeEl.textContent = `Recurrentes ${pctRec}% · Variables ${pctVar}%`;
+      badgeEl.className = cfg.badgeBothClass;
+    }
+    if (centerLblEl) centerLblEl.textContent = 'Recurrentes';
+    if (centerValEl) {
+      centerValEl.textContent = `${pctRec}%`;
+      centerValEl.className = `text-base font-black ${cfg.recTextClass} mono`;
+    }
+  } else if (showRec) {
+    if (badgeEl) {
+      badgeEl.textContent = `Solo Recurrentes · ${pctRec}%`;
+      badgeEl.className = cfg.badgeRecClass;
+    }
+    if (centerLblEl) centerLblEl.textContent = 'Recurrentes';
+    if (centerValEl) {
+      centerValEl.textContent = `${pctRec}%`;
+      centerValEl.className = `text-base font-black ${cfg.recTextClass} mono`;
+    }
+  } else if (showVar) {
+    if (badgeEl) {
+      badgeEl.textContent = `Solo Variables · ${pctVar}%`;
+      badgeEl.className = cfg.badgeVarClass;
+    }
+    if (centerLblEl) centerLblEl.textContent = 'Variables';
+    if (centerValEl) {
+      centerValEl.textContent = `${pctVar}%`;
+      centerValEl.className = `text-base font-black ${cfg.varTextClass} mono`;
+    }
+  } else {
+    if (badgeEl) {
+      badgeEl.textContent = 'Sin selección';
+      badgeEl.className = 'text-[9px] font-black mono px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-400 border border-slate-700';
+    }
+    if (centerLblEl) centerLblEl.textContent = 'Sin filtro';
+    if (centerValEl) {
+      centerValEl.textContent = '—';
+      centerValEl.className = 'text-base font-black text-slate-500 mono';
+    }
+  }
 
   // 1. Gráfico Dona (Recurrentes vs Variables)
-  const pieCanvas = document.getElementById('chartGastosRecurrentesPie');
+  const pieCanvas = document.getElementById(cfg.pieCanvasId);
   if (pieCanvas) {
     const ctxPie = pieCanvas.getContext('2d');
-    if (chartRecurrentesPieInst instanceof Chart) chartRecurrentesPieInst.destroy();
+    const prevPie = cfg.getPieInst();
+    if (prevPie instanceof Chart) prevPie.destroy();
 
-    if (totalGasto <= 0) {
-      chartRecurrentesPieInst = new Chart(ctxPie, {
+    const visibleTotal = (showRec ? recTotal : 0) + (showVar ? varTotal : 0);
+    const pieLegendCfg = {
+      display: total > 0,
+      position: 'bottom',
+      onClick: (e, legendItem) => {
+        const key = legendItem.index === 0 ? 'rec' : 'var';
+        toggleRecVarFilter(cfg.tipoKey, key);
+      },
+      onHover: e => { if (e?.native?.target) e.native.target.style.cursor = 'pointer'; },
+      onLeave: e => { if (e?.native?.target) e.native.target.style.cursor = 'default'; },
+      labels: {
+        boxWidth: 8,
+        font: { size: 9, weight: 'bold', family: 'Space Grotesk' },
+        padding: 10,
+        color: '#94a3b8',
+        generateLabels: () => [
+          { text: '🔄 Recurrentes', fillStyle: cfg.recColor, strokeStyle: cfg.recColor, lineWidth: 0, fontColor: '#94a3b8', hidden: !showRec, index: 0 },
+          { text: '⚡ Variables',   fillStyle: cfg.varColor, strokeStyle: cfg.varColor, lineWidth: 0, fontColor: '#94a3b8', hidden: !showVar, index: 1 }
+        ]
+      }
+    };
+
+    if (total <= 0 || visibleTotal <= 0) {
+      cfg.setPieInst(new Chart(ctxPie, {
         type: 'doughnut',
         data: {
-          labels: ['Sin gastos en el período'],
+          labels: [total <= 0 ? cfg.sinDatosPeriodoLabel : 'Sin selección'],
           datasets: [{ data: [1], backgroundColor: ['#1e293b'], borderWidth: 0 }]
         },
-        options: { cutout: '72%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
-      });
+        options: {
+          cutout: '72%',
+          plugins: {
+            legend: pieLegendCfg,
+            tooltip: { enabled: false }
+          }
+        }
+      }));
     } else {
-      chartRecurrentesPieInst = new Chart(ctxPie, {
+      const pieLabels = [];
+      const pieData = [];
+      const pieBg = [];
+      const pieHover = [];
+      if (showRec && recTotal > 0) {
+        pieLabels.push('🔄 Recurrentes');
+        pieData.push(recTotal);
+        pieBg.push(cfg.recColor);
+        pieHover.push(cfg.recHover);
+      }
+      if (showVar && varTotal > 0) {
+        pieLabels.push('⚡ Variables');
+        pieData.push(varTotal);
+        pieBg.push(cfg.varColor);
+        pieHover.push(cfg.varHover);
+      }
+
+      cfg.setPieInst(new Chart(ctxPie, {
         type: 'doughnut',
         data: {
-          labels: ['🔄 Recurrentes', '⚡ Variables'],
+          labels: pieLabels,
           datasets: [{
-            data: [recTotal, varTotal],
-            backgroundColor: ['#6366f1', '#f43f5e'],
-            hoverBackgroundColor: ['#818cf8', '#fb7185'],
+            data: pieData,
+            backgroundColor: pieBg,
+            hoverBackgroundColor: pieHover,
             borderWidth: 0
           }]
         },
         options: {
           cutout: '72%',
           plugins: {
-            legend: {
-              position: 'bottom',
-              labels: { boxWidth: 8, font: { size: 9, weight: 'bold', family: 'Space Grotesk' }, padding: 10, color: '#94a3b8' }
-            },
+            legend: pieLegendCfg,
             tooltip: {
               callbacks: {
                 label: ctx => {
                   const val = ctx.raw || 0;
-                  const pct = totalGasto ? ((val / totalGasto) * 100).toFixed(1) : 0;
-                  return ` $${val.toLocaleString('es-AR', { maximumFractionDigits: 0 })} (${pct}%)`;
+                  const pct = total ? ((val / total) * 100).toFixed(1) : 0;
+                  return (showRec && showVar)
+                    ? ` $${val.toLocaleString('es-AR', { maximumFractionDigits: 0 })} (${pct}%)`
+                    : ` $${val.toLocaleString('es-AR', { maximumFractionDigits: 0 })} (${pct}% del total)`;
                 }
               }
             }
           }
         }
-      });
+      }));
     }
   }
 
-  // 2. Gráfico de Barras Apiladas (Por mes si hay varios meses, o por Categoría si es un solo mes)
-  const barCanvas = document.getElementById('chartGastosRecurrentesBar');
-  const barTitleEl = document.getElementById('chartRecurrentesBarTitle');
+  // 2. Gráfico de Barras Dinámico (Por mes si hay varios meses, o Top 7 Categorías activas si es un solo mes)
+  const barCanvas = document.getElementById(cfg.barCanvasId);
+  const barTitleEl = document.getElementById(cfg.barTitleId);
   if (!barCanvas) return;
   const ctxBar = barCanvas.getContext('2d');
-  if (chartRecurrentesBarInst instanceof Chart) chartRecurrentesBarInst.destroy();
+  const prevBar = cfg.getBarInst();
+  if (prevBar instanceof Chart) prevBar.destroy();
 
   const mesKeys = Object.keys(porMes).sort();
   const mesNombres = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+  const filtroLabel = (showRec && showVar)
+    ? 'Recurrentes vs. Variables'
+    : showRec
+      ? 'Solo Recurrentes'
+      : showVar
+        ? 'Solo Variables'
+        : 'Sin selección';
 
   let labels = [];
   let dataRec = [];
   let dataVar = [];
 
   if (mesKeys.length > 1) {
-    if (barTitleEl) barTitleEl.textContent = 'Evolución Mensual: Recurrentes vs. Variables';
-    mesKeys.slice(-12).forEach(k => {
-      const [y, m] = k.split('-');
-      labels.push(`${mesNombres[parseInt(m) - 1]} ${String(y).slice(-2)}`);
-      dataRec.push(porMes[k].rec);
-      dataVar.push(porMes[k].var);
-    });
+    if (barTitleEl) barTitleEl.textContent = `Evolución Mensual: ${filtroLabel}`;
+    const activeMesKeys = mesKeys
+      .filter(k => ((showRec ? porMes[k].rec : 0) + (showVar ? porMes[k].var : 0)) > 0)
+      .slice(-12);
+
+    if (activeMesKeys.length === 0) {
+      labels = [(!showRec && !showVar) ? 'Sin selección' : 'Sin datos'];
+      dataRec = [0];
+      dataVar = [0];
+    } else {
+      activeMesKeys.forEach(k => {
+        const [y, m] = k.split('-');
+        labels.push(`${mesNombres[parseInt(m) - 1]} ${String(y).slice(-2)}`);
+        dataRec.push(showRec ? porMes[k].rec : 0);
+        dataVar.push(showVar ? porMes[k].var : 0);
+      });
+    }
   } else {
-    if (barTitleEl) barTitleEl.textContent = 'Desglose por Categoría: Recurrentes vs. Variables';
+    if (barTitleEl) barTitleEl.textContent = `Desglose por Categoría: ${filtroLabel}`;
     const topCats = Object.entries(catPorTipo)
-      .sort((a, b) => (b[1].rec + b[1].var) - (a[1].rec + a[1].var))
+      .map(([cat, vals]) => {
+        const activeVal = (showRec ? vals.rec : 0) + (showVar ? vals.var : 0);
+        return [cat, vals, activeVal];
+      })
+      .filter(([, , activeVal]) => activeVal > 0)
+      .sort((a, b) => b[2] - a[2])
       .slice(0, 7);
 
     if (topCats.length === 0) {
-      labels = ['Sin datos'];
+      labels = [(!showRec && !showVar) ? 'Sin selección' : 'Sin datos'];
       dataRec = [0];
       dataVar = [0];
     } else {
       topCats.forEach(([cat, vals]) => {
         labels.push(cat.length > 12 ? cat.slice(0, 11) + '…' : cat);
-        dataRec.push(vals.rec);
-        dataVar.push(vals.var);
+        dataRec.push(showRec ? vals.rec : 0);
+        dataVar.push(showVar ? vals.var : 0);
       });
     }
   }
 
-  chartRecurrentesBarInst = new Chart(ctxBar, {
+  cfg.setBarInst(new Chart(ctxBar, {
     type: 'bar',
     data: {
       labels: labels,
@@ -7590,16 +7747,18 @@ function renderGastosRecurrentesChart(datos) {
         {
           label: '🔄 Recurrentes',
           data: dataRec,
-          backgroundColor: 'rgba(99, 102, 241, 0.85)',
-          borderColor: '#6366f1',
+          hidden: !showRec,
+          backgroundColor: cfg.recBarBg,
+          borderColor: cfg.recColor,
           borderWidth: 1,
           borderRadius: 4
         },
         {
           label: '⚡ Variables',
           data: dataVar,
-          backgroundColor: 'rgba(244, 63, 94, 0.80)',
-          borderColor: '#f43f5e',
+          hidden: !showVar,
+          backgroundColor: cfg.varBarBg,
+          borderColor: cfg.varColor,
           borderWidth: 1,
           borderRadius: 4
         }
@@ -7613,9 +7772,16 @@ function renderGastosRecurrentesChart(datos) {
         legend: {
           display: true,
           position: 'top',
+          onClick: (e, legendItem) => {
+            const key = legendItem.datasetIndex === 0 ? 'rec' : 'var';
+            toggleRecVarFilter(cfg.tipoKey, key);
+          },
+          onHover: e => { if (e?.native?.target) e.native.target.style.cursor = 'pointer'; },
+          onLeave: e => { if (e?.native?.target) e.native.target.style.cursor = 'default'; },
           labels: { usePointStyle: true, boxWidth: 8, font: { size: 10, family: 'Space Grotesk', weight: 'bold' }, color: '#94a3b8' }
         },
         tooltip: {
+          filter: item => !item.dataset.hidden,
           callbacks: {
             label: c => ` ${c.dataset.label}: $${(c.raw || 0).toLocaleString('es-AR', { maximumFractionDigits: 0 })}`
           }
@@ -7638,212 +7804,78 @@ function renderGastosRecurrentesChart(datos) {
         }
       }
     }
+  }));
+}
+
+function renderGastosRecurrentesChart(datos) {
+  renderRecVarCharts(datos, {
+    tipoKey: 'gastos',
+    tipoDato: 'Gasto',
+    unidad: 'gasto',
+    sinDatosPeriodoLabel: 'Sin gastos en el período',
+    badgeId: 'rec-var-badge',
+    badgeBothClass: 'text-[9px] font-black mono px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/30',
+    badgeRecClass:  'text-[9px] font-black mono px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/30',
+    badgeVarClass:  'text-[9px] font-black mono px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-400/30',
+    centerLblId: 'center-recurrentes-lbl',
+    centerValId: 'center-recurrentes-val',
+    recTextClass: 'text-indigo-300',
+    varTextClass: 'text-rose-300',
+    cardRecPctId: 'card-rec-pct',
+    cardRecMontoId: 'card-rec-monto',
+    cardRecCountId: 'card-rec-count',
+    cardVarPctId: 'card-var-pct',
+    cardVarMontoId: 'card-var-monto',
+    cardVarCountId: 'card-var-count',
+    pieCanvasId: 'chartGastosRecurrentesPie',
+    barCanvasId: 'chartGastosRecurrentesBar',
+    barTitleId: 'chartRecurrentesBarTitle',
+    recColor: '#6366f1',
+    recHover: '#818cf8',
+    recBarBg: 'rgba(99, 102, 241, 0.85)',
+    varColor: '#f43f5e',
+    varHover: '#fb7185',
+    varBarBg: 'rgba(244, 63, 94, 0.80)',
+    getPieInst: () => chartRecurrentesPieInst,
+    setPieInst: inst => { chartRecurrentesPieInst = inst; },
+    getBarInst: () => chartRecurrentesBarInst,
+    setBarInst: inst => { chartRecurrentesBarInst = inst; }
   });
 }
 
 function renderIngresosRecurrentesChart(datos) {
-  let recTotal = 0, varTotal = 0;
-  let recCount = 0, varCount = 0;
-  const porMes = {};
-  const catPorTipo = {};
-
-  datos.forEach(r => {
-    if (r[1] !== 'Ingreso') return;
-    const monto = parseFloat(r[4]) || 0;
-    if (monto <= 0) return;
-    const esRec = esValorRecurrente(r[6]);
-    const cat = r[3] || 'Sin categoría';
-
-    if (esRec) {
-      recTotal += monto;
-      recCount++;
-    } else {
-      varTotal += monto;
-      varCount++;
-    }
-
-    if (!catPorTipo[cat]) catPorTipo[cat] = { rec: 0, var: 0 };
-    if (esRec) catPorTipo[cat].rec += monto;
-    else       catPorTipo[cat].var += monto;
-
-    const f = new Date(r[0]);
-    if (!isNaN(f)) {
-      const mesKey = f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0');
-      if (!porMes[mesKey]) porMes[mesKey] = { rec: 0, var: 0 };
-      if (esRec) porMes[mesKey].rec += monto;
-      else       porMes[mesKey].var += monto;
-    }
-  });
-
-  const totalIngreso = recTotal + varTotal;
-  const pctRec = totalIngreso > 0 ? Math.round((recTotal / totalIngreso) * 100) : 0;
-  const pctVar = totalIngreso > 0 ? (100 - pctRec) : 0;
-  const fmt = n => '$' + Math.abs(n).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-
-  const badgeEl = document.getElementById('ing-rec-var-badge');
-  const centerValEl = document.getElementById('center-ing-recurrentes-val');
-  const cardRecPct = document.getElementById('card-ing-rec-pct');
-  const cardRecMonto = document.getElementById('card-ing-rec-monto');
-  const cardRecCount = document.getElementById('card-ing-rec-count');
-  const cardVarPct = document.getElementById('card-ing-var-pct');
-  const cardVarMonto = document.getElementById('card-ing-var-monto');
-  const cardVarCount = document.getElementById('card-ing-var-count');
-
-  if (badgeEl) badgeEl.textContent = `Recurrentes ${pctRec}% · Variables ${pctVar}%`;
-  if (centerValEl) centerValEl.textContent = `${pctRec}%`;
-  if (cardRecPct) cardRecPct.textContent = `${pctRec}%`;
-  if (cardRecMonto) cardRecMonto.textContent = fmt(recTotal);
-  if (cardRecCount) cardRecCount.textContent = `${recCount} ingreso${recCount !== 1 ? 's' : ''}`;
-  if (cardVarPct) cardVarPct.textContent = `${pctVar}%`;
-  if (cardVarMonto) cardVarMonto.textContent = fmt(varTotal);
-  if (cardVarCount) cardVarCount.textContent = `${varCount} ingreso${varCount !== 1 ? 's' : ''}`;
-
-  // 1. Gráfico Dona (Ingresos Recurrentes vs Variables)
-  const pieCanvas = document.getElementById('chartIngresosRecurrentesPie');
-  if (pieCanvas) {
-    const ctxPie = pieCanvas.getContext('2d');
-    if (chartIngresosRecurrentesPieInst instanceof Chart) chartIngresosRecurrentesPieInst.destroy();
-
-    if (totalIngreso <= 0) {
-      chartIngresosRecurrentesPieInst = new Chart(ctxPie, {
-        type: 'doughnut',
-        data: {
-          labels: ['Sin ingresos en el período'],
-          datasets: [{ data: [1], backgroundColor: ['#1e293b'], borderWidth: 0 }]
-        },
-        options: { cutout: '72%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
-      });
-    } else {
-      chartIngresosRecurrentesPieInst = new Chart(ctxPie, {
-        type: 'doughnut',
-        data: {
-          labels: ['🔄 Recurrentes', '⚡ Variables'],
-          datasets: [{
-            data: [recTotal, varTotal],
-            backgroundColor: ['#10b981', '#06b6d4'],
-            hoverBackgroundColor: ['#34d399', '#22d3ee'],
-            borderWidth: 0
-          }]
-        },
-        options: {
-          cutout: '72%',
-          plugins: {
-            legend: {
-              position: 'bottom',
-              labels: { boxWidth: 8, font: { size: 9, weight: 'bold', family: 'Space Grotesk' }, padding: 10, color: '#94a3b8' }
-            },
-            tooltip: {
-              callbacks: {
-                label: ctx => {
-                  const val = ctx.raw || 0;
-                  const pct = totalIngreso ? ((val / totalIngreso) * 100).toFixed(1) : 0;
-                  return ` $${val.toLocaleString('es-AR', { maximumFractionDigits: 0 })} (${pct}%)`;
-                }
-              }
-            }
-          }
-        }
-      });
-    }
-  }
-
-  // 2. Gráfico de Barras Apiladas (Por mes si hay varios meses, o por Categoría si es un solo mes)
-  const barCanvas = document.getElementById('chartIngresosRecurrentesBar');
-  const barTitleEl = document.getElementById('chartIngresosRecurrentesBarTitle');
-  if (!barCanvas) return;
-  const ctxBar = barCanvas.getContext('2d');
-  if (chartIngresosRecurrentesBarInst instanceof Chart) chartIngresosRecurrentesBarInst.destroy();
-
-  const mesKeys = Object.keys(porMes).sort();
-  const mesNombres = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-
-  let labels = [];
-  let dataRec = [];
-  let dataVar = [];
-
-  if (mesKeys.length > 1) {
-    if (barTitleEl) barTitleEl.textContent = 'Evolución Mensual: Recurrentes vs. Variables';
-    mesKeys.slice(-12).forEach(k => {
-      const [y, m] = k.split('-');
-      labels.push(`${mesNombres[parseInt(m) - 1]} ${String(y).slice(-2)}`);
-      dataRec.push(porMes[k].rec);
-      dataVar.push(porMes[k].var);
-    });
-  } else {
-    if (barTitleEl) barTitleEl.textContent = 'Desglose por Categoría: Recurrentes vs. Variables';
-    const topCats = Object.entries(catPorTipo)
-      .sort((a, b) => (b[1].rec + b[1].var) - (a[1].rec + a[1].var))
-      .slice(0, 7);
-
-    if (topCats.length === 0) {
-      labels = ['Sin datos'];
-      dataRec = [0];
-      dataVar = [0];
-    } else {
-      topCats.forEach(([cat, vals]) => {
-        labels.push(cat.length > 12 ? cat.slice(0, 11) + '…' : cat);
-        dataRec.push(vals.rec);
-        dataVar.push(vals.var);
-      });
-    }
-  }
-
-  chartIngresosRecurrentesBarInst = new Chart(ctxBar, {
-    type: 'bar',
-    data: {
-      labels: labels,
-      datasets: [
-        {
-          label: '🔄 Recurrentes',
-          data: dataRec,
-          backgroundColor: 'rgba(16, 185, 129, 0.85)',
-          borderColor: '#10b981',
-          borderWidth: 1,
-          borderRadius: 4
-        },
-        {
-          label: '⚡ Variables',
-          data: dataVar,
-          backgroundColor: 'rgba(6, 182, 212, 0.80)',
-          borderColor: '#06b6d4',
-          borderWidth: 1,
-          borderRadius: 4
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
-      plugins: {
-        legend: {
-          display: true,
-          position: 'top',
-          labels: { usePointStyle: true, boxWidth: 8, font: { size: 10, family: 'Space Grotesk', weight: 'bold' }, color: '#94a3b8' }
-        },
-        tooltip: {
-          callbacks: {
-            label: c => ` ${c.dataset.label}: $${(c.raw || 0).toLocaleString('es-AR', { maximumFractionDigits: 0 })}`
-          }
-        }
-      },
-      scales: {
-        x: {
-          stacked: true,
-          ticks: { font: { size: 9, family: 'Space Grotesk', weight: 'bold' }, color: '#64748b' },
-          grid: { display: false }
-        },
-        y: {
-          stacked: true,
-          ticks: {
-            font: { size: 9, family: 'JetBrains Mono' },
-            color: '#64748b',
-            callback: v => '$' + v.toLocaleString('es-AR', { maximumFractionDigits: 0 })
-          },
-          grid: { color: 'rgba(51, 65, 85, 0.35)' }
-        }
-      }
-    }
+  renderRecVarCharts(datos, {
+    tipoKey: 'ingresos',
+    tipoDato: 'Ingreso',
+    unidad: 'ingreso',
+    sinDatosPeriodoLabel: 'Sin ingresos en el período',
+    badgeId: 'ing-rec-var-badge',
+    badgeBothClass: 'text-[9px] font-black mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30',
+    badgeRecClass:  'text-[9px] font-black mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30',
+    badgeVarClass:  'text-[9px] font-black mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30',
+    centerLblId: 'center-ing-recurrentes-lbl',
+    centerValId: 'center-ing-recurrentes-val',
+    recTextClass: 'text-emerald-300',
+    varTextClass: 'text-cyan-300',
+    cardRecPctId: 'card-ing-rec-pct',
+    cardRecMontoId: 'card-ing-rec-monto',
+    cardRecCountId: 'card-ing-rec-count',
+    cardVarPctId: 'card-ing-var-pct',
+    cardVarMontoId: 'card-ing-var-monto',
+    cardVarCountId: 'card-ing-var-count',
+    pieCanvasId: 'chartIngresosRecurrentesPie',
+    barCanvasId: 'chartIngresosRecurrentesBar',
+    barTitleId: 'chartIngresosRecurrentesBarTitle',
+    recColor: '#10b981',
+    recHover: '#34d399',
+    recBarBg: 'rgba(16, 185, 129, 0.85)',
+    varColor: '#06b6d4',
+    varHover: '#22d3ee',
+    varBarBg: 'rgba(6, 182, 212, 0.80)',
+    getPieInst: () => chartIngresosRecurrentesPieInst,
+    setPieInst: inst => { chartIngresosRecurrentesPieInst = inst; },
+    getBarInst: () => chartIngresosRecurrentesBarInst,
+    setBarInst: inst => { chartIngresosRecurrentesBarInst = inst; }
   });
 }
 
