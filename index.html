@@ -4265,7 +4265,7 @@
           <p class="text-[11px] text-slate-400">Inicia sesión con Google para ver, crear y eliminar eventos sincronizados en tiempo real.</p>
         </div>
       </div>
-      <button onclick="conectarGoogle(true)" class="px-4 py-2 bg-pink-600 hover:bg-pink-500 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-[0_0_15px_rgba(219,39,119,0.35)] transition-all active:scale-95 shrink-0 flex items-center gap-2">
+      <button onclick="conectarGoogle(false)" class="px-4 py-2 bg-pink-600 hover:bg-pink-500 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-[0_0_15px_rgba(219,39,119,0.35)] transition-all active:scale-95 shrink-0 flex items-center gap-2">
         <i class="fas fa-plug text-xs"></i>
         <span>Conectar Google</span>
       </button>
@@ -6566,21 +6566,14 @@ async function recargarDatos() {
   const icon = document.getElementById('icon-refresh');
   if (icon) icon.classList.add('spin');
 
-  // Sincronizar Google o reconectar silenciosamente si la cuenta está desconectada
+  // Sincronizar Google solo si hay sesión válida (sin forzar popups inesperados al apretar Actualizar)
   if (typeof tieneTokenGoogleValido === 'function' && tieneTokenGoogleValido()) {
     sincronizarDatosGoogle();
-  } else if (typeof verificarConexionPeriodicaGoogle === 'function' && localStorage.getItem('gcal_explicit_disconnect') !== 'true') {
-    verificarConexionPeriodicaGoogle({ ignorarCooldown: true, soloVerificarConexion: true });
   }
 
   // Sincronizar estado de dispositivos Smart Life / Tuya Cloud
   if (typeof sincronizarDomotica === 'function') {
     sincronizarDomotica(true);
-  }
-
-  // Sincronizar listas de Google Tasks
-  if (typeof sincronizarGoogleKeepYTasks === 'function') {
-    sincronizarGoogleKeepYTasks(true);
   }
 
   // Permitir recarga completa de todas las pestañas
@@ -16668,7 +16661,33 @@ window.eliminarTenisUI = function(rowIndex) {
 const CALENDAR_CLIENT_ID = '153589356690-gk27a6fhfn1tv19mdeqpac9pdfcvjfuc.apps.googleusercontent.com'; // <--- REEMPLAZAR AQUÍ
 const CALENDAR_API_KEY = 'AIzaSyAqO2e2L2cuqgVu1wYT5iIh8eYeDAgsnFI'; // <--- REEMPLAZAR AQUÍ
 const CALENDAR_DISCOVERY_DOC = 'https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest';
-const GOOGLE_SCOPES = 'https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/fitness.activity.read https://www.googleapis.com/auth/fitness.body.read https://www.googleapis.com/auth/fitness.heart_rate.read https://www.googleapis.com/auth/fitness.location.read https://www.googleapis.com/auth/fitness.sleep.read https://www.googleapis.com/auth/tasks';
+const GOOGLE_SCOPE_CALENDAR = 'https://www.googleapis.com/auth/calendar';
+const GOOGLE_SCOPE_EMAIL = 'https://www.googleapis.com/auth/userinfo.email';
+const GOOGLE_SCOPE_FIT_ACTIVITY = 'https://www.googleapis.com/auth/fitness.activity.read';
+const GOOGLE_SCOPE_FIT_BODY = 'https://www.googleapis.com/auth/fitness.body.read';
+const GOOGLE_SCOPE_FIT_HEART_RATE = 'https://www.googleapis.com/auth/fitness.heart_rate.read';
+const GOOGLE_SCOPE_FIT_LOCATION = 'https://www.googleapis.com/auth/fitness.location.read';
+const GOOGLE_SCOPE_FIT_SLEEP = 'https://www.googleapis.com/auth/fitness.sleep.read';
+const GOOGLE_SCOPE_TASKS = 'https://www.googleapis.com/auth/tasks';
+const GOOGLE_REQUIRED_DATA_SCOPES = [
+  GOOGLE_SCOPE_CALENDAR,
+  GOOGLE_SCOPE_TASKS,
+  GOOGLE_SCOPE_FIT_ACTIVITY,
+  GOOGLE_SCOPE_FIT_BODY,
+  GOOGLE_SCOPE_FIT_HEART_RATE,
+  GOOGLE_SCOPE_FIT_LOCATION,
+  GOOGLE_SCOPE_FIT_SLEEP
+];
+const GOOGLE_SCOPES = [
+  GOOGLE_SCOPE_CALENDAR,
+  GOOGLE_SCOPE_EMAIL,
+  GOOGLE_SCOPE_FIT_ACTIVITY,
+  GOOGLE_SCOPE_FIT_BODY,
+  GOOGLE_SCOPE_FIT_HEART_RATE,
+  GOOGLE_SCOPE_FIT_LOCATION,
+  GOOGLE_SCOPE_FIT_SLEEP,
+  GOOGLE_SCOPE_TASKS
+].join(' ');
 
 let tokenClient;
 let gapiInited = false;
@@ -16817,11 +16836,11 @@ async function iniciarCalendario(hacerScroll = false) {
     }
   }
 
-  // Try initializing API automatically
+  // Try initializing API automatically (fetchGoogleEvents se dispara desde initGapiClient -> asegurarConexionGoogle)
   checkGoogleApis();
 
-  if (tieneTokenGoogleValido()) {
-    fetchGoogleEvents();
+  if (gapiInited && tieneTokenGoogleValido() && tieneScopeGoogle(GOOGLE_SCOPE_CALENDAR)) {
+    fetchGoogleEvents(true);
   }
 }
 
@@ -16833,14 +16852,18 @@ function estaSmartLifeConectado() {
 function actualizarUIGoogleConectado(conectadoGoogle) {
   const btnC = document.getElementById('btn-conectar-google');
   const btnD = document.getElementById('btn-desconectar-google');
-  const lblC = document.getElementById('btn-conectar-label');
   const alertEl = document.getElementById('calendar-alert');
 
-  const googleOk = typeof conectadoGoogle === 'boolean' ? conectadoGoogle : (typeof tieneTokenGoogleValido === 'function' && tieneTokenGoogleValido());
+  const googleValido = typeof conectadoGoogle === 'boolean'
+    ? conectadoGoogle
+    : (typeof tieneTokenGoogleValido === 'function' && tieneTokenGoogleValido());
+  const faltanScopes = googleValido && typeof obtenerScopesFaltantesGoogle === 'function' && obtenerScopesFaltantesGoogle().length > 0;
+  const googleOk = googleValido && !faltanScopes;
+  const calOk = googleValido && (typeof tieneScopeGoogle !== 'function' || tieneScopeGoogle(GOOGLE_SCOPE_CALENDAR));
   const smartLifeOk = estaSmartLifeConectado();
   const todoConectado = googleOk && smartLifeOk;
 
-  if (googleOk) {
+  if (calOk) {
     if (alertEl) alertEl.classList.add('hidden');
   } else {
     if (alertEl) alertEl.classList.remove('hidden');
@@ -16853,7 +16876,8 @@ function actualizarUIGoogleConectado(conectadoGoogle) {
     if (btnC) { btnC.classList.remove('hidden'); btnC.classList.add('flex'); }
     if (btnD) { btnD.classList.add('hidden'); btnD.classList.remove('flex'); }
     if (btnC) {
-      if (!googleOk && !smartLifeOk) btnC.title = 'Conectar Google y Smart Life';
+      if (!googleValido && !smartLifeOk) btnC.title = 'Conectar Google y Smart Life';
+      else if (faltanScopes) btnC.title = 'Completar permisos de Google (Calendar, Fit y Tasks)';
       else if (!googleOk) btnC.title = 'Conectar Google';
       else btnC.title = 'Conectar Smart Life';
     }
@@ -16862,10 +16886,12 @@ function actualizarUIGoogleConectado(conectadoGoogle) {
 }
 
 function conectarServicios() {
-  const googleOk = typeof tieneTokenGoogleValido === 'function' && tieneTokenGoogleValido();
+  const googleValido = typeof tieneTokenGoogleValido === 'function' && tieneTokenGoogleValido();
+  const faltanScopes = googleValido && typeof obtenerScopesFaltantesGoogle === 'function' && obtenerScopesFaltantesGoogle().length > 0;
+  const googleOk = googleValido && !faltanScopes;
   const smartLifeOk = estaSmartLifeConectado();
 
-  // Si ambos ya están conectados, no permitir reconectar nada y ocultar el botón
+  // Si ambos ya están conectados con todos los permisos, no volver a pedir conexión
   if (googleOk && smartLifeOk) {
     actualizarUIGoogleConectado(true);
     return;
@@ -16875,7 +16901,7 @@ function conectarServicios() {
     abrirModalConfigDomotica();
   }
   if (!googleOk && typeof conectarGoogle === 'function') {
-    conectarGoogle(false);
+    conectarGoogle(faltanScopes);
   }
 }
 
@@ -16885,10 +16911,10 @@ function desconectarServicios() {
   }
 }
 
-const GOOGLE_CHECK_INTERVAL_MS = 3 * 60 * 1000;         // Comprobar conexión cada 3 minutos
-const GOOGLE_DATA_SYNC_INTERVAL_MS = 5 * 60 * 1000;     // Sincronizar datos en segundo plano cada 5 minutos
-const GOOGLE_PROACTIVE_RENEW_MS = 10 * 60 * 1000;       // Renovar en segundo plano si faltan <= 10 min para vencer
-const GOOGLE_SILENT_RETRY_COOLDOWN_MS = 2 * 60 * 1000;  // Cooldown mínimo entre reintentos silenciosos
+const GOOGLE_SCOPE_VERSION = 'v3_verified_scopes';
+const GOOGLE_DATA_SYNC_INTERVAL_MS = 5 * 60 * 1000;      // Sincronizar datos en segundo plano cada 5 minutos
+const GOOGLE_PROACTIVE_RENEW_MS = 5 * 60 * 1000;         // Intentar renovar 1 sola vez si faltan <= 5 min para vencer
+const GOOGLE_SILENT_RETRY_COOLDOWN_MS = 10 * 60 * 1000;  // Cooldown mínimo entre intentos silenciosos
 
 function obtenerDatosTokenGoogle() {
   const stored = localStorage.getItem('gcal_token');
@@ -16902,6 +16928,69 @@ function obtenerDatosTokenGoogle() {
     localStorage.removeItem('gcal_token');
   }
   return null;
+}
+
+function extraerSetScopesGoogle(scopeStr) {
+  if (typeof scopeStr !== 'string' || !scopeStr.trim()) return null;
+  return new Set(scopeStr.trim().split(/\s+/).filter(Boolean));
+}
+
+function obtenerScopesFaltantesGoogle(scopeStr) {
+  let rawScope = scopeStr;
+  if (typeof rawScope !== 'string') {
+    const tokenData = obtenerDatosTokenGoogle();
+    if (!tokenData) return [...GOOGLE_REQUIRED_DATA_SCOPES];
+    rawScope = tokenData.scope;
+  }
+  const grantedSet = extraerSetScopesGoogle(rawScope);
+  if (!grantedSet) return [];
+  return GOOGLE_REQUIRED_DATA_SCOPES.filter(sc => !grantedSet.has(sc));
+}
+
+function tieneAlgunScopeDatosGoogle(scopeStr) {
+  const grantedSet = extraerSetScopesGoogle(scopeStr);
+  if (!grantedSet) return true;
+  return GOOGLE_REQUIRED_DATA_SCOPES.some(sc => grantedSet.has(sc));
+}
+
+function describirModulosFaltantesGoogle(scopesFaltantes) {
+  const mods = [];
+  if (scopesFaltantes.includes(GOOGLE_SCOPE_CALENDAR)) mods.push('Calendar');
+  if (scopesFaltantes.some(s => s.includes('/auth/fitness.'))) mods.push('Google Fit');
+  if (scopesFaltantes.includes(GOOGLE_SCOPE_TASKS)) mods.push('Google Tasks');
+  return mods;
+}
+
+function tieneScopeGoogle(scope) {
+  const tokenData = obtenerDatosTokenGoogle();
+  if (!tokenData) return false;
+  const grantedSet = extraerSetScopesGoogle(tokenData.scope);
+  if (!grantedSet) return true;
+  return grantedSet.has(scope);
+}
+
+function esErrorPermisoInsuficienteGoogle(err) {
+  if (!err) return false;
+  const status = err.status || (err.result && err.result.error && err.result.error.code);
+  if (status !== 403) return false;
+  const body = typeof err.body === 'string' ? err.body : '';
+  const msg = (err.result && err.result.error && err.result.error.message) || '';
+  return body.includes('ACCESS_TOKEN_SCOPE_INSUFFICIENT') ||
+    body.includes('insufficientPermissions') ||
+    msg.toLowerCase().includes('insufficient authentication scopes');
+}
+
+function manejarPermisosInsuficientesGoogle(modulo = 'Google', silencioso = false) {
+  window._googleSilentAuthFailed = true;
+  window._googleNeedsConsentPrompt = true;
+  localStorage.removeItem('gcal_token');
+  if (typeof gapi !== 'undefined' && gapi.client) {
+    gapi.client.setToken(null);
+  }
+  actualizarUIGoogleConectado(false);
+  if (!silencioso && typeof showToast === 'function') {
+    showToast(`Faltan permisos para ${modulo}. Tocá "Conectar Google" y marcá "Seleccionar todo".`, 'error');
+  }
 }
 
 function tokenGoogleProximoAVencer(margenMs = GOOGLE_PROACTIVE_RENEW_MS) {
@@ -16922,16 +17011,13 @@ function programarRenovacionProactivaGoogle(expireTime) {
     if (!tokenData) return;
     targetExpire = tokenData.expireTime;
   }
-  const delayMs = Math.max(15 * 1000, (targetExpire - GOOGLE_PROACTIVE_RENEW_MS) - Date.now());
+  const delayMs = Math.max(30 * 1000, (targetExpire - GOOGLE_PROACTIVE_RENEW_MS) - Date.now());
   window._googleTokenTimer = setTimeout(() => {
     window._googleTokenTimer = null;
-    verificarConexionPeriodicaGoogle({ ignorarCooldown: true, soloVerificarConexion: true });
+    if (document.visibilityState === 'visible' && !window._googleSilentAuthFailed) {
+      verificarConexionPeriodicaGoogle({ soloVerificarConexion: true });
+    }
   }, delayMs);
-}
-
-function marcarReconexionGoogleEnGesto() {
-  if (localStorage.getItem('gcal_explicit_disconnect') === 'true') return;
-  window._googleReconnectPendingGesture = true;
 }
 
 function iniciarMonitorConexionGoogle() {
@@ -16946,23 +17032,26 @@ function iniciarMonitorConexionGoogle() {
     programarRenovacionProactivaGoogle();
   }
 
-  // Comprobar conexión cada 3 minutos y reconectar en segundo plano si está desconectada o próxima a vencer
+  // Sincronizar datos en segundo plano cada 5 minutos si hay sesión válida (sin popups ni bucles)
   setInterval(() => {
     if (typeof verificarConexionPeriodicaGoogle === 'function') {
       verificarConexionPeriodicaGoogle();
     }
-  }, GOOGLE_CHECK_INTERVAL_MS);
+  }, GOOGLE_DATA_SYNC_INTERVAL_MS);
 
-  // Al volver a la pestaña, recuperar foco o restablecer red, comprobar y reconectar en segundo plano
+  // Al volver a la pestaña, recuperar foco o restablecer red: actualizar estado y sincronizar datos si corresponde
   const manejarReactivacion = () => {
     if (document.visibilityState === 'hidden') return;
     if (localStorage.getItem('gcal_explicit_disconnect') === 'true') return;
-    const desconectado = !tieneTokenGoogleValido() || tokenGoogleProximoAVencer(GOOGLE_PROACTIVE_RENEW_MS);
-    if (!desconectado) return;
+    const tokenValido = tieneTokenGoogleValido();
+    actualizarUIGoogleConectado(tokenValido);
+    if (!tokenValido) return;
     const ahora = Date.now();
-    // Evitar ráfagas si focus + visibilitychange se disparan juntos
-    if ((ahora - (window._googleLastSilentAttempt || 0)) < 15 * 1000) return;
-    verificarConexionPeriodicaGoogle({ ignorarCooldown: true, soloVerificarConexion: true });
+    if (tokenGoogleProximoAVencer(GOOGLE_PROACTIVE_RENEW_MS) && !window._googleSilentAuthFailed) {
+      verificarConexionPeriodicaGoogle({ soloVerificarConexion: true });
+    } else if ((ahora - (window._googleLastDataSync || 0)) >= GOOGLE_DATA_SYNC_INTERVAL_MS) {
+      sincronizarDatosGoogle(true);
+    }
   };
 
   document.addEventListener('visibilitychange', () => {
@@ -16975,7 +17064,7 @@ function iniciarMonitorConexionGoogle() {
   window.addEventListener('storage', (e) => {
     if (e.key === 'gcal_token') {
       if (tieneTokenGoogleValido()) {
-        window._googleReconnectPendingGesture = false;
+        window._googleSilentAuthFailed = false;
         actualizarUIGoogleConectado(true);
         programarRenovacionProactivaGoogle();
       } else {
@@ -16983,30 +17072,6 @@ function iniciarMonitorConexionGoogle() {
       }
     }
   });
-
-  // Si el navegador bloqueó el popup silencioso en segundo plano por falta de gesto de usuario,
-  // reintentar automáticamente de forma silenciosa en el primer clic natural del usuario
-  document.addEventListener('click', (e) => {
-    if (!window._googleReconnectPendingGesture) return;
-    if (!e.isTrusted) return;
-    if (localStorage.getItem('gcal_explicit_disconnect') === 'true') {
-      window._googleReconnectPendingGesture = false;
-      return;
-    }
-    const target = e.target;
-    if (target && typeof target.closest === 'function') {
-      if (target.closest('#btn-conectar-google, #dropdown-item-conectar, #btn-desconectar-google, #dropdown-item-desconectar, [onclick*="conectarGoogle"], [onclick*="conectarServicios"], [onclick*="reconectarGoogle"], [onclick*="desconectarServicios"]')) {
-        window._googleReconnectPendingGesture = false;
-        return;
-      }
-    }
-    if (tieneTokenGoogleValido() && !tokenGoogleProximoAVencer(GOOGLE_PROACTIVE_RENEW_MS)) {
-      window._googleReconnectPendingGesture = false;
-      return;
-    }
-    window._googleReconnectPendingGesture = false;
-    solicitarTokenGoogle(false, true, true);
-  }, true);
 }
 
 function tieneTokenGoogleValido() {
@@ -17014,7 +17079,9 @@ function tieneTokenGoogleValido() {
   if (stored) {
     try {
       const tokenData = JSON.parse(stored);
-      if (tokenData && tokenData.access_token && tokenData.expireTime > (Date.now() + 60 * 1000)) {
+      const vigenciaOk = tokenData && tokenData.access_token && tokenData.expireTime > (Date.now() + 60 * 1000);
+      const scopesOk = vigenciaOk && (!tokenData.scope || tieneAlgunScopeDatosGoogle(tokenData.scope));
+      if (vigenciaOk && scopesOk) {
         if (typeof gapi !== 'undefined' && gapi.client) {
           const currentToken = gapi.client.getToken();
           if (!currentToken || currentToken.access_token !== tokenData.access_token) {
@@ -17033,10 +17100,6 @@ function tieneTokenGoogleValido() {
       localStorage.removeItem('gcal_token');
     }
   }
-  if (typeof gapi !== 'undefined' && gapi.client) {
-    const currentToken = gapi.client.getToken();
-    return !!(currentToken && currentToken.access_token);
-  }
   return false;
 }
 
@@ -17044,14 +17107,17 @@ async function sincronizarDatosGoogle(silencioso = false) {
   if (!tieneTokenGoogleValido()) return;
   window._googleLastDataSync = Date.now();
   await Promise.allSettled([
-    fetchGoogleEvents(silencioso),
-    typeof fetchGoogleFitness === 'function' ? fetchGoogleFitness() : Promise.resolve(),
-    typeof sincronizarGoogleKeepYTasks === 'function' ? sincronizarGoogleKeepYTasks(true) : Promise.resolve()
+    (gapiInited && tieneScopeGoogle(GOOGLE_SCOPE_CALENDAR)) ? fetchGoogleEvents(silencioso) : Promise.resolve(),
+    (typeof fetchGoogleFitness === 'function' && tieneScopeGoogle(GOOGLE_SCOPE_FIT_ACTIVITY)) ? fetchGoogleFitness() : Promise.resolve(),
+    (typeof sincronizarGoogleKeepYTasks === 'function' && tieneScopeGoogle(GOOGLE_SCOPE_TASKS)) ? sincronizarGoogleKeepYTasks(true) : Promise.resolve()
   ]);
 }
 
 function solicitarTokenGoogle(forzarConsentimiento = false, silencioso = false, ignorarCooldown = false) {
   if (silencioso && localStorage.getItem('gcal_explicit_disconnect') === 'true') {
+    return;
+  }
+  if (silencioso && window._googleSilentAuthFailed) {
     return;
   }
   if (!gapiInited || !gisInited || !tokenClient) {
@@ -17072,7 +17138,7 @@ function solicitarTokenGoogle(forzarConsentimiento = false, silencioso = false, 
   if (silencioso) {
     window._googleLastSilentAttempt = now;
   } else {
-    window._googleReconnectPendingGesture = false;
+    window._googleSilentAuthFailed = false;
   }
 
   const loginHint = localStorage.getItem('gcal_login_hint');
@@ -17088,9 +17154,9 @@ function solicitarTokenGoogle(forzarConsentimiento = false, silencioso = false, 
     window._googleAuthInProgress = false;
     window._googleAuthIsSilent = false;
     if (silencioso) {
-      marcarReconexionGoogleEnGesto();
+      window._googleSilentAuthFailed = true;
     }
-    console.warn('No se pudo solicitar el token de Google automáticamente:', e);
+    console.warn('No se pudo solicitar el token de Google:', e);
   }
 }
 
@@ -17100,7 +17166,8 @@ function invalidarYReconectarGoogle() {
     gapi.client.setToken(null);
   }
   actualizarUIGoogleConectado(false);
-  if (localStorage.getItem('gcal_explicit_disconnect') !== 'true') {
+  // No lanzar popups automáticos en bucle si la renovación silenciosa ya falló
+  if (localStorage.getItem('gcal_explicit_disconnect') !== 'true' && !window._googleSilentAuthFailed) {
     solicitarTokenGoogle(false, true);
   }
 }
@@ -17113,15 +17180,15 @@ function asegurarConexionGoogle(esAutomatico = true) {
   if (tieneTokenGoogleValido()) {
     actualizarUIGoogleConectado(true);
     programarRenovacionProactivaGoogle();
-    if (tokenGoogleProximoAVencer(GOOGLE_PROACTIVE_RENEW_MS) && localStorage.getItem('gcal_explicit_disconnect') !== 'true') {
+    if (tokenGoogleProximoAVencer(GOOGLE_PROACTIVE_RENEW_MS) &&
+        localStorage.getItem('gcal_explicit_disconnect') !== 'true' &&
+        !window._googleSilentAuthFailed) {
       solicitarTokenGoogle(false, true);
     }
     sincronizarDatosGoogle(esAutomatico);
   } else {
+    // Sin token válido al iniciar: mostrar estado desconectado sin abrir popups bloqueados ni interceptar clics
     actualizarUIGoogleConectado(false);
-    if (localStorage.getItem('gcal_explicit_disconnect') !== 'true') {
-      solicitarTokenGoogle(false, esAutomatico);
-    }
   }
 }
 
@@ -17135,9 +17202,13 @@ function verificarConexionPeriodicaGoogle(opciones = {}) {
   }
 
   const tokenValido = tieneTokenGoogleValido();
-  const proximoAVencer = tokenGoogleProximoAVencer(GOOGLE_PROACTIVE_RENEW_MS);
+  if (!tokenValido) {
+    actualizarUIGoogleConectado(false);
+    return;
+  }
 
-  if (tokenValido && !proximoAVencer) {
+  const proximoAVencer = tokenGoogleProximoAVencer(GOOGLE_PROACTIVE_RENEW_MS);
+  if (!proximoAVencer) {
     actualizarUIGoogleConectado(true);
     if (!opciones.soloVerificarConexion) {
       const ahora = Date.now();
@@ -17148,32 +17219,35 @@ function verificarConexionPeriodicaGoogle(opciones = {}) {
     return;
   }
 
-  // Cuenta desconectada o token por vencer: intentar reconexión silenciosa en segundo plano
-  if (!tokenValido) {
-    actualizarUIGoogleConectado(false);
+  // Token activo pero próximo a vencer: intentar renovar 1 vez en segundo plano si no falló antes
+  if (!window._googleSilentAuthFailed) {
+    solicitarTokenGoogle(false, true, !!opciones.ignorarCooldown);
   }
-  solicitarTokenGoogle(false, true, !!opciones.ignorarCooldown);
 }
 
 function checkGoogleApis() {
-  if (localStorage.getItem('gcal_scope_version') !== 'v2_events') {
+  if (localStorage.getItem('gcal_scope_version') !== GOOGLE_SCOPE_VERSION) {
     localStorage.removeItem('gcal_token');
-    localStorage.setItem('gcal_scope_version', 'v2_events');
+    localStorage.setItem('gcal_scope_version', GOOGLE_SCOPE_VERSION);
   }
   if (gisInited && gapiInited) return;
   if (typeof gapi !== 'undefined' && typeof google !== 'undefined' && google.accounts && google.accounts.oauth2) {
     if (!gisInited) {
+      const savedHint = localStorage.getItem('gcal_login_hint') || undefined;
       tokenClient = google.accounts.oauth2.initTokenClient({
         client_id: CALENDAR_CLIENT_ID,
         scope: GOOGLE_SCOPES,
+        include_granted_scopes: true,
+        hint: savedHint,
         callback: handleAuthResponse,
         error_callback: (err) => {
           const wasSilent = !!window._googleAuthIsSilent;
           window._googleAuthInProgress = false;
           window._googleAuthIsSilent = false;
           console.warn('Estado modal Google Auth:', err);
-          if (wasSilent && err && err.type === 'popup_failed_to_open') {
-            marcarReconexionGoogleEnGesto();
+          if (wasSilent) {
+            // Detener reintentos automáticos en segundo plano para no molestar con popups al hacer clic
+            window._googleSilentAuthFailed = true;
           }
           if (!tieneTokenGoogleValido()) {
             actualizarUIGoogleConectado(false);
@@ -17203,26 +17277,53 @@ async function handleAuthResponse(resp) {
   window._googleAuthInProgress = false;
   window._googleAuthIsSilent = false;
   if (resp.error !== undefined) {
-    console.warn('Renovación silenciosa falló o el usuario canceló', resp.error);
+    console.warn('Autenticación Google no completada:', resp.error);
+    if (wasSilent) {
+      window._googleSilentAuthFailed = true;
+    }
     if (!tieneTokenGoogleValido()) {
       actualizarUIGoogleConectado(false);
     }
     return;
   }
 
-  window._googleReconnectPendingGesture = false;
+  const grantedScopeStr = typeof resp.scope === 'string' ? resp.scope : '';
+  const scopesFaltantes = obtenerScopesFaltantesGoogle(grantedScopeStr);
+  const tieneAlgunDato = tieneAlgunScopeDatosGoogle(grantedScopeStr);
+
+  // Si Google devolvió un token sin ningún permiso de Calendar/Fit/Tasks (ej. checkboxes sin marcar)
+  if (!tieneAlgunDato) {
+    console.warn('Token de Google recibido sin permisos de datos (Calendar/Fit/Tasks). Scopes otorgados:', grantedScopeStr);
+    window._googleSilentAuthFailed = true;
+    window._googleNeedsConsentPrompt = true;
+    if (!wasSilent) {
+      localStorage.removeItem('gcal_token');
+      if (typeof gapi !== 'undefined' && gapi.client) {
+        gapi.client.setToken(null);
+      }
+      actualizarUIGoogleConectado(false);
+      showToast('No se marcaron los permisos de Google. Volvé a conectar y marcá "Seleccionar todo".', 'error');
+    } else if (!tieneTokenGoogleValido()) {
+      actualizarUIGoogleConectado(false);
+    }
+    return;
+  }
+
+  window._googleSilentAuthFailed = false;
+  window._googleNeedsConsentPrompt = scopesFaltantes.length > 0;
   window._googleLastSilentAttempt = 0;
 
   if (typeof gapi !== 'undefined' && gapi.client) {
     gapi.client.setToken({ access_token: resp.access_token });
   }
 
-  // Guardar token según duración real de Google con margen de seguridad y activar auto-connect
+  // Guardar token y scopes otorgados según duración real de Google con margen de seguridad
   const expiresInSec = Number(resp.expires_in) > 300 ? Number(resp.expires_in) : 3600;
   const expireTime = Date.now() + Math.max((expiresInSec - 300) * 1000, 10 * 60 * 1000);
   localStorage.setItem('gcal_token', JSON.stringify({
     access_token: resp.access_token,
-    expireTime: expireTime
+    expireTime: expireTime,
+    scope: grantedScopeStr
   }));
   localStorage.setItem('gcal_auto_connect', 'true');
   localStorage.removeItem('gcal_explicit_disconnect');
@@ -17230,19 +17331,30 @@ async function handleAuthResponse(resp) {
   actualizarUIGoogleConectado(true);
   programarRenovacionProactivaGoogle(expireTime);
 
-  // Sincronizar Calendar, Google Fit y Tasks en paralelo de inmediato
+  if (!wasSilent && scopesFaltantes.length > 0) {
+    const modsFaltantes = describirModulosFaltantesGoogle(scopesFaltantes);
+    if (modsFaltantes.length > 0) {
+      showToast(`Conectado parcialmente. Faltan permisos para: ${modsFaltantes.join(', ')}.`, 'error');
+    }
+  }
+
+  // Sincronizar Calendar, Google Fit y Tasks en paralelo de inmediato (solo módulos con permiso otorgado)
   sincronizarDatosGoogle(wasSilent);
 
-  try {
-    const userResp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-      headers: { Authorization: `Bearer ${resp.access_token}` }
-    });
-    const userData = await userResp.json();
-    if (userData && userData.email) {
-      localStorage.setItem('gcal_login_hint', userData.email);
+  if (tieneScopeGoogle(GOOGLE_SCOPE_EMAIL)) {
+    try {
+      const userResp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${resp.access_token}` }
+      });
+      if (userResp.ok) {
+        const userData = await userResp.json();
+        if (userData && userData.email) {
+          localStorage.setItem('gcal_login_hint', userData.email);
+        }
+      }
+    } catch(e) {
+      console.error('Error fetching user info', e);
     }
-  } catch(e) {
-    console.error('Error fetching user info', e);
   }
 }
 
@@ -17270,7 +17382,7 @@ function conectarGoogle(forzarConsentimiento = false) {
   }
   localStorage.removeItem('gcal_explicit_disconnect');
   localStorage.setItem('gcal_auto_connect', 'true');
-  window._googleReconnectPendingGesture = false;
+  window._googleSilentAuthFailed = false;
 
   if (!gapiInited || !gisInited) {
     showToast('APIs de Google cargando...', 'error');
@@ -17278,9 +17390,13 @@ function conectarGoogle(forzarConsentimiento = false) {
     return;
   }
 
-  if (forzarConsentimiento || !tieneTokenGoogleValido()) {
+  const tokenValido = tieneTokenGoogleValido();
+  const faltanScopes = tokenValido && obtenerScopesFaltantesGoogle().length > 0;
+  const debeForzarConsent = forzarConsentimiento || faltanScopes || !!window._googleNeedsConsentPrompt;
+
+  if (debeForzarConsent || !tokenValido) {
     window._googleAuthInProgress = false;
-    solicitarTokenGoogle(forzarConsentimiento, false, true);
+    solicitarTokenGoogle(debeForzarConsent, false, true);
   } else {
     sincronizarDatosGoogle(false);
   }
@@ -17303,7 +17419,7 @@ function reconectarGoogle() {
   localStorage.removeItem('gcal_login_hint');
 
   window._googleAuthInProgress = false;
-  window._googleReconnectPendingGesture = false;
+  window._googleSilentAuthFailed = false;
   if (tokenClient) {
     solicitarTokenGoogle(true, false, true);
   } else if (typeof conectarGoogle === 'function') {
@@ -17317,7 +17433,7 @@ function desconectarGoogle() {
     clearTimeout(window._googleTokenTimer);
     window._googleTokenTimer = null;
   }
-  window._googleReconnectPendingGesture = false;
+  window._googleSilentAuthFailed = true;
   const token = (typeof gapi !== 'undefined' && gapi.client) ? gapi.client.getToken() : null;
   if (token !== null) {
     try { google.accounts.oauth2.revoke(token.access_token); } catch(e) {}
@@ -17334,13 +17450,20 @@ function desconectarGoogle() {
 
 async function fetchGoogleEvents(silencioso = false) {
   const syncIcon = document.getElementById('btn-sync-gcal-icon');
+  if (window._googleEventsSyncInProgress) return;
+  if (!gapiInited || typeof gapi === 'undefined' || !gapi.client || !gapi.client.calendar) {
+    if (syncIcon) syncIcon.classList.remove('fa-spin');
+    return;
+  }
+  if (!tieneTokenGoogleValido() || !tieneScopeGoogle(GOOGLE_SCOPE_CALENDAR)) {
+    if (syncIcon) syncIcon.classList.remove('fa-spin');
+    return;
+  }
+
+  window._googleEventsSyncInProgress = true;
   if (syncIcon) syncIcon.classList.add('fa-spin');
 
   try {
-    if (!tieneTokenGoogleValido()) {
-      if (syncIcon) syncIcon.classList.remove('fa-spin');
-      return;
-    }
     if (!silencioso) showToast('Sincronizando Google Calendar...', 'ok');
 
     // Rango: últimos 3 meses y próximo 1 año
@@ -17358,7 +17481,10 @@ async function fetchGoogleEvents(silencioso = false) {
       if (listErr && (listErr.status === 401 || (listErr.result && listErr.result.error && listErr.result.error.code === 401))) {
         throw listErr;
       }
-      console.warn('gapi calendarList.list falló o no tiene permiso suficiente, usando calendario "primary":', listErr);
+      if (esErrorPermisoInsuficienteGoogle(listErr)) {
+        throw listErr;
+      }
+      console.warn('gapi calendarList.list falló, usando calendario "primary":', listErr);
       calendars = [{ id: 'primary', summary: 'Principal', backgroundColor: '#db2777', primary: true }];
     }
 
@@ -17367,7 +17493,6 @@ async function fetchGoogleEvents(silencioso = false) {
 
     if (calendars.length === 0) {
       if (!silencioso) showToast('No se encontraron calendarios de Google', 'ok');
-      if (syncIcon) syncIcon.classList.remove('fa-spin');
       return;
     }
 
@@ -17395,6 +17520,9 @@ async function fetchGoogleEvents(silencioso = false) {
          }));
       }).catch(e => {
          if (e && (e.status === 401 || (e.result && e.result.error && e.result.error.code === 401))) {
+           throw e;
+         }
+         if (esErrorPermisoInsuficienteGoogle(e)) {
            throw e;
          }
          console.warn(`No se pudo cargar el calendario: ${cal.summary}`, e);
@@ -17510,8 +17638,13 @@ async function fetchGoogleEvents(silencioso = false) {
       invalidarYReconectarGoogle();
       return;
     }
+    if (esErrorPermisoInsuficienteGoogle(err)) {
+      manejarPermisosInsuficientesGoogle('Google Calendar', silencioso);
+      return;
+    }
     if (!silencioso) showToast('Error al buscar eventos de Google', 'error');
   } finally {
+    window._googleEventsSyncInProgress = false;
     if (syncIcon) syncIcon.classList.remove('fa-spin');
   }
 }
@@ -18991,9 +19124,21 @@ document.addEventListener('click', (e) => {
 
 // ─── GOOGLE FIT API ───────────────────────────────────────────────────────────
 async function fetchGoogleFitness() {
-  const token = (typeof gapi !== 'undefined' && gapi.client) ? gapi.client.getToken() : null;
-  if (!token || !token.access_token) return false;
-  const accessToken = token.access_token;
+  if (window._googleFitSyncInProgress) return false;
+  if (typeof tieneTokenGoogleValido === 'function' && !tieneTokenGoogleValido()) return false;
+  if (typeof tieneScopeGoogle === 'function' && !tieneScopeGoogle(GOOGLE_SCOPE_FIT_ACTIVITY)) return false;
+
+  const tokenData = typeof obtenerDatosTokenGoogle === 'function' ? obtenerDatosTokenGoogle() : null;
+  const gapiToken = (typeof gapi !== 'undefined' && gapi.client) ? gapi.client.getToken() : null;
+  const accessToken = (tokenData && tokenData.access_token) || (gapiToken && gapiToken.access_token);
+  if (!accessToken) return false;
+
+  const canLocation = typeof tieneScopeGoogle !== 'function' || tieneScopeGoogle(GOOGLE_SCOPE_FIT_LOCATION);
+  const canWeight = typeof tieneScopeGoogle !== 'function' || tieneScopeGoogle(GOOGLE_SCOPE_FIT_BODY);
+  const canHeartRate = typeof tieneScopeGoogle !== 'function' || tieneScopeGoogle(GOOGLE_SCOPE_FIT_HEART_RATE);
+  const canSleep = typeof tieneScopeGoogle !== 'function' || tieneScopeGoogle(GOOGLE_SCOPE_FIT_SLEEP);
+
+  window._googleFitSyncInProgress = true;
 
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
@@ -19012,6 +19157,10 @@ async function fetchGoogleFitness() {
       const dsListRes = await fetch('https://www.googleapis.com/fitness/v1/users/me/dataSources', { headers });
       if (dsListRes.status === 401) {
         if (typeof invalidarYReconectarGoogle === 'function') invalidarYReconectarGoogle();
+        return false;
+      }
+      if (dsListRes.status === 403) {
+        console.warn('[Google Fit] Permisos insuficientes (403). Omitiendo sincronización de Fitness hasta autorizar permisos.');
         return false;
       }
       if (dsListRes.ok) {
@@ -19042,33 +19191,17 @@ async function fetchGoogleFitness() {
     const promisesWeight = [];
     const promisesHeartRate = [];
 
+    const activityAggregateTypes = [
+      { dataTypeName: 'com.google.step_count.delta' },
+      ...(canLocation ? [{ dataTypeName: 'com.google.distance.delta' }] : []),
+      { dataTypeName: 'com.google.calories.expended' },
+      { dataTypeName: 'com.google.active_minutes' },
+      { dataTypeName: 'com.google.heart_minutes' }
+    ];
+
     chunks.forEach(chunk => {
       const bodyActivity = {
-        aggregateBy: [
-          { dataTypeName: 'com.google.step_count.delta' },
-          { dataTypeName: 'com.google.distance.delta' },
-          { dataTypeName: 'com.google.calories.expended' },
-          { dataTypeName: 'com.google.active_minutes' },
-          { dataTypeName: 'com.google.heart_minutes' }
-        ],
-        bucketByTime: { durationMillis: 86400000 },
-        startTimeMillis: chunk.start,
-        endTimeMillis: chunk.end
-      };
-
-      const bodyWeight = {
-        aggregateBy: [
-          { dataTypeName: 'com.google.weight' }
-        ],
-        bucketByTime: { durationMillis: 86400000 },
-        startTimeMillis: chunk.start,
-        endTimeMillis: chunk.end
-      };
-
-      const bodyHeartRate = {
-        aggregateBy: [
-          { dataTypeName: 'com.google.heart_rate.bpm' }
-        ],
+        aggregateBy: activityAggregateTypes,
         bucketByTime: { durationMillis: 86400000 },
         startTimeMillis: chunk.start,
         endTimeMillis: chunk.end
@@ -19087,31 +19220,53 @@ async function fetchGoogleFitness() {
           .catch(() => ({}))
       );
 
-      promisesWeight.push(
-        fetch(url, { method: 'POST', headers, body: JSON.stringify(bodyWeight) })
-          .then(async r => {
-            if (!r.ok) {
-              const errTxt = await r.text().catch(() => '');
-              console.warn('[Google Fit Weight Chunk] Error', r.status, errTxt);
-              return {};
-            }
-            return r.json();
-          })
-          .catch(() => ({}))
-      );
+      if (canWeight) {
+        const bodyWeight = {
+          aggregateBy: [
+            { dataTypeName: 'com.google.weight' }
+          ],
+          bucketByTime: { durationMillis: 86400000 },
+          startTimeMillis: chunk.start,
+          endTimeMillis: chunk.end
+        };
 
-      promisesHeartRate.push(
-        fetch(url, { method: 'POST', headers, body: JSON.stringify(bodyHeartRate) })
-          .then(async r => {
-            if (!r.ok) {
-              const errTxt = await r.text().catch(() => '');
-              console.warn('[Google Fit HeartRate Chunk] Error', r.status, errTxt);
-              return {};
-            }
-            return r.json();
-          })
-          .catch(() => ({}))
-      );
+        promisesWeight.push(
+          fetch(url, { method: 'POST', headers, body: JSON.stringify(bodyWeight) })
+            .then(async r => {
+              if (!r.ok) {
+                const errTxt = await r.text().catch(() => '');
+                console.warn('[Google Fit Weight Chunk] Error', r.status, errTxt);
+                return {};
+              }
+              return r.json();
+            })
+            .catch(() => ({}))
+        );
+      }
+
+      if (canHeartRate) {
+        const bodyHeartRate = {
+          aggregateBy: [
+            { dataTypeName: 'com.google.heart_rate.bpm' }
+          ],
+          bucketByTime: { durationMillis: 86400000 },
+          startTimeMillis: chunk.start,
+          endTimeMillis: chunk.end
+        };
+
+        promisesHeartRate.push(
+          fetch(url, { method: 'POST', headers, body: JSON.stringify(bodyHeartRate) })
+            .then(async r => {
+              if (!r.ok) {
+                const errTxt = await r.text().catch(() => '');
+                console.warn('[Google Fit HeartRate Chunk] Error', r.status, errTxt);
+                return {};
+              }
+              return r.json();
+            })
+            .catch(() => ({}))
+        );
+      }
     });
 
     const [resultsActivity, resultsWeight, resultsHeartRate] = await Promise.all([
@@ -19304,11 +19459,11 @@ async function fetchGoogleFitness() {
 
     // Consultar dataSources directos de ritmo cardíaco para obtener puntos con timestamp (para reposo nocturno en sueño y fallback)
     const allRawHrPoints = [];
-    try {
+    if (canHeartRate) try {
       let hrSources = Array.from(knownDataSourcesMap.values()).filter(ds =>
         (ds.dataType?.name || '').includes('heart_rate') || (ds.dataStreamId || '').includes('heart_rate')
       );
-      if (hrSources.length === 0) {
+      if (hrSources.length === 0 && knownDataSourcesMap.size === 0) {
         const dsRes = await fetch('https://www.googleapis.com/fitness/v1/users/me/dataSources', { headers });
         if (dsRes.ok) {
           const dsData = await dsRes.json();
@@ -19372,15 +19527,22 @@ async function fetchGoogleFitness() {
     }
 
     // Si dataset:aggregate no trajo puntos de peso, consultar directamente los dataSources de Google Fit
-    if (weightByDate.size === 0) {
+    if (canWeight && weightByDate.size === 0) {
       try {
         console.info('[Google Fit] dataset:aggregate no trajo peso. Buscando dataSources directos de peso...');
-        const dsRes = await fetch('https://www.googleapis.com/fitness/v1/users/me/dataSources', { headers });
-        if (dsRes.ok) {
-          const dsData = await dsRes.json();
-          const weightSources = (dsData.dataSource || []).filter(ds =>
-            (ds.dataType?.name || '').includes('weight') || (ds.dataStreamId || '').includes('weight')
-          );
+        let weightSources = Array.from(knownDataSourcesMap.values()).filter(ds =>
+          (ds.dataType?.name || '').includes('weight') || (ds.dataStreamId || '').includes('weight')
+        );
+        if (weightSources.length === 0 && knownDataSourcesMap.size === 0) {
+          const dsRes = await fetch('https://www.googleapis.com/fitness/v1/users/me/dataSources', { headers });
+          if (dsRes.ok) {
+            const dsData = await dsRes.json();
+            weightSources = (dsData.dataSource || []).filter(ds =>
+              (ds.dataType?.name || '').includes('weight') || (ds.dataStreamId || '').includes('weight')
+            );
+          }
+        }
+        if (weightSources.length > 0) {
           console.info(`[Google Fit] ${weightSources.length} fuentes de peso encontradas en la cuenta`);
 
           const startNs = BigInt(startOfToday.getTime() - (360 * 86400000)) * 1000000n;
@@ -19477,10 +19639,10 @@ async function fetchGoogleFitness() {
       } while (sessionsPageToken);
 
       // 2. Obtener dataSources de segmentos de sueño (com.google.sleep.segment)
-      let sleepSources = Array.from(knownDataSourcesMap.values()).filter(ds =>
+      let sleepSources = canSleep ? Array.from(knownDataSourcesMap.values()).filter(ds =>
         (ds.dataType?.name || '').includes('sleep') || (ds.dataStreamId || '').includes('sleep')
-      );
-      if (sleepSources.length === 0) {
+      ) : [];
+      if (canSleep && sleepSources.length === 0 && knownDataSourcesMap.size === 0) {
         try {
           const dsRes = await fetch('https://www.googleapis.com/fitness/v1/users/me/dataSources', { headers });
           if (dsRes.ok) {
@@ -20040,6 +20202,8 @@ async function fetchGoogleFitness() {
   } catch (error) {
     console.error('Error fetching Google Fitness data:', error);
     return false;
+  } finally {
+    window._googleFitSyncInProgress = false;
   }
 }
 
@@ -23349,6 +23513,7 @@ async function iniciarKeep() {
 
 // ─── Sincronización 100% con Google Tasks API ─────────────────────────────────
 async function sincronizarGoogleKeepYTasks(silencioso = false) {
+  if (window._googleTasksSyncInProgress) return;
   const icon = document.getElementById('keep-sync-icon');
   const statusDot = document.getElementById('keep-status-dot');
   const statusTxt = document.getElementById('keep-status-text');
@@ -23356,7 +23521,17 @@ async function sincronizarGoogleKeepYTasks(silencioso = false) {
   if (typeof tieneTokenGoogleValido === 'function' && !tieneTokenGoogleValido()) {
     if (!silencioso) {
       showToast('Conectando con tu cuenta de Google...', 'ok');
-      if (typeof conectarGoogle === 'function') conectarGoogle(true);
+      if (typeof conectarGoogle === 'function') conectarGoogle(false);
+    }
+    return;
+  }
+
+  if (typeof tieneScopeGoogle === 'function' && !tieneScopeGoogle(GOOGLE_SCOPE_TASKS)) {
+    if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+    if (statusTxt) statusTxt.textContent = 'Se requiere autorizar el permiso de Google Tasks en tu cuenta';
+    if (!silencioso && typeof conectarGoogle === 'function') {
+      showToast('Autorizando acceso a Google Tasks...', 'ok');
+      conectarGoogle(true);
     }
     return;
   }
@@ -23364,6 +23539,7 @@ async function sincronizarGoogleKeepYTasks(silencioso = false) {
   const accessToken = getGoogleAccessToken();
   if (!accessToken) return;
 
+  window._googleTasksSyncInProgress = true;
   if (icon) icon.classList.add('spin');
   if (statusTxt) statusTxt.textContent = 'Sincronizando tus listas desde Google Tasks API...';
 
@@ -23447,6 +23623,7 @@ async function sincronizarGoogleKeepYTasks(silencioso = false) {
       showToast('Error al sincronizar con Google Tasks', 'error');
     }
   } finally {
+    window._googleTasksSyncInProgress = false;
     if (icon) icon.classList.remove('spin');
   }
 }
@@ -24466,7 +24643,7 @@ async function crearListaEnTasksConItems(title, itemsArray, color = 'amber', lab
 async function importarTextoPegadoKeep() {
   if (typeof tieneTokenGoogleValido === 'function' && !tieneTokenGoogleValido()) {
     showToast('Primero conectá tu cuenta de Google', 'error');
-    if (typeof conectarGoogle === 'function') conectarGoogle(true);
+    if (typeof conectarGoogle === 'function') conectarGoogle(false);
     return;
   }
 
