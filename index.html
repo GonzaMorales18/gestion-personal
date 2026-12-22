@@ -2128,6 +2128,39 @@
 
     </div>
 
+    <!-- Panel de Conclusiones Históricas (independiente del filtro de período) -->
+    <section id="actividad-insights-panel" class="bg-black rounded-2xl border border-slate-700/60 p-4 md:p-5 space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-teal-900/50 border border-teal-500/30 flex items-center justify-center shrink-0">
+            <i class="fas fa-chart-pie text-teal-400 text-xs"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-[11px] font-black text-white uppercase tracking-[0.18em]">Conclusiones Históricas</h3>
+              <span class="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700/70 text-[9px] font-bold text-teal-400 uppercase tracking-wider">Histórico Fit</span>
+            </div>
+            <p id="actividad-insights-meta" class="text-[10px] font-semibold text-slate-400 truncate mt-0.5">Calculando estadísticas sobre todo tu historial sincronizado...</p>
+          </div>
+        </div>
+        <button type="button" id="btn-toggle-actividad-insights" onclick="toggleActividadInsightsPanel()"
+                class="self-start sm:self-auto h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[10px] font-bold text-slate-400 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                title="Ocultar o mostrar conclusiones históricas">
+          <span id="btn-toggle-actividad-insights-text">Ocultar</span>
+          <i id="btn-toggle-actividad-insights-icon" class="fas fa-chevron-up text-[9px]"></i>
+        </button>
+      </div>
+
+      <div id="actividad-insights-body" class="space-y-3.5">
+        <div id="actividad-insights-tabs" class="flex items-center gap-1.5 flex-wrap"></div>
+        <div id="actividad-insights-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+          <div class="col-span-full rounded-xl bg-slate-900/60 border border-slate-800/80 p-4 text-center text-xs text-slate-400">
+            <i class="fas fa-circle-notch fa-spin text-teal-400 mr-2"></i>Esperando datos históricos de Google Fit...
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Filtro global de Actividad -->
     <div class="bg-black p-4 rounded-2xl border border-slate-700/60 flex flex-col xl:flex-row gap-3 xl:items-center">
       <div class="flex items-center gap-2 flex-wrap">
@@ -6330,8 +6363,13 @@ function showSection(nombre) {
   if (nombre === 'actividad') {
     if ((!window.fitnessData || !window.fitnessData.steps || window.fitnessData.steps.length === 0) && typeof fetchGoogleFitness === 'function' && typeof tieneTokenGoogleValido === 'function' && tieneTokenGoogleValido()) {
       fetchGoogleFitness();
-    } else if (typeof setActividadFiltro === 'function') {
-      setActividadFiltro(window.currentHealthFilter || 'hoy');
+    } else {
+      if (typeof setActividadFiltro === 'function') {
+        setActividadFiltro(window.currentHealthFilter || 'hoy');
+      }
+      if (typeof renderActividadInsights === 'function') {
+        renderActividadInsights();
+      }
     }
   }
   actualizarHeaderMenuMobile();
@@ -18412,7 +18450,7 @@ function restaurarCacheFitness() {
     if (!raw) return;
     const parsed = JSON.parse(raw);
     if (!parsed || !Array.isArray(parsed.steps) || parsed.steps.length === 0) return;
-    ['distance', 'sleep', 'steps', 'weight', 'calories'].forEach(metric => {
+    ['distance', 'sleep', 'steps', 'weight', 'calories', 'heartRate'].forEach(metric => {
       if (Array.isArray(parsed[metric])) {
         window.fitnessData[metric] = parsed[metric].map(item => ({
           ...item,
@@ -18439,6 +18477,9 @@ function restaurarCacheFitness() {
       return { ...w, name: meta.name, emoji: meta.emoji, icon: meta.icon, color: meta.color, isOverridden: meta.isOverridden };
     }) : [];
     setActividadFiltro(window.currentHealthFilter || 'hoy');
+    if (typeof renderActividadInsights === 'function') {
+      renderActividadInsights();
+    }
   } catch (e) {
     console.warn('Error restaurando caché de fitness:', e);
   }
@@ -18838,6 +18879,9 @@ function cambiarDisciplinaWorkout(workoutId, startMs, sportKey, domId) {
   if (typeof renderHealthCard === 'function') {
     renderHealthCard('activeMinutes', window.currentHealthFilter || 'hoy');
   }
+  if (typeof renderActividadInsights === 'function') {
+    renderActividadInsights();
+  }
 
   if (window._lastDetalleEntrenamientoArgs) {
     const { workouts, titleContext, dateForHeader } = window._lastDetalleEntrenamientoArgs;
@@ -18898,6 +18942,9 @@ function restaurarDisciplinaWorkoutOriginal(workoutId, startMs, domId) {
 
   if (typeof renderHealthCard === 'function') {
     renderHealthCard('activeMinutes', window.currentHealthFilter || 'hoy');
+  }
+  if (typeof renderActividadInsights === 'function') {
+    renderActividadInsights();
   }
 
   if (window._lastDetalleEntrenamientoArgs) {
@@ -20133,6 +20180,9 @@ async function fetchGoogleFitness() {
 
     // Actualizar inmediatamente las tarjetas de Salud en el Panel de Control (Inicio) y en Actividad
     setActividadFiltro(window.currentHealthFilter || 'hoy');
+    if (typeof renderActividadInsights === 'function') {
+      renderActividadInsights();
+    }
 
     return true;
   } catch (error) {
@@ -22233,6 +22283,1033 @@ function drawHealthChart(type, labels, data, startPhysChangeIndex = -1, sourcesB
     }
   });
 }
+
+// ─── CONCLUSIONES HISTÓRICAS DE ACTIVIDAD (INDEPENDIENTES DEL FILTRO) ────────
+window.currentActividadInsightsTab = (() => {
+  try { return localStorage.getItem('gp_actividad_insights_tab') || 'resumen'; } catch (e) { return 'resumen'; }
+})();
+window.actividadInsightsCollapsed = (() => {
+  try { return localStorage.getItem('gp_actividad_insights_collapsed') === '1'; } catch (e) { return false; }
+})();
+
+const ACTIVIDAD_INSIGHTS_TABS = [
+  { id: 'resumen',  label: 'Resumen',  icon: 'fa-star' },
+  { id: 'todas',    label: 'Todas',    icon: 'fa-layer-group' },
+  { id: 'patrones', label: 'Patrones', icon: 'fa-calendar-week' },
+  { id: 'peso',     label: 'Peso',     icon: 'fa-weight' },
+  { id: 'sueno',    label: 'Sueño',    icon: 'fa-moon' },
+  { id: 'entrenos', label: 'Entrenos', icon: 'fa-dumbbell' },
+  { id: 'records',  label: 'Récords',  icon: 'fa-medal' },
+  { id: 'cruces',   label: 'Cruces',   icon: 'fa-wand-magic-sparkles' }
+];
+
+function setActividadInsightsTab(tabId) {
+  window.currentActividadInsightsTab = tabId || 'resumen';
+  try { localStorage.setItem('gp_actividad_insights_tab', window.currentActividadInsightsTab); } catch (e) {}
+  renderActividadInsights();
+}
+
+function toggleActividadInsightsPanel() {
+  window.actividadInsightsCollapsed = !window.actividadInsightsCollapsed;
+  try { localStorage.setItem('gp_actividad_insights_collapsed', window.actividadInsightsCollapsed ? '1' : '0'); } catch (e) {}
+  aplicarEstadoCollapseActividadInsights();
+}
+
+function aplicarEstadoCollapseActividadInsights() {
+  const body = document.getElementById('actividad-insights-body');
+  const txt = document.getElementById('btn-toggle-actividad-insights-text');
+  const icon = document.getElementById('btn-toggle-actividad-insights-icon');
+  if (body) body.classList.toggle('hidden', !!window.actividadInsightsCollapsed);
+  if (txt) txt.textContent = window.actividadInsightsCollapsed ? 'Mostrar' : 'Ocultar';
+  if (icon) icon.className = window.actividadInsightsCollapsed ? 'fas fa-chevron-down text-[9px]' : 'fas fa-chevron-up text-[9px]';
+}
+
+function calcularInsightsActividadHistorico() {
+  const fd = window.fitnessData || {};
+  const stepsArr = Array.isArray(fd.steps) ? fd.steps : [];
+  const distArr = Array.isArray(fd.distance) ? fd.distance : [];
+  const sleepArr = Array.isArray(fd.sleep) ? fd.sleep : [];
+  const weightArr = Array.isArray(fd.weight) ? fd.weight : [];
+  const calArr = Array.isArray(fd.calories) ? fd.calories : [];
+  const activeArr = Array.isArray(fd.activeMinutes) ? fd.activeMinutes : [];
+  const hrArr = Array.isArray(fd.heartRate) ? fd.heartRate : [];
+  const workoutsArr = Array.isArray(fd.workouts) ? fd.workouts : [];
+
+  const DIAS_PLURAL = ['Domingos', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábados'];
+  const DIAS_SINGULAR = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const DIAS_LETRA = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+  const ORDER_LUN_DOM = [1, 2, 3, 4, 5, 6, 0];
+
+  const today = new Date();
+  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0, 0);
+  const toDate = (d) => (d instanceof Date) ? d : new Date(d);
+  const toKey = (d) => {
+    const dt = toDate(d);
+    if (isNaN(dt.getTime())) return '';
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  };
+  const todayKey = toKey(startOfToday);
+
+  const daysAgo = (d) => {
+    const dt = toDate(d);
+    const norm = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), 0, 0, 0, 0);
+    return Math.max(0, Math.round((startOfToday - norm) / 86400000));
+  };
+
+  const fmtFecha = (d) => {
+    const dt = toDate(d);
+    if (isNaN(dt.getTime())) return '—';
+    return dt.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }).replace('.', '');
+  };
+  const fmtInt = (n) => Math.round(n || 0).toLocaleString('es-ES');
+  const fmtDec = (n, dec = 1) => Number(n || 0).toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const fmtHs = (h) => {
+    if (typeof formatHorasMinutosSimple === 'function') return formatHorasMinutosSimple(h);
+    const totalMin = Math.round((h || 0) * 60);
+    return `${Math.floor(totalMin / 60)}:${String(totalMin % 60).padStart(2, '0')}`;
+  };
+  const fmtDurMin = (mins) => {
+    const m = Math.round(mins || 0);
+    if (m < 60) return `${m} min`;
+    const h = Math.floor(m / 60);
+    const r = m % 60;
+    return r > 0 ? `${h}h ${r}m` : `${h}h`;
+  };
+  const fmtDiasAtras = (d) => {
+    if (d === 0) return 'Hoy';
+    if (d === 1) return 'Ayer';
+    return `Hace ${d} días`;
+  };
+
+  // Filtrar días válidos (para métricas acumulativas diarias excluimos el día en curso si hay días previos,
+  // para no distorsionar promedios con un día a medio completar)
+  const filterCompleted = (arr, excludeToday = true) => {
+    const positives = arr.filter(x => x && x.date && Number(x.value) > 0);
+    if (!excludeToday) return positives;
+    const withoutToday = positives.filter(x => toKey(x.date) !== todayKey);
+    return withoutToday.length >= 3 ? withoutToday : positives;
+  };
+
+  const distValid = filterCompleted(distArr, true);
+  const stepsValid = filterCompleted(stepsArr, true);
+  const calValid = filterCompleted(calArr, true);
+  const activeValid = filterCompleted(activeArr, true);
+  const sleepValid = filterCompleted(sleepArr, false); // El sueño de hoy ya finalizó al despertar
+  const weightValid = weightArr.filter(x => x && x.date && x.value !== null && Number(x.value) > 0)
+    .sort((a, b) => toDate(a.date) - toDate(b.date));
+  const hrValid = hrArr.filter(x => x && x.date && x.value !== null && Number(x.value) > 0);
+
+  const allTrackedKeys = new Set([
+    ...stepsArr.filter(x => x && Number(x.value) > 0).map(x => toKey(x.date)),
+    ...distArr.filter(x => x && Number(x.value) > 0).map(x => toKey(x.date)),
+    ...sleepArr.filter(x => x && Number(x.value) > 0).map(x => toKey(x.date)),
+    ...calArr.filter(x => x && Number(x.value) > 0).map(x => toKey(x.date))
+  ].filter(Boolean));
+
+  const hasAnyData = allTrackedKeys.size > 0 || weightValid.length > 0 || workoutsArr.length > 0;
+  if (!hasAnyData) {
+    return { insights: [], meta: { daysWithData: 0, totalSpanDays: 0 } };
+  }
+
+  // Utilidad: agrupar por día de la semana (0=Dom..6=Sáb)
+  const groupByWeekday = (arr, valFn) => {
+    const buckets = Array.from({ length: 7 }, (_, i) => ({ day: i, sum: 0, count: 0, avg: 0 }));
+    arr.forEach(item => {
+      const v = valFn(item);
+      if (v === null || v === undefined || isNaN(v) || v <= 0) return;
+      const dow = toDate(item.date).getDay();
+      buckets[dow].sum += v;
+      buckets[dow].count += 1;
+    });
+    buckets.forEach(b => { b.avg = b.count > 0 ? b.sum / b.count : 0; });
+    return buckets;
+  };
+
+  const buildMiniWeekdayBars = (buckets, bestDayIdx, accentBarClass, unitFmtFn) => {
+    const maxVal = Math.max(...buckets.map(b => b.avg), 0.0001);
+    const barsHtml = ORDER_LUN_DOM.map(dow => {
+      const b = buckets[dow];
+      const pct = b.count > 0 ? Math.max(14, Math.round((b.avg / maxVal) * 100)) : 6;
+      const isBest = dow === bestDayIdx && b.count > 0;
+      const titleStr = b.count > 0
+        ? `${DIAS_SINGULAR[dow]}: ${unitFmtFn(b.avg)} (${b.count} días)`
+        : `${DIAS_SINGULAR[dow]}: sin datos`;
+      return `
+        <div class="flex flex-col items-center gap-1 flex-1 min-w-0" title="${escapeHtmlHealth(titleStr)}">
+          <div class="w-full h-7 flex items-end justify-center">
+            <div class="w-full max-w-[14px] rounded-t-sm transition-all ${isBest ? accentBarClass : (b.count > 0 ? 'bg-slate-700/80' : 'bg-slate-800/50')}" style="height:${pct}%"></div>
+          </div>
+          <span class="text-[8px] font-black leading-none ${isBest ? 'text-white' : 'text-slate-500'}">${DIAS_LETRA[dow]}</span>
+        </div>
+      `;
+    }).join('');
+    return `<div class="flex items-end gap-1 mt-2.5 pt-2 border-t border-slate-800/70">${barsHtml}</div>`;
+  };
+
+  const parseHHMM = (str) => {
+    if (!str || typeof str !== 'string') return null;
+    const parts = str.split(':').map(Number);
+    if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return null;
+    return ((parts[0] * 60 + parts[1]) % 1440 + 1440) % 1440;
+  };
+
+  const circularTimeStats = (minutesList) => {
+    if (!minutesList || minutesList.length === 0) return null;
+    let sumSin = 0, sumCos = 0;
+    minutesList.forEach(m => {
+      const rad = (m / 1440) * 2 * Math.PI;
+      sumSin += Math.sin(rad);
+      sumCos += Math.cos(rad);
+    });
+    const avgSin = sumSin / minutesList.length;
+    const avgCos = sumCos / minutesList.length;
+    let meanRad = Math.atan2(avgSin, avgCos);
+    if (meanRad < 0) meanRad += 2 * Math.PI;
+    const meanMin = Math.round((meanRad / (2 * Math.PI)) * 1440) % 1440;
+    const hh = String(Math.floor(meanMin / 60)).padStart(2, '0');
+    const mm = String(meanMin % 60).padStart(2, '0');
+    const R = Math.min(1, Math.max(0.0001, Math.hypot(avgSin, avgCos)));
+    const stdRad = Math.sqrt(Math.max(0, -2 * Math.log(R)));
+    const stdMin = Math.round((stdRad / (2 * Math.PI)) * 1440);
+    return { str: `${hh}:${mm}`, minutes: meanMin, stdMin };
+  };
+
+  const insights = [];
+
+  // ── 1. PATRONES POR DÍA DE LA SEMANA ────────────────────────────────────────
+  if (distValid.length >= 3) {
+    const byDow = groupByWeekday(distValid, d => d.value / 1000);
+    const activeDows = byDow.filter(b => b.count > 0);
+    if (activeDows.length > 0) {
+      const best = activeDows.reduce((a, b) => (b.avg > a.avg ? b : a));
+      const worst = activeDows.reduce((a, b) => (b.avg < a.avg ? b : a));
+      const overallAvg = distValid.reduce((a, b) => a + b.value / 1000, 0) / distValid.length;
+      insights.push({
+        id: 'dist-mejor-dia',
+        category: 'patrones',
+        featured: true,
+        icon: 'fa-route',
+        accent: 'emerald',
+        title: 'Día con más distancia',
+        value: `${DIAS_PLURAL[best.day]} · ${fmtDec(best.avg, 1)} km`,
+        badge: `+${Math.round(((best.avg / Math.max(overallAvg, 0.01)) - 1) * 100)}% vs prom`,
+        detail: activeDows.length > 1
+          ? `Menor: ${DIAS_PLURAL[worst.day]} (${fmtDec(worst.avg, 1)} km) · Prom. gral: ${fmtDec(overallAvg, 1)} km`
+          : `Promedio diario sobre ${distValid.length} días registrados`,
+        extraHtml: buildMiniWeekdayBars(byDow, best.day, 'bg-emerald-400', v => `${fmtDec(v, 1)} km`)
+      });
+    }
+  }
+
+  if (sleepValid.length >= 3) {
+    const byDowDur = groupByWeekday(sleepValid, d => d.value);
+    const byDowScore = groupByWeekday(sleepValid, d => d.score || (typeof calcularSleepScore === 'function' ? calcularSleepScore({ durHours: d.value }).score : 0));
+    const activeDows = byDowDur.filter(b => b.count > 0);
+    const activeScores = byDowScore.filter(b => b.count > 0);
+    if (activeDows.length > 0) {
+      const bestDur = activeDows.reduce((a, b) => (b.avg > a.avg ? b : a));
+      const worstDur = activeDows.reduce((a, b) => (b.avg < a.avg ? b : a));
+      const bestScore = activeScores.length > 0 ? activeScores.reduce((a, b) => (b.avg > a.avg ? b : a)) : null;
+
+      let detailTxt = '';
+      if (bestScore && bestScore.day === bestDur.day) {
+        detailTxt = `También tu mejor calidad (Score ${Math.round(bestScore.avg)}/100) · Menos: ${DIAS_PLURAL[worstDur.day]} (${fmtHs(worstDur.avg)} hs)`;
+      } else if (bestScore) {
+        detailTxt = `Mejor calidad: ${DIAS_PLURAL[bestScore.day]} (Score ${Math.round(bestScore.avg)}) · Menos: ${DIAS_PLURAL[worstDur.day]} (${fmtHs(worstDur.avg)} hs)`;
+      } else {
+        detailTxt = `Menos sueño: ${DIAS_PLURAL[worstDur.day]} (${fmtHs(worstDur.avg)} hs)`;
+      }
+
+      insights.push({
+        id: 'sueno-mejor-dia',
+        category: 'patrones',
+        featured: true,
+        icon: 'fa-moon',
+        accent: 'indigo',
+        title: 'Día que más y mejor dormís',
+        value: `${DIAS_PLURAL[bestDur.day]} · ${fmtHs(bestDur.avg)} hs`,
+        badge: bestScore ? `Score ${Math.round(byDowScore[bestDur.day].avg || bestScore.avg)}` : null,
+        detail: detailTxt,
+        extraHtml: buildMiniWeekdayBars(byDowDur, bestDur.day, 'bg-indigo-400', v => `${fmtHs(v)} hs`)
+      });
+    }
+  }
+
+  if (stepsValid.length >= 3) {
+    const byDowSteps = groupByWeekday(stepsValid, d => d.value);
+    const activeSteps = byDowSteps.filter(b => b.count > 0);
+    const byDowAct = groupByWeekday(activeValid, d => d.value).filter(b => b.count > 0);
+    if (activeSteps.length > 0) {
+      const bestSteps = activeSteps.reduce((a, b) => (b.avg > a.avg ? b : a));
+      const worstSteps = activeSteps.reduce((a, b) => (b.avg < a.avg ? b : a));
+      const bestAct = byDowAct.length > 0 ? byDowAct.reduce((a, b) => (b.avg > a.avg ? b : a)) : null;
+      insights.push({
+        id: 'pasos-mejor-dia',
+        category: 'patrones',
+        featured: false,
+        icon: 'fa-shoe-prints',
+        accent: 'teal',
+        title: 'Día más activo (Pasos)',
+        value: `${DIAS_PLURAL[bestSteps.day]} · ${fmtInt(bestSteps.avg)}`,
+        badge: 'pasos/día',
+        detail: bestAct
+          ? `Más min activos: ${DIAS_PLURAL[bestAct.day]} (${fmtInt(bestAct.avg)} min) · Menos pasos: ${DIAS_PLURAL[worstSteps.day]}`
+          : `Menor promedio: ${DIAS_PLURAL[worstSteps.day]} (${fmtInt(worstSteps.avg)} pasos)`,
+        extraHtml: buildMiniWeekdayBars(byDowSteps, bestSteps.day, 'bg-teal-400', v => `${fmtInt(v)} pasos`)
+      });
+    }
+  }
+
+  // Semana vs Fin de semana
+  {
+    const isFinde = (d) => { const g = toDate(d).getDay(); return g === 0 || g === 6; };
+    const distSem = distValid.filter(d => !isFinde(d.date));
+    const distFin = distValid.filter(d => isFinde(d.date));
+    const sleepSem = sleepValid.filter(d => !isFinde(d.date));
+    const sleepFin = sleepValid.filter(d => isFinde(d.date));
+
+    if (distSem.length >= 3 && distFin.length >= 2) {
+      const avgDistSem = distSem.reduce((a, b) => a + b.value / 1000, 0) / distSem.length;
+      const avgDistFin = distFin.reduce((a, b) => a + b.value / 1000, 0) / distFin.length;
+      const pctDiff = avgDistSem > 0 ? Math.round(((avgDistFin - avgDistSem) / avgDistSem) * 100) : 0;
+
+      const avgSlSem = sleepSem.length ? sleepSem.reduce((a, b) => a + b.value, 0) / sleepSem.length : null;
+      const avgSlFin = sleepFin.length ? sleepFin.reduce((a, b) => a + b.value, 0) / sleepFin.length : null;
+
+      const mainText = Math.abs(pctDiff) < 4
+        ? 'Ritmo parejo toda la semana'
+        : (pctDiff > 0 ? `+${pctDiff}% más km el finde` : `+${Math.abs(pctDiff)}% más km en semana`);
+
+      let det = `Lun–Vie: ${fmtDec(avgDistSem, 1)} km`;
+      if (avgSlSem) det += ` · ${fmtHs(avgSlSem)} hs`;
+      det += ` | Sáb–Dom: ${fmtDec(avgDistFin, 1)} km`;
+      if (avgSlFin) det += ` · ${fmtHs(avgSlFin)} hs`;
+
+      insights.push({
+        id: 'semana-vs-finde',
+        category: 'patrones',
+        featured: false,
+        icon: 'fa-calendar-week',
+        accent: 'cyan',
+        title: 'Semana vs. Fin de semana',
+        value: mainText,
+        badge: avgSlSem && avgSlFin ? `Sueño ${avgSlFin >= avgSlSem ? '+' : '-'}${Math.round(Math.abs(avgSlFin - avgSlSem) * 60)}m finde` : null,
+        detail: det
+      });
+    }
+  }
+
+  // ── 2. PESO Y SEGUIMIENTO ───────────────────────────────────────────────────
+  if (weightValid.length > 0) {
+    const lastW = weightValid[weightValid.length - 1];
+    const dAgo = daysAgo(lastW.date);
+    let badgeTxt = 'Al día';
+    let accentCol = 'blue';
+    if (dAgo > 21) { badgeTxt = 'Hace mucho'; accentCol = 'rose'; }
+    else if (dAgo > 7) { badgeTxt = 'Recordatorio'; accentCol = 'amber'; }
+    else { accentCol = 'emerald'; }
+
+    insights.push({
+      id: 'peso-ultima-pesada',
+      category: 'peso',
+      featured: true,
+      icon: 'fa-weight',
+      accent: accentCol,
+      title: 'Última pesada',
+      value: fmtDiasAtras(dAgo),
+      badge: badgeTxt,
+      detail: `Último: ${fmtDec(lastW.value, 1)} kg (${fmtFecha(lastW.date)}) · ${weightValid.length} ${weightValid.length === 1 ? 'registro' : 'registros'} en el año`
+    });
+
+    if (weightValid.length >= 2) {
+      const lastMs = toDate(lastW.date).getTime();
+      const target30Ms = lastMs - (30 * 86400000);
+      // Buscar el registro previo más cercano a 30 días antes (excluyendo el último)
+      const prevCandidates = weightValid.slice(0, -1);
+      let refW = prevCandidates[0];
+      let bestDist = Infinity;
+      prevCandidates.forEach(w => {
+        const diff = Math.abs(toDate(w.date).getTime() - target30Ms);
+        if (diff < bestDist) {
+          bestDist = diff;
+          refW = w;
+        }
+      });
+      const spanDays = Math.max(1, Math.round((lastMs - toDate(refW.date).getTime()) / 86400000));
+      const delta = lastW.value - refW.value;
+      const sign = delta > 0.05 ? '+' : (delta < -0.05 ? '-' : '');
+      const deltaStr = Math.abs(delta) < 0.05 ? 'Estable (0,0 kg)' : `${sign}${fmtDec(Math.abs(delta), 1)} kg`;
+
+      const diffGoal = lastW.value - 75;
+      const goalTxt = Math.abs(diffGoal) <= 0.3
+        ? '¡En tu objetivo de 75 kg!'
+        : `A ${fmtDec(Math.abs(diffGoal), 1)} kg del objetivo (75 kg)`;
+
+      insights.push({
+        id: 'peso-tendencia',
+        category: 'peso',
+        featured: false,
+        icon: 'fa-chart-line',
+        accent: Math.abs(delta) < 0.05 ? 'blue' : (Math.abs(lastW.value - 75) <= Math.abs(refW.value - 75) ? 'emerald' : 'amber'),
+        title: 'Tendencia de peso',
+        value: `${deltaStr} en ${spanDays}d`,
+        badge: `${fmtDec(refW.value, 1)} → ${fmtDec(lastW.value, 1)} kg`,
+        detail: `${goalTxt} · Ref: ${fmtFecha(refW.date)}`
+      });
+
+      const minW = weightValid.reduce((a, b) => (b.value < a.value ? b : a));
+      const maxW = weightValid.reduce((a, b) => (b.value > a.value ? b : a));
+      const avgW = weightValid.reduce((a, b) => a + b.value, 0) / weightValid.length;
+
+      insights.push({
+        id: 'peso-rango',
+        category: 'peso',
+        featured: false,
+        icon: 'fa-arrows-left-right',
+        accent: 'sky',
+        title: 'Rango anual de peso',
+        value: `${fmtDec(minW.value, 1)} – ${fmtDec(maxW.value, 1)} kg`,
+        badge: `Δ ${fmtDec(maxW.value - minW.value, 1)} kg`,
+        detail: `Mín: ${fmtDec(minW.value, 1)} kg (${fmtFecha(minW.date)}) · Máx: ${fmtDec(maxW.value, 1)} kg (${fmtFecha(maxW.date)}) · Prom: ${fmtDec(avgW, 1)} kg`
+      });
+    }
+  } else {
+    insights.push({
+      id: 'peso-ultima-pesada',
+      category: 'peso',
+      featured: true,
+      icon: 'fa-weight',
+      accent: 'amber',
+      title: 'Última pesada',
+      value: 'Sin registros',
+      badge: 'Pendiente',
+      detail: 'No se encontraron mediciones de peso en Google Fit en los últimos 360 días'
+    });
+  }
+
+  // ── 3. SUEÑO Y HÁBITOS NOCTURNOS ────────────────────────────────────────────
+  if (sleepValid.length >= 2) {
+    const bedMins = sleepValid.map(s => parseHHMM(s.mainBedtimeStr || s.bedtimeStr)).filter(v => v !== null);
+    const wakeMins = sleepValid.map(s => parseHHMM(s.mainWakeTimeStr || s.wakeTimeStr)).filter(v => v !== null);
+    const avgEffList = sleepValid.map(s => s.efficiency).filter(v => typeof v === 'number' && v > 0);
+    const avgEff = avgEffList.length ? Math.round(avgEffList.reduce((a, b) => a + b, 0) / avgEffList.length) : null;
+
+    if (bedMins.length >= 2 && wakeMins.length >= 2) {
+      const bedStats = circularTimeStats(bedMins);
+      const wakeStats = circularTimeStats(wakeMins);
+      const regText = bedStats.stdMin <= 35 ? 'Muy regular' : (bedStats.stdMin <= 65 ? 'Regular' : 'Variable');
+      insights.push({
+        id: 'sueno-rutina',
+        category: 'sueno',
+        featured: true,
+        icon: 'fa-bed',
+        accent: 'indigo',
+        title: 'Rutina nocturna habitual',
+        value: `${bedStats.str} → ${wakeStats.str}`,
+        badge: regText,
+        detail: `Desvío al acostarte: ±${bedStats.stdMin} min${avgEff ? ` · Eficiencia media: ${avgEff}%` : ''} (${bedMins.length} noches)`
+      });
+    }
+
+    // Balance de sueño últimos 7 días
+    const last7Sleep = sleepArr.slice(-7).filter(s => s && Number(s.value) > 0);
+    if (last7Sleep.length > 0) {
+      const sum7 = last7Sleep.reduce((a, b) => a + b.value, 0);
+      const target7 = last7Sleep.length * 8;
+      const diff7 = sum7 - target7;
+      const avg7 = sum7 / last7Sleep.length;
+      const scores7 = last7Sleep.map(s => s.score).filter(v => typeof v === 'number' && v > 0);
+      const avgScore7 = scores7.length ? Math.round(scores7.reduce((a, b) => a + b, 0) / scores7.length) : null;
+
+      insights.push({
+        id: 'sueno-balance-7d',
+        category: 'sueno',
+        featured: false,
+        icon: 'fa-scale-balanced',
+        accent: diff7 >= 0 ? 'emerald' : (diff7 > -4 ? 'amber' : 'rose'),
+        title: 'Balance de sueño (7 días)',
+        value: `${diff7 >= 0 ? '+' : '-'}${fmtHs(Math.abs(diff7))} hs`,
+        badge: diff7 >= 0 ? 'Superávit' : 'Déficit',
+        detail: `Prom. últimos ${last7Sleep.length}d: ${fmtHs(avg7)} hs/noche (obj 8:00)${avgScore7 ? ` · Score: ${avgScore7}/100` : ''}`
+      });
+    }
+
+    // Fases y calidad global
+    const withStages = sleepValid.filter(s => s.hasStages && s.stages && (s.stages.deepPct > 0 || s.stages.remPct > 0));
+    const allScores = sleepValid.map(s => s.score).filter(v => typeof v === 'number' && v > 0);
+    const avgScoreAll = allScores.length ? Math.round(allScores.reduce((a, b) => a + b, 0) / allScores.length) : null;
+
+    if (withStages.length >= 2) {
+      const avgDeep = Math.round(withStages.reduce((a, b) => a + (b.stages.deepPct || 0), 0) / withStages.length);
+      const avgRem = Math.round(withStages.reduce((a, b) => a + (b.stages.remPct || 0), 0) / withStages.length);
+      const avgLight = Math.max(0, 100 - avgDeep - avgRem);
+      insights.push({
+        id: 'sueno-fases',
+        category: 'sueno',
+        featured: false,
+        icon: 'fa-brain',
+        accent: 'violet',
+        title: 'Calidad y fases del sueño',
+        value: `Profundo ${avgDeep}% · REM ${avgRem}%`,
+        badge: avgScoreAll ? `Score ${avgScoreAll}/100` : null,
+        detail: `Ligero ${avgLight}% · Ideal: Profundo 15–25%, REM 20–25% (${withStages.length} noches con fases)`
+      });
+    } else if (avgScoreAll) {
+      const goodNights = allScores.filter(s => s >= 75).length;
+      insights.push({
+        id: 'sueno-fases',
+        category: 'sueno',
+        featured: false,
+        icon: 'fa-star',
+        accent: 'violet',
+        title: 'Calidad histórica de sueño',
+        value: `Score ${avgScoreAll} / 100`,
+        badge: `${Math.round((goodNights / allScores.length) * 100)}% buenas`,
+        detail: `${goodNights} de ${allScores.length} noches con descanso Bueno o Excelente (≥ 75 pts)`
+      });
+    }
+
+    // Siestas registradas
+    const daysWithNaps = sleepValid.filter(s => Array.isArray(s.naps) && s.naps.length > 0);
+    if (daysWithNaps.length > 0) {
+      const allNaps = daysWithNaps.flatMap(d => d.naps.map(n => ({ ...n, day: toDate(d.date).getDay() })));
+      const avgNapMin = Math.round(allNaps.reduce((a, n) => a + (n.asleepMinutes || Math.round((n.asleepHours || 0) * 60)), 0) / allNaps.length);
+      const napByDow = Array(7).fill(0);
+      daysWithNaps.forEach(d => { napByDow[toDate(d.date).getDay()]++; });
+      const topNapDow = napByDow.indexOf(Math.max(...napByDow));
+      insights.push({
+        id: 'sueno-siestas',
+        category: 'sueno',
+        featured: false,
+        icon: 'fa-cloud-sun',
+        accent: 'amber',
+        title: 'Siestas registradas',
+        value: `${daysWithNaps.length} ${daysWithNaps.length === 1 ? 'día' : 'días'} con siesta`,
+        badge: `~${avgNapMin} min`,
+        detail: `${allNaps.length} siestas en total · Día más habitual: ${DIAS_PLURAL[topNapDow]}`
+      });
+    }
+  }
+
+  // Ritmo cardíaco (nocturno y general)
+  {
+    const sleepWithHr = sleepValid.filter(s => typeof s.hrAvg === 'number' && s.hrAvg > 0);
+    const avgDailyHr = hrValid.length ? Math.round(hrValid.reduce((a, b) => a + b.value, 0) / hrValid.length) : null;
+    if (sleepWithHr.length >= 2) {
+      const avgNightHr = Math.round(sleepWithHr.reduce((a, b) => a + b.hrAvg, 0) / sleepWithHr.length);
+      const minList = sleepWithHr.map(s => s.hrMin).filter(v => typeof v === 'number' && v > 0);
+      const avgMinHr = minList.length ? Math.round(minList.reduce((a, b) => a + b, 0) / minList.length) : null;
+      const lowestHr = minList.length ? Math.min(...minList) : null;
+      insights.push({
+        id: 'pulso-nocturno',
+        category: 'sueno',
+        featured: false,
+        icon: 'fa-heart-pulse',
+        accent: 'rose',
+        title: 'Pulso en reposo nocturno',
+        value: `${avgNightHr} bpm promedio`,
+        badge: avgMinHr ? `Mín ~${avgMinHr} bpm` : null,
+        detail: `${lowestHr ? `Mínimo histórico: ${lowestHr} bpm` : ''}${avgDailyHr ? ` · Prom. diario gral: ${avgDailyHr} bpm` : ''} (${sleepWithHr.length} noches)`
+      });
+    } else if (avgDailyHr) {
+      const minHr = Math.min(...hrValid.map(h => h.value));
+      const maxHr = Math.max(...hrValid.map(h => h.value));
+      insights.push({
+        id: 'pulso-nocturno',
+        category: 'sueno',
+        featured: false,
+        icon: 'fa-heart-pulse',
+        accent: 'rose',
+        title: 'Ritmo cardíaco histórico',
+        value: `${avgDailyHr} bpm promedio`,
+        badge: `${minHr}–${maxHr} bpm`,
+        detail: `Basado en ${hrValid.length} días con lecturas de frecuencia cardíaca`
+      });
+    }
+  }
+
+  // ── 4. ENTRENAMIENTOS Y DEPORTES ────────────────────────────────────────────
+  if (workoutsArr.length > 0) {
+    const sortedW = [...workoutsArr].sort((a, b) => (b.startMs || toDate(b.date).getTime()) - (a.startMs || toDate(a.date).getTime()));
+    const latestW = sortedW[0];
+    const latestDate = latestW.startMs ? new Date(latestW.startMs) : toDate(latestW.date);
+    const dAgoW = daysAgo(latestDate);
+    const oldestW = sortedW[sortedW.length - 1];
+    const oldestDate = oldestW.startMs ? new Date(oldestW.startMs) : toDate(oldestW.date);
+    const weeksSpan = Math.max(1, (startOfToday - oldestDate) / (7 * 86400000));
+    const freqPerWeek = sortedW.length / weeksSpan;
+
+    insights.push({
+      id: 'entreno-ultimo',
+      category: 'entrenos',
+      featured: true,
+      icon: 'fa-stopwatch',
+      accent: dAgoW <= 3 ? 'emerald' : (dAgoW <= 7 ? 'rose' : 'amber'),
+      title: 'Último entrenamiento',
+      value: `${fmtDiasAtras(dAgoW)} · ${latestW.emoji || '💪'} ${latestW.name || 'Entreno'}`,
+      badge: `${fmtDec(freqPerWeek, 1)}/sem`,
+      detail: `${fmtDurMin(latestW.durMinutes)} el ${fmtFecha(latestDate)} · ${sortedW.length} sesiones registradas`
+    });
+
+    // Deporte principal
+    const sportMap = new Map();
+    sortedW.forEach(w => {
+      const key = w.name || 'Entrenamiento';
+      if (!sportMap.has(key)) {
+        sportMap.set(key, { name: key, emoji: w.emoji || '💪', count: 0, totalMin: 0 });
+      }
+      const entry = sportMap.get(key);
+      entry.count += 1;
+      entry.totalMin += (w.durMinutes || 0);
+    });
+    const sportsSorted = Array.from(sportMap.values()).sort((a, b) => b.count - a.count || b.totalMin - a.totalMin);
+    const topSport = sportsSorted[0];
+    const secondSport = sportsSorted[1];
+    const topPct = Math.round((topSport.count / sortedW.length) * 100);
+
+    insights.push({
+      id: 'entreno-deporte-top',
+      category: 'entrenos',
+      featured: true,
+      icon: 'fa-trophy',
+      accent: 'lime',
+      title: 'Deporte principal',
+      value: `${topSport.emoji} ${topSport.name} · ${topSport.count}`,
+      badge: `${topPct}% del total`,
+      detail: `${fmtDec(topSport.totalMin / 60, 1)} hs acumuladas${secondSport ? ` · 2°: ${secondSport.emoji} ${secondSport.name} (${secondSport.count})` : ''}`
+    });
+
+    // Día y franja horaria favorita para entrenar
+    const wDowCount = Array(7).fill(0);
+    const slots = { manana: 0, tarde: 0, noche: 0 };
+    let totalWMin = 0;
+    sortedW.forEach(w => {
+      const dt = w.startMs ? new Date(w.startMs) : toDate(w.date);
+      wDowCount[dt.getDay()]++;
+      const hr = dt.getHours();
+      if (hr >= 5 && hr < 12) slots.manana++;
+      else if (hr >= 12 && hr < 18) slots.tarde++;
+      else slots.noche++;
+      totalWMin += (w.durMinutes || 0);
+    });
+    const topWDow = wDowCount.indexOf(Math.max(...wDowCount));
+    const topSlotKey = Object.keys(slots).reduce((a, b) => (slots[b] > slots[a] ? b : a));
+    const slotLabels = { manana: 'Mañana', tarde: 'Tarde', noche: 'Noche' };
+    const avgWMin = Math.round(totalWMin / sortedW.length);
+
+    insights.push({
+      id: 'entreno-frecuencia-horario',
+      category: 'entrenos',
+      featured: false,
+      icon: 'fa-clock',
+      accent: 'amber',
+      title: 'Momento favorito para entrenar',
+      value: `${DIAS_PLURAL[topWDow]} · ${slotLabels[topSlotKey]}`,
+      badge: `~${fmtDurMin(avgWMin)}/sesión`,
+      detail: `Total acumulado: ${fmtDec(totalWMin / 60, 1)} hs en ${sortedW.length} sesiones (${wDowCount[topWDow]} los ${DIAS_PLURAL[topWDow].toLowerCase()})`
+    });
+
+    // Intensidad / Sesión más larga / Calorías con vs sin entreno
+    const wWithHr = sortedW.filter(w => typeof w.hrAvg === 'number' && w.hrAvg > 0);
+    const longestW = sortedW.reduce((a, b) => ((b.durMinutes || 0) > (a.durMinutes || 0) ? b : a));
+    const workoutDateSet = new Set(sortedW.map(w => w.dateIso || toKey(w.startMs ? new Date(w.startMs) : w.date)));
+    const calConEntreno = calValid.filter(c => workoutDateSet.has(toKey(c.date)));
+    const calSinEntreno = calValid.filter(c => !workoutDateSet.has(toKey(c.date)));
+    const calCompareTxt = (calConEntreno.length >= 2 && calSinEntreno.length >= 2)
+      ? `Gasto: ${fmtInt(calConEntreno.reduce((a, b) => a + b.value, 0) / calConEntreno.length)} kcal entrenando vs. ${fmtInt(calSinEntreno.reduce((a, b) => a + b.value, 0) / calSinEntreno.length)} sin entrenar`
+      : `Sesión más larga: ${fmtDurMin(longestW.durMinutes)} (${longestW.emoji || '💪'} ${longestW.name}, ${fmtFecha(longestW.startMs ? new Date(longestW.startMs) : longestW.date)})`;
+
+    if (wWithHr.length >= 2) {
+      const avgWHr = Math.round(wWithHr.reduce((a, b) => a + b.hrAvg, 0) / wWithHr.length);
+      const maxWHr = Math.max(...wWithHr.map(w => w.hrMax || w.hrAvg));
+      insights.push({
+        id: 'entreno-intensidad',
+        category: 'entrenos',
+        featured: false,
+        icon: 'fa-fire-flame-curved',
+        accent: 'orange',
+        title: 'Intensidad en entrenamientos',
+        value: `${avgWHr} bpm prom. · Máx ${maxWHr}`,
+        badge: `${wWithHr.length} con FC`,
+        detail: calCompareTxt
+      });
+    } else {
+      insights.push({
+        id: 'entreno-intensidad',
+        category: 'entrenos',
+        featured: false,
+        icon: 'fa-fire-flame-curved',
+        accent: 'orange',
+        title: 'Sesión más larga y gasto',
+        value: `${fmtDurMin(longestW.durMinutes)} · ${longestW.emoji || '💪'} ${longestW.name}`,
+        badge: fmtFecha(longestW.startMs ? new Date(longestW.startMs) : longestW.date),
+        detail: calCompareTxt
+      });
+    }
+  }
+
+  // ── 5. METAS, RACHAS Y RÉCORDS ──────────────────────────────────────────────
+  {
+    const goalBars = [];
+    if (stepsValid.length > 0) {
+      const hit = stepsValid.filter(d => d.value >= 10000).length;
+      goalBars.push({ label: 'Pasos (10k)', pct: Math.round((hit / stepsValid.length) * 100), bar: 'bg-teal-400', text: 'text-teal-300' });
+    }
+    if (distValid.length > 0) {
+      const hit = distValid.filter(d => d.value >= 8000).length;
+      goalBars.push({ label: 'Dist (8 km)', pct: Math.round((hit / distValid.length) * 100), bar: 'bg-emerald-400', text: 'text-emerald-300' });
+    }
+    if (sleepValid.length > 0) {
+      const hit = sleepValid.filter(d => d.value >= 8).length;
+      goalBars.push({ label: 'Sueño (8h)', pct: Math.round((hit / sleepValid.length) * 100), bar: 'bg-indigo-400', text: 'text-indigo-300' });
+    }
+    if (activeValid.length > 0) {
+      const hit = activeValid.filter(d => d.value >= 120).length;
+      goalBars.push({ label: 'Act (120m)', pct: Math.round((hit / activeValid.length) * 100), bar: 'bg-rose-400', text: 'text-rose-300' });
+    }
+
+    if (goalBars.length > 0) {
+      const bestGoal = goalBars.reduce((a, b) => (b.pct > a.pct ? b : a));
+      const barsHtml = `<div class="grid grid-cols-2 gap-x-2.5 gap-y-1.5 mt-2 pt-2 border-t border-slate-800/70">${goalBars.map(g => `
+        <div class="min-w-0">
+          <div class="flex items-center justify-between text-[9px] font-bold mb-0.5">
+            <span class="text-slate-400 truncate">${g.label}</span>
+            <span class="mono font-black ${g.text}">${g.pct}%</span>
+          </div>
+          <div class="h-1 w-full bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full ${g.bar} rounded-full" style="width:${g.pct}%"></div>
+          </div>
+        </div>
+      `).join('')}</div>`;
+
+      insights.push({
+        id: 'metas-cumplimiento',
+        category: 'records',
+        featured: true,
+        icon: 'fa-bullseye',
+        accent: 'emerald',
+        title: 'Cumplimiento de objetivos',
+        value: `Fuerte: ${bestGoal.label} (${bestGoal.pct}%)`,
+        badge: 'Histórico',
+        detail: 'Porcentaje de días registrados en los que alcanzaste cada meta diaria',
+        extraHtml: barsHtml
+      });
+    }
+  }
+
+  // Rachas actuales y mejores rachas (Pasos >= 10k y Sueño >= 7h)
+  {
+    const calcStreak = (arr, predicate) => {
+      const sorted = [...arr].filter(x => x && x.date).sort((a, b) => toDate(a.date) - toDate(b.date));
+      let best = 0, run = 0;
+      sorted.forEach(item => {
+        if (predicate(item)) {
+          run++;
+          if (run > best) best = run;
+        } else {
+          run = 0;
+        }
+      });
+      // Racha actual: si hoy todavía no cumplió, evaluamos hasta ayer
+      let current = 0;
+      let idx = sorted.length - 1;
+      if (idx >= 0 && toKey(sorted[idx].date) === todayKey && !predicate(sorted[idx])) {
+        idx--;
+      }
+      while (idx >= 0 && predicate(sorted[idx])) {
+        current++;
+        idx--;
+      }
+      return { current, best };
+    };
+
+    const stSteps = stepsArr.length ? calcStreak(stepsArr, d => (d.value || 0) >= 10000) : { current: 0, best: 0 };
+    const stSleep = sleepArr.length ? calcStreak(sleepArr, d => (d.value || 0) >= 7) : { current: 0, best: 0 };
+    const stDist = distArr.length ? calcStreak(distArr, d => (d.value || 0) >= 8000) : { current: 0, best: 0 };
+
+    if (stSteps.best > 0 || stSleep.best > 0 || stDist.best > 0) {
+      const mainVal = stSteps.current > 0
+        ? `Pasos: ${stSteps.current} ${stSteps.current === 1 ? 'día' : 'días'} seguidos`
+        : (stSleep.current > 0
+          ? `Sueño ≥7h: ${stSleep.current} ${stSleep.current === 1 ? 'noche' : 'noches'}`
+          : `Mejor racha: ${Math.max(stSteps.best, stSleep.best)} días`);
+
+      insights.push({
+        id: 'racha-pasos',
+        category: 'records',
+        featured: false,
+        icon: 'fa-bolt',
+        accent: 'amber',
+        title: 'Rachas de constancia',
+        value: mainVal,
+        badge: stSteps.current > 0 || stSleep.current > 0 ? 'Activa' : 'Récord',
+        detail: `Récord pasos ≥10k: ${stSteps.best}d · Dist ≥8km: ${stDist.best}d · Sueño ≥7h: ${stSleep.best}d`
+      });
+    }
+  }
+
+  // Récords de un día (Distancia, Pasos, Calorías)
+  if (distValid.length > 0 || stepsValid.length > 0) {
+    const allDist = distArr.filter(d => d && Number(d.value) > 0);
+    const allSteps = stepsArr.filter(d => d && Number(d.value) > 0);
+    const allCal = calArr.filter(d => d && Number(d.value) > 0);
+
+    const maxD = allDist.length ? allDist.reduce((a, b) => (b.value > a.value ? b : a)) : null;
+    const maxS = allSteps.length ? allSteps.reduce((a, b) => (b.value > a.value ? b : a)) : null;
+    const maxC = allCal.length ? allCal.reduce((a, b) => (b.value > a.value ? b : a)) : null;
+
+    const valParts = [];
+    if (maxD) valParts.push(`${fmtDec(maxD.value / 1000, 1)} km`);
+    if (maxS) valParts.push(`${fmtInt(maxS.value)} pasos`);
+
+    const detParts = [];
+    if (maxD) detParts.push(`Km: ${fmtFecha(maxD.date)}`);
+    if (maxS) detParts.push(`Pasos: ${fmtFecha(maxS.date)}`);
+    if (maxC) detParts.push(`Máx kcal: ${fmtInt(maxC.value)} (${fmtFecha(maxC.date)})`);
+
+    insights.push({
+      id: 'record-distancia-pasos',
+      category: 'records',
+      featured: false,
+      icon: 'fa-medal',
+      accent: 'yellow',
+      title: 'Récords personales en un día',
+      value: valParts.join(' · '),
+      badge: 'Máximo 360d',
+      detail: detParts.join(' · ')
+    });
+  }
+
+  // Extremos de sueño y gasto diario
+  if (sleepValid.length >= 2) {
+    const bestSleep = sleepValid.reduce((a, b) => (b.value > a.value ? b : a));
+    const worstSleep = sleepValid.reduce((a, b) => (b.value < a.value ? b : a));
+    const avgCal = calValid.length ? calValid.reduce((a, b) => a + b.value, 0) / calValid.length : null;
+    insights.push({
+      id: 'record-sueno-calorias',
+      category: 'records',
+      featured: false,
+      icon: 'fa-chart-bar',
+      accent: 'orange',
+      title: 'Extremos de sueño y gasto',
+      value: `Máx sueño: ${fmtHs(bestSleep.value)} hs`,
+      badge: bestSleep.score ? `Score ${bestSleep.score}` : fmtFecha(bestSleep.date),
+      detail: `El ${fmtFecha(bestSleep.date)} · Más corta: ${fmtHs(worstSleep.value)} hs (${fmtFecha(worstSleep.date)})${avgCal ? ` · Prom. gasto: ${fmtInt(avgCal)} kcal/d` : ''}`
+    });
+  }
+
+  // ── 6. CRUCES INTELIGENTES (CORRELACIONES) ──────────────────────────────────
+  // 6a. Entrenar día D -> Sueño que despierta día D+1
+  if (workoutsArr.length >= 3 && sleepValid.length >= 6) {
+    const workoutDays = new Set(workoutsArr.map(w => w.dateIso || toKey(w.startMs ? new Date(w.startMs) : w.date)));
+    const afterWorkout = [];
+    const noWorkout = [];
+
+    sleepValid.forEach(s => {
+      const d = toDate(s.date);
+      const prevD = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+      const prevKey = toKey(prevD);
+      if (workoutDays.has(prevKey)) {
+        afterWorkout.push(s);
+      } else if (allTrackedKeys.has(prevKey)) {
+        noWorkout.push(s);
+      }
+    });
+
+    if (afterWorkout.length >= 3 && noWorkout.length >= 3) {
+      const avgDurW = afterWorkout.reduce((a, b) => a + b.value, 0) / afterWorkout.length;
+      const avgDurN = noWorkout.reduce((a, b) => a + b.value, 0) / noWorkout.length;
+      const diffMin = Math.round((avgDurW - avgDurN) * 60);
+
+      const scW = afterWorkout.map(s => s.score).filter(v => v > 0);
+      const scN = noWorkout.map(s => s.score).filter(v => v > 0);
+      const avgScW = scW.length ? Math.round(scW.reduce((a, b) => a + b, 0) / scW.length) : null;
+      const avgScN = scN.length ? Math.round(scN.reduce((a, b) => a + b, 0) / scN.length) : null;
+      const diffSc = (avgScW !== null && avgScN !== null) ? (avgScW - avgScN) : null;
+
+      let mainTxt = '';
+      if (Math.abs(diffMin) < 5 && (!diffSc || Math.abs(diffSc) < 2)) {
+        mainTxt = 'Sueño muy similar';
+      } else {
+        const minPart = `${diffMin >= 0 ? '+' : ''}${diffMin} min`;
+        const scPart = (diffSc !== null && diffSc !== 0) ? ` · ${diffSc > 0 ? '+' : ''}${diffSc} pts` : '';
+        mainTxt = `${minPart}${scPart} tras entrenar`;
+      }
+
+      insights.push({
+        id: 'cruce-entreno-sueno',
+        category: 'cruces',
+        featured: true,
+        icon: 'fa-wand-magic-sparkles',
+        accent: diffMin >= 0 ? 'fuchsia' : 'amber',
+        title: 'Efecto del ejercicio en tu sueño',
+        value: mainTxt,
+        badge: `${afterWorkout.length} vs ${noWorkout.length} noches`,
+        detail: `Con entreno: ${fmtHs(avgDurW)} hs${avgScW ? ` (Score ${avgScW})` : ''} · Sin entreno: ${fmtHs(avgDurN)} hs${avgScN ? ` (Score ${avgScN})` : ''}`
+      });
+    }
+  }
+
+  // 6b. Dormir >= 7 hs (día D) -> Pasos y distancia en el día D
+  if (sleepValid.length >= 6 && stepsValid.length >= 6) {
+    const stepsMap = new Map(stepsValid.map(s => [toKey(s.date), s.value]));
+    const distMap = new Map(distValid.map(d => [toKey(d.date), d.value / 1000]));
+
+    const wellRestedSteps = [], lowSleepSteps = [];
+    const wellRestedDist = [], lowSleepDist = [];
+
+    sleepValid.forEach(s => {
+      const k = toKey(s.date);
+      if (!stepsMap.has(k)) return;
+      if (s.value >= 7) {
+        wellRestedSteps.push(stepsMap.get(k));
+        if (distMap.has(k)) wellRestedDist.push(distMap.get(k));
+      } else {
+        lowSleepSteps.push(stepsMap.get(k));
+        if (distMap.has(k)) lowSleepDist.push(distMap.get(k));
+      }
+    });
+
+    if (wellRestedSteps.length >= 3 && lowSleepSteps.length >= 3) {
+      const avgSGood = wellRestedSteps.reduce((a, b) => a + b, 0) / wellRestedSteps.length;
+      const avgSLow = lowSleepSteps.reduce((a, b) => a + b, 0) / lowSleepSteps.length;
+      const diffSteps = Math.round(avgSGood - avgSLow);
+
+      const avgDGood = wellRestedDist.length ? wellRestedDist.reduce((a, b) => a + b, 0) / wellRestedDist.length : null;
+      const avgDLow = lowSleepDist.length ? lowSleepDist.reduce((a, b) => a + b, 0) / lowSleepDist.length : null;
+      const diffDist = (avgDGood !== null && avgDLow !== null) ? (avgDGood - avgDLow) : null;
+
+      insights.push({
+        id: 'cruce-sueno-actividad',
+        category: 'cruces',
+        featured: false,
+        icon: 'fa-rotate',
+        accent: diffSteps >= 0 ? 'teal' : 'cyan',
+        title: 'Sueño vs. actividad del día',
+        value: `${diffSteps >= 0 ? '+' : ''}${fmtInt(diffSteps)} pasos (≥7h)`,
+        badge: diffDist !== null ? `${diffDist >= 0 ? '+' : ''}${fmtDec(diffDist, 1)} km` : null,
+        detail: `Durmiendo ≥7h: ${fmtInt(avgSGood)} pasos · Con <7h: ${fmtInt(avgSLow)} pasos`
+      });
+    }
+  }
+
+  // Calcular rango real cubierto
+  const allDates = [...allTrackedKeys].sort();
+  const firstDateStr = allDates.length ? fmtFecha(new Date(allDates[0] + 'T00:00:00')) : '';
+  const lastDateStr = allDates.length ? fmtFecha(new Date(allDates[allDates.length - 1] + 'T00:00:00')) : '';
+
+  return {
+    insights,
+    meta: {
+      daysWithData: allTrackedKeys.size,
+      firstDateStr,
+      lastDateStr,
+      totalInsights: insights.length
+    }
+  };
+}
+
+function renderActividadInsights() {
+  const grid = document.getElementById('actividad-insights-grid');
+  const tabsEl = document.getElementById('actividad-insights-tabs');
+  const metaEl = document.getElementById('actividad-insights-meta');
+  if (!grid || !tabsEl) return;
+
+  aplicarEstadoCollapseActividadInsights();
+
+  const { insights, meta } = calcularInsightsActividadHistorico();
+
+  if (!insights || insights.length === 0) {
+    if (metaEl) metaEl.textContent = 'Sin datos históricos sincronizados todavía.';
+    tabsEl.innerHTML = '';
+    grid.innerHTML = `
+      <div class="col-span-full rounded-xl bg-slate-900/60 border border-slate-800/80 p-4 text-center text-xs text-slate-400">
+        <i class="fas fa-info-circle text-teal-400 mr-1.5"></i>Sincronizá tu cuenta de Google Fit para ver conclusiones automáticas de tus últimos 360 días.
+      </div>
+    `;
+    return;
+  }
+
+  if (metaEl) {
+    const rangeTxt = (meta.firstDateStr && meta.lastDateStr) ? ` (${meta.firstDateStr} – ${meta.lastDateStr})` : '';
+    metaEl.textContent = `${meta.daysWithData} días con datos analizados${rangeTxt} · Independiente del filtro de período`;
+  }
+
+  // Contar tarjetas por pestaña y garantizar que la pestaña activa tenga contenido
+  const countForTab = (tabId) => {
+    if (tabId === 'resumen') return insights.filter(i => i.featured).length;
+    if (tabId === 'todas') return insights.length;
+    return insights.filter(i => i.category === tabId).length;
+  };
+
+  let activeTab = window.currentActividadInsightsTab || 'resumen';
+  if (countForTab(activeTab) === 0) activeTab = 'todas';
+
+  tabsEl.innerHTML = ACTIVIDAD_INSIGHTS_TABS.map(t => {
+    const cnt = countForTab(t.id);
+    if (cnt === 0 && t.id !== 'resumen' && t.id !== 'todas') return '';
+    const isAct = t.id === activeTab;
+    return `
+      <button type="button" onclick="setActividadInsightsTab('${t.id}')"
+              class="h-7 px-2.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer ${isAct
+                ? 'bg-teal-500 text-black shadow-md shadow-teal-500/20'
+                : 'bg-slate-900 border border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white'}">
+        <i class="fas ${t.icon} text-[9px]"></i>
+        <span>${t.label}</span>
+        <span class="px-1.5 py-0.5 rounded text-[8.5px] font-black leading-none ${isAct ? 'bg-black/20 text-black' : 'bg-slate-800 text-slate-400'}">${cnt}</span>
+      </button>
+    `;
+  }).join('');
+
+  const visibleInsights = activeTab === 'resumen'
+    ? insights.filter(i => i.featured)
+    : (activeTab === 'todas' ? insights : insights.filter(i => i.category === activeTab));
+
+  const ACCENT_STYLES = {
+    emerald: { iconBg: 'bg-emerald-900/50', iconText: 'text-emerald-400', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', borderHover: 'hover:border-emerald-500/40' },
+    indigo:  { iconBg: 'bg-indigo-900/50',  iconText: 'text-indigo-400',  badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',   borderHover: 'hover:border-indigo-500/40' },
+    teal:    { iconBg: 'bg-teal-900/50',    iconText: 'text-teal-400',    badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30',         borderHover: 'hover:border-teal-500/40' },
+    cyan:    { iconBg: 'bg-cyan-900/50',    iconText: 'text-cyan-400',    badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',         borderHover: 'hover:border-cyan-500/40' },
+    blue:    { iconBg: 'bg-blue-900/50',    iconText: 'text-blue-400',    badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30',         borderHover: 'hover:border-blue-500/40' },
+    sky:     { iconBg: 'bg-sky-900/50',     iconText: 'text-sky-400',     badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30',            borderHover: 'hover:border-sky-500/40' },
+    violet:  { iconBg: 'bg-violet-900/50',  iconText: 'text-violet-400',  badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30',   borderHover: 'hover:border-violet-500/40' },
+    fuchsia: { iconBg: 'bg-fuchsia-900/50', iconText: 'text-fuchsia-400', badge: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30',borderHover: 'hover:border-fuchsia-500/40' },
+    rose:    { iconBg: 'bg-rose-900/50',    iconText: 'text-rose-400',    badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',         borderHover: 'hover:border-rose-500/40' },
+    orange:  { iconBg: 'bg-orange-900/50',  iconText: 'text-orange-400',  badge: 'bg-orange-500/15 text-orange-300 border-orange-500/30',   borderHover: 'hover:border-orange-500/40' },
+    amber:   { iconBg: 'bg-amber-900/50',   iconText: 'text-amber-400',   badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',      borderHover: 'hover:border-amber-500/40' },
+    yellow:  { iconBg: 'bg-yellow-900/50',  iconText: 'text-yellow-400',  badge: 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30',   borderHover: 'hover:border-yellow-500/40' },
+    lime:    { iconBg: 'bg-lime-900/50',    iconText: 'text-lime-400',    badge: 'bg-lime-500/15 text-lime-300 border-lime-500/30',         borderHover: 'hover:border-lime-500/40' }
+  };
+
+  grid.innerHTML = visibleInsights.map(item => {
+    const st = ACCENT_STYLES[item.accent] || ACCENT_STYLES.teal;
+    const badgeHtml = item.badge
+      ? `<span class="px-1.5 py-0.5 rounded-md border text-[8.5px] font-black uppercase tracking-wider shrink-0 ${st.badge}">${escapeHtmlHealth(item.badge)}</span>`
+      : '';
+    return `
+      <div class="rounded-xl bg-slate-900/60 border border-slate-800/80 ${st.borderHover} p-3.5 flex flex-col justify-between transition-all duration-200 min-w-0">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-6 h-6 rounded-lg ${st.iconBg} flex items-center justify-center shrink-0">
+                <i class="fas ${item.icon} ${st.iconText} text-[10px]"></i>
+              </div>
+              <span class="text-[9.5px] font-black text-slate-300 uppercase tracking-wider truncate">${escapeHtmlHealth(item.title)}</span>
+            </div>
+            ${badgeHtml}
+          </div>
+          <div class="text-sm md:text-[15px] font-black text-white tracking-tight leading-snug truncate" title="${escapeHtmlHealth(item.value)}">${escapeHtmlHealth(item.value)}</div>
+          <p class="text-[10px] font-medium text-slate-400 leading-relaxed mt-1">${escapeHtmlHealth(item.detail)}</p>
+        </div>
+        ${item.extraHtml || ''}
+      </div>
+    `;
+  }).join('');
+}
+
+window.renderActividadInsights = renderActividadInsights;
+window.setActividadInsightsTab = setActividadInsightsTab;
+window.toggleActividadInsightsPanel = toggleActividadInsightsPanel;
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // ─── MÓDULO DOMÓTICA (SMART LIFE / TUYA) ──────────────────────────────────────
