@@ -289,6 +289,34 @@
     }
   }
 
+  /* Grilla fluida de ancho y alto variable para Conclusiones Históricas */
+  .insights-fluid-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.625rem;
+    width: 100%;
+  }
+  .insights-fluid-grid > .insight-card {
+    min-width: 0;
+  }
+  .insights-fluid-grid > .insight-card-sm {
+    flex: 1 1 195px;
+  }
+  .insights-fluid-grid > .insight-card-md {
+    flex: 1.3 1 250px;
+  }
+  .insights-fluid-grid > .insight-card-lg {
+    flex: 1.65 1 305px;
+  }
+  @media (max-width: 639px) {
+    .insights-fluid-grid > .insight-card-sm,
+    .insights-fluid-grid > .insight-card-md,
+    .insights-fluid-grid > .insight-card-lg {
+      flex: 1 1 100%;
+    }
+  }
+
   /* Skeleton loading */
   @keyframes shimmer {
     0%   { background-position: -400px 0; }
@@ -2151,10 +2179,10 @@
         </button>
       </div>
 
-      <div id="actividad-insights-body" class="space-y-3.5">
+      <div id="actividad-insights-body" class="space-y-3">
         <div id="actividad-insights-tabs" class="flex items-center gap-1.5 flex-wrap"></div>
-        <div id="actividad-insights-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-          <div class="col-span-full rounded-xl bg-slate-900/60 border border-slate-800/80 p-4 text-center text-xs text-slate-400">
+        <div id="actividad-insights-grid" class="insights-fluid-grid">
+          <div class="w-full rounded-xl bg-slate-900/60 border border-slate-800/80 p-4 text-center text-xs text-slate-400">
             <i class="fas fa-circle-notch fa-spin text-teal-400 mr-2"></i>Esperando datos históricos de Google Fit...
           </div>
         </div>
@@ -22435,15 +22463,15 @@ function calcularInsightsActividadHistorico() {
         ? `${DIAS_SINGULAR[dow]}: ${unitFmtFn(b.avg)} (${b.count} días)`
         : `${DIAS_SINGULAR[dow]}: sin datos`;
       return `
-        <div class="flex flex-col items-center gap-1 flex-1 min-w-0" title="${escapeHtmlHealth(titleStr)}">
-          <div class="w-full h-7 flex items-end justify-center">
+        <div class="flex flex-col items-center gap-0.5 flex-1 min-w-0" title="${escapeHtmlHealth(titleStr)}">
+          <div class="w-full h-6 flex items-end justify-center">
             <div class="w-full max-w-[14px] rounded-t-sm transition-all ${isBest ? accentBarClass : (b.count > 0 ? 'bg-slate-700/80' : 'bg-slate-800/50')}" style="height:${pct}%"></div>
           </div>
           <span class="text-[8px] font-black leading-none ${isBest ? 'text-white' : 'text-slate-500'}">${DIAS_LETRA[dow]}</span>
         </div>
       `;
     }).join('');
-    return `<div class="flex items-end gap-1 mt-2.5 pt-2 border-t border-slate-800/70">${barsHtml}</div>`;
+    return `<div class="flex items-end gap-1 mt-2 pt-1.5 border-t border-slate-800/70">${barsHtml}</div>`;
   };
 
   const parseHHMM = (str) => {
@@ -22487,6 +22515,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'dist-mejor-dia',
         category: 'patrones',
+        size: 'lg',
         featured: true,
         icon: 'fa-route',
         accent: 'emerald',
@@ -22523,6 +22552,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'sueno-mejor-dia',
         category: 'patrones',
+        size: 'lg',
         featured: true,
         icon: 'fa-moon',
         accent: 'indigo',
@@ -22546,6 +22576,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'pasos-mejor-dia',
         category: 'patrones',
+        size: 'lg',
         featured: false,
         icon: 'fa-shoe-prints',
         accent: 'teal',
@@ -22588,6 +22619,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'semana-vs-finde',
         category: 'patrones',
+        size: 'md',
         featured: false,
         icon: 'fa-calendar-week',
         accent: 'cyan',
@@ -22612,6 +22644,7 @@ function calcularInsightsActividadHistorico() {
     insights.push({
       id: 'peso-ultima-pesada',
       category: 'peso',
+      size: 'sm',
       featured: true,
       icon: 'fa-weight',
       accent: accentCol,
@@ -22648,6 +22681,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'peso-tendencia',
         category: 'peso',
+        size: 'sm',
         featured: false,
         icon: 'fa-chart-line',
         accent: Math.abs(delta) < 0.05 ? 'blue' : (Math.abs(lastW.value - 75) <= Math.abs(refW.value - 75) ? 'emerald' : 'amber'),
@@ -22664,6 +22698,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'peso-rango',
         category: 'peso',
+        size: 'sm',
         featured: false,
         icon: 'fa-arrows-left-right',
         accent: 'sky',
@@ -22677,6 +22712,7 @@ function calcularInsightsActividadHistorico() {
     insights.push({
       id: 'peso-ultima-pesada',
       category: 'peso',
+      size: 'sm',
       featured: true,
       icon: 'fa-weight',
       accent: 'amber',
@@ -22701,6 +22737,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'sueno-rutina',
         category: 'sueno',
+        size: 'md',
         featured: true,
         icon: 'fa-bed',
         accent: 'indigo',
@@ -22724,6 +22761,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'sueno-balance-7d',
         category: 'sueno',
+        size: 'sm',
         featured: false,
         icon: 'fa-scale-balanced',
         accent: diff7 >= 0 ? 'emerald' : (diff7 > -4 ? 'amber' : 'rose'),
@@ -22746,6 +22784,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'sueno-fases',
         category: 'sueno',
+        size: 'md',
         featured: false,
         icon: 'fa-brain',
         accent: 'violet',
@@ -22759,6 +22798,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'sueno-fases',
         category: 'sueno',
+        size: 'md',
         featured: false,
         icon: 'fa-star',
         accent: 'violet',
@@ -22780,6 +22820,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'sueno-siestas',
         category: 'sueno',
+        size: 'sm',
         featured: false,
         icon: 'fa-cloud-sun',
         accent: 'amber',
@@ -22803,6 +22844,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'pulso-nocturno',
         category: 'sueno',
+        size: 'sm',
         featured: false,
         icon: 'fa-heart-pulse',
         accent: 'rose',
@@ -22817,6 +22859,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'pulso-nocturno',
         category: 'sueno',
+        size: 'sm',
         featured: false,
         icon: 'fa-heart-pulse',
         accent: 'rose',
@@ -22842,6 +22885,7 @@ function calcularInsightsActividadHistorico() {
     insights.push({
       id: 'entreno-ultimo',
       category: 'entrenos',
+      size: 'sm',
       featured: true,
       icon: 'fa-stopwatch',
       accent: dAgoW <= 3 ? 'emerald' : (dAgoW <= 7 ? 'rose' : 'amber'),
@@ -22870,6 +22914,7 @@ function calcularInsightsActividadHistorico() {
     insights.push({
       id: 'entreno-deporte-top',
       category: 'entrenos',
+      size: 'sm',
       featured: true,
       icon: 'fa-trophy',
       accent: 'lime',
@@ -22900,6 +22945,7 @@ function calcularInsightsActividadHistorico() {
     insights.push({
       id: 'entreno-frecuencia-horario',
       category: 'entrenos',
+      size: 'md',
       featured: false,
       icon: 'fa-clock',
       accent: 'amber',
@@ -22925,6 +22971,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'entreno-intensidad',
         category: 'entrenos',
+        size: 'md',
         featured: false,
         icon: 'fa-fire-flame-curved',
         accent: 'orange',
@@ -22937,6 +22984,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'entreno-intensidad',
         category: 'entrenos',
+        size: 'md',
         featured: false,
         icon: 'fa-fire-flame-curved',
         accent: 'orange',
@@ -22985,6 +23033,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'metas-cumplimiento',
         category: 'records',
+        size: 'lg',
         featured: true,
         icon: 'fa-bullseye',
         accent: 'emerald',
@@ -23037,6 +23086,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'racha-pasos',
         category: 'records',
+        size: 'sm',
         featured: false,
         icon: 'fa-bolt',
         accent: 'amber',
@@ -23070,6 +23120,7 @@ function calcularInsightsActividadHistorico() {
     insights.push({
       id: 'record-distancia-pasos',
       category: 'records',
+      size: 'md',
       featured: false,
       icon: 'fa-medal',
       accent: 'yellow',
@@ -23088,6 +23139,7 @@ function calcularInsightsActividadHistorico() {
     insights.push({
       id: 'record-sueno-calorias',
       category: 'records',
+      size: 'md',
       featured: false,
       icon: 'fa-chart-bar',
       accent: 'orange',
@@ -23139,6 +23191,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'cruce-entreno-sueno',
         category: 'cruces',
+        size: 'sm',
         featured: true,
         icon: 'fa-wand-magic-sparkles',
         accent: diffMin >= 0 ? 'fuchsia' : 'amber',
@@ -23182,6 +23235,7 @@ function calcularInsightsActividadHistorico() {
       insights.push({
         id: 'cruce-sueno-actividad',
         category: 'cruces',
+        size: 'sm',
         featured: false,
         icon: 'fa-rotate',
         accent: diffSteps >= 0 ? 'teal' : 'cyan',
@@ -23223,7 +23277,7 @@ function renderActividadInsights() {
     if (metaEl) metaEl.textContent = 'Sin datos históricos sincronizados todavía.';
     tabsEl.innerHTML = '';
     grid.innerHTML = `
-      <div class="col-span-full rounded-xl bg-slate-900/60 border border-slate-800/80 p-4 text-center text-xs text-slate-400">
+      <div class="w-full rounded-xl bg-slate-900/60 border border-slate-800/80 p-4 text-center text-xs text-slate-400">
         <i class="fas fa-info-circle text-teal-400 mr-1.5"></i>Sincronizá tu cuenta de Google Fit para ver conclusiones automáticas de tus últimos 360 días.
       </div>
     `;
@@ -23283,24 +23337,23 @@ function renderActividadInsights() {
 
   grid.innerHTML = visibleInsights.map(item => {
     const st = ACCENT_STYLES[item.accent] || ACCENT_STYLES.teal;
+    const sizeCls = item.size === 'lg' ? 'insight-card-lg' : (item.size === 'md' ? 'insight-card-md' : 'insight-card-sm');
     const badgeHtml = item.badge
-      ? `<span class="px-1.5 py-0.5 rounded-md border text-[8.5px] font-black uppercase tracking-wider shrink-0 ${st.badge}">${escapeHtmlHealth(item.badge)}</span>`
+      ? `<span class="px-1.5 py-0.5 rounded-md border text-[8px] font-black uppercase tracking-wider shrink-0 leading-none ${st.badge}">${escapeHtmlHealth(item.badge)}</span>`
       : '';
     return `
-      <div class="rounded-xl bg-slate-900/60 border border-slate-800/80 ${st.borderHover} p-3.5 flex flex-col justify-between transition-all duration-200 min-w-0">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <div class="w-6 h-6 rounded-lg ${st.iconBg} flex items-center justify-center shrink-0">
-                <i class="fas ${item.icon} ${st.iconText} text-[10px]"></i>
-              </div>
-              <span class="text-[9.5px] font-black text-slate-300 uppercase tracking-wider truncate">${escapeHtmlHealth(item.title)}</span>
+      <div class="insight-card ${sizeCls} rounded-xl bg-slate-900/60 border border-slate-800/80 ${st.borderHover} p-3 flex flex-col transition-all duration-200 min-w-0">
+        <div class="flex items-center justify-between gap-1.5 mb-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <div class="w-5 h-5 rounded-md ${st.iconBg} flex items-center justify-center shrink-0">
+              <i class="fas ${item.icon} ${st.iconText} text-[9.5px]"></i>
             </div>
-            ${badgeHtml}
+            <span class="text-[9px] font-black text-slate-300 uppercase tracking-wider truncate" title="${escapeHtmlHealth(item.title)}">${escapeHtmlHealth(item.title)}</span>
           </div>
-          <div class="text-sm md:text-[15px] font-black text-white tracking-tight leading-snug truncate" title="${escapeHtmlHealth(item.value)}">${escapeHtmlHealth(item.value)}</div>
-          <p class="text-[10px] font-medium text-slate-400 leading-relaxed mt-1">${escapeHtmlHealth(item.detail)}</p>
+          ${badgeHtml}
         </div>
+        <div class="text-[13.5px] md:text-sm font-black text-white tracking-tight leading-tight truncate" title="${escapeHtmlHealth(item.value)}">${escapeHtmlHealth(item.value)}</div>
+        <p class="text-[9.5px] font-medium text-slate-400 leading-snug mt-1">${escapeHtmlHealth(item.detail)}</p>
         ${item.extraHtml || ''}
       </div>
     `;
