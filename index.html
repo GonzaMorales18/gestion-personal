@@ -22691,6 +22691,91 @@ function calcularInsightsActividadHistorico() {
         detail: `${goalTxt} · Ref: ${fmtFecha(refW.date)}`
       });
 
+      // Proyección estimada al peso objetivo (75 kg) usando regresión lineal sobre el histórico
+      {
+        const GOAL_KG = 75;
+        const t0 = toDate(weightValid[0].date).getTime();
+        const pts = weightValid.map(w => ({
+          x: (toDate(w.date).getTime() - t0) / 86400000,
+          y: Number(w.value)
+        }));
+        const totalSpanDays = pts[pts.length - 1].x;
+        if (pts.length >= 2 && totalSpanDays >= 7) {
+          const nPts = pts.length;
+          const meanX = pts.reduce((a, p) => a + p.x, 0) / nPts;
+          const meanY = pts.reduce((a, p) => a + p.y, 0) / nPts;
+          let num = 0, den = 0;
+          pts.forEach(p => {
+            const dx = p.x - meanX;
+            num += dx * (p.y - meanY);
+            den += dx * dx;
+          });
+          const slopePerDay = den > 0 ? (num / den) : 0;
+          const kgPerMonth = slopePerDay * 30.4375;
+          const remainingKg = GOAL_KG - lastW.value;
+          const MESES_CAP = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+          const rateSign = kgPerMonth >= 0 ? '+' : '-';
+          const rateStr = `${rateSign}${fmtDec(Math.abs(kgPerMonth), 2)} kg/mes`;
+
+          let projValue = '';
+          let projBadge = '';
+          let projAccent = 'cyan';
+          let projDetail = '';
+
+          if (Math.abs(remainingKg) <= 0.3) {
+            projValue = '¡Objetivo alcanzado!';
+            projBadge = `${fmtDec(GOAL_KG, 0)} kg`;
+            projAccent = 'emerald';
+            projDetail = `Estás en ${fmtDec(lastW.value, 1)} kg, dentro del objetivo de ${GOAL_KG} kg`;
+          } else if (remainingKg * slopePerDay > 0 && Math.abs(kgPerMonth) >= 0.04) {
+            const daysToGoal = remainingKg / slopePerDay;
+            const monthsToGoal = daysToGoal / 30.4375;
+            if (daysToGoal <= 365 * 5) {
+              const etaDate = new Date(startOfToday.getTime() + daysToGoal * 86400000);
+              projValue = `${MESES_CAP[etaDate.getMonth()]} ${etaDate.getFullYear()}`;
+              if (daysToGoal < 45) {
+                projBadge = `En ~${Math.max(1, Math.round(daysToGoal))} días`;
+              } else if (monthsToGoal < 18) {
+                const mRound = Math.max(1, Math.round(monthsToGoal));
+                projBadge = `En ~${mRound} ${mRound === 1 ? 'mes' : 'meses'}`;
+              } else {
+                projBadge = `En ~${fmtDec(monthsToGoal / 12, 1)} años`;
+              }
+              projAccent = 'emerald';
+              projDetail = `Ritmo: ${rateStr} · Faltan ${fmtDec(Math.abs(remainingKg), 1)} kg para ${GOAL_KG} kg (${nPts} pesadas)`;
+            } else {
+              projValue = 'Más de 5 años';
+              projBadge = rateStr;
+              projAccent = 'amber';
+              projDetail = `Ritmo muy gradual hacia ${GOAL_KG} kg · Faltan ${fmtDec(Math.abs(remainingKg), 1)} kg (${nPts} pesadas)`;
+            }
+          } else if (Math.abs(kgPerMonth) < 0.04) {
+            projValue = 'Ritmo estable';
+            projBadge = '~0,00 kg/mes';
+            projAccent = 'blue';
+            projDetail = `Sin tendencia clara hacia ${GOAL_KG} kg · Faltan ${fmtDec(Math.abs(remainingKg), 1)} kg (${nPts} pesadas)`;
+          } else {
+            projValue = 'Tendencia en contra';
+            projBadge = rateStr;
+            projAccent = 'rose';
+            projDetail = `Necesitás ${remainingKg > 0 ? 'subir' : 'bajar'} ${fmtDec(Math.abs(remainingKg), 1)} kg para ${GOAL_KG} kg (${nPts} pesadas)`;
+          }
+
+          insights.push({
+            id: 'peso-proyeccion',
+            category: 'peso',
+            size: 'md',
+            featured: true,
+            icon: 'fa-bullseye',
+            accent: projAccent,
+            title: 'Proyección peso objetivo',
+            value: projValue,
+            badge: projBadge,
+            detail: projDetail
+          });
+        }
+      }
+
       const minW = weightValid.reduce((a, b) => (b.value < a.value ? b : a));
       const maxW = weightValid.reduce((a, b) => (b.value > a.value ? b : a));
       const avgW = weightValid.reduce((a, b) => a + b.value, 0) / weightValid.length;
