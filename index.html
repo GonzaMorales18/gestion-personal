@@ -67,6 +67,7 @@
   #modal-editar-op,
   #modal-confirm-delete-ahorro,
   #modal-editar-ahorro,
+  #modal-prevision-deudas,
   #modal-clima {
     padding: 0.75rem !important;
     box-sizing: border-box !important;
@@ -95,6 +96,7 @@
     #modal-editar-op,
     #modal-confirm-delete-ahorro,
     #modal-editar-ahorro,
+    #modal-prevision-deudas,
     #modal-clima {
       padding: 1rem !important;
     }
@@ -124,6 +126,7 @@
   #modal-editar-op > div,
   #modal-confirm-delete-ahorro > div,
   #modal-editar-ahorro > div,
+  #modal-prevision-deudas > div,
   #modal-clima > div {
     max-width: 100% !important;
     width: 100% !important;
@@ -157,6 +160,7 @@
     #modal-editar-op > div,
     #modal-confirm-delete-ahorro > div,
     #modal-editar-ahorro > div,
+    #modal-prevision-deudas > div,
     #modal-clima > div {
       max-height: 90vh !important;
     }
@@ -197,6 +201,9 @@
   }
   #modal-anual > div.relative {
     max-width: 48rem !important;
+  }
+  #modal-prevision-deudas > div {
+    max-width: 56rem !important;
   }
   #modal-clima > div {
     max-width: 64rem !important;
@@ -3582,9 +3589,10 @@
     <!-- Fila de 4 Tarjetas KPI -->
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
 
-      <!-- KPI 1: Total Adeudado -->
-      <div class="group bg-black p-5 rounded-2xl border border-rose-500/30 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between h-full">
-        <div class="absolute inset-0 bg-gradient-to-br from-rose-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-2xl pointer-events-none"></div>
+      <!-- KPI 1: Total Adeudado (clickeable -> abre desglose mes a mes) -->
+      <div id="card-deudas-total-adeudado" onclick="abrirModalPrevisionDeudas()" title="Abrir desglose mes a mes del total adeudado"
+           class="group bg-black p-5 rounded-2xl border border-rose-500/40 hover:border-rose-400/70 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between h-full cursor-pointer">
+        <div class="absolute inset-0 bg-gradient-to-br from-rose-900/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-2xl pointer-events-none"></div>
         <div class="relative z-10">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
@@ -3598,14 +3606,24 @@
           <h4 id="deudas-kpi-total-ars" class="text-3xl font-black text-white mono tracking-tighter leading-tight">$—</h4>
           <p id="deudas-kpi-total-desglose" class="text-[10px] text-slate-400 font-bold mt-1.5 truncate">—</p>
         </div>
-        <div class="relative z-10 mt-3 pt-2.5 border-t border-slate-800/90 flex items-center justify-between text-[10px] gap-2">
-          <span id="deudas-kpi-total-usd" class="mono font-black text-emerald-400 whitespace-nowrap">U$S —</span>
-          <span id="deudas-kpi-delta-hoy" class="mono font-bold text-slate-400 text-[9px] truncate">—</span>
+        <div class="relative z-10 mt-3 pt-2.5 border-t border-slate-800/90 space-y-2">
+          <div class="flex items-center justify-between text-[10px] gap-2">
+            <span id="deudas-kpi-total-usd" class="mono font-black text-emerald-400 whitespace-nowrap">U$S —</span>
+            <span id="deudas-kpi-delta-hoy" class="mono font-bold text-slate-400 text-[9px] truncate">—</span>
+          </div>
+          <div class="w-full py-1.5 px-2.5 bg-rose-950/40 group-hover:bg-rose-900/50 border border-rose-700/40 group-hover:border-rose-500/60 rounded-xl flex items-center justify-between text-[9px] font-black text-rose-300 group-hover:text-white transition-all uppercase tracking-wider">
+            <span class="flex items-center gap-1.5 truncate">
+              <i class="fas fa-calendar-week text-rose-400 text-[10px]"></i>
+              <span class="truncate">Ver desglose mes a mes</span>
+            </span>
+            <i class="fas fa-arrow-right text-[9px] transform group-hover:translate-x-1 transition-transform shrink-0 ml-1"></i>
+          </div>
         </div>
       </div>
 
       <!-- KPI 2: Próximo Mes a Pagar -->
-      <div class="group bg-black p-5 rounded-2xl border border-amber-500/30 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between h-full">
+      <div onclick="abrirModalPrevisionDeudas()" title="Ver detalle de cuotas mes a mes"
+           class="group bg-black p-5 rounded-2xl border border-amber-500/30 hover:border-amber-400/60 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between h-full cursor-pointer">
         <div class="absolute inset-0 bg-gradient-to-br from-amber-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-2xl pointer-events-none"></div>
         <div class="relative z-10">
           <div class="flex items-center justify-between mb-3">
@@ -26891,6 +26909,8 @@ document.addEventListener('keydown', (e) => {
   } else if (e.key === 'Escape') {
     const modal = document.getElementById('modal-command-palette');
     if (modal && !modal.classList.contains('hidden')) cerrarCommandPalette();
+    const modalDeudas = document.getElementById('modal-prevision-deudas');
+    if (modalDeudas && !modalDeudas.classList.contains('hidden')) cerrarModalPrevisionDeudas();
   }
 });
 
@@ -27734,6 +27754,12 @@ function renderDeudasTodo() {
 
   // 5. Tablas
   renderDeudasTablas(modelo);
+
+  // 6. Si el modal de desglose mes a mes está abierto, mantenerlo sincronizado en vivo
+  const modalPrev = document.getElementById('modal-prevision-deudas');
+  if (modalPrev && !modalPrev.classList.contains('hidden')) {
+    renderModalPrevisionDeudas(modelo);
+  }
 }
 
 function renderDeudasPrestamosCards(modelo) {
@@ -28084,7 +28110,8 @@ function renderDeudasTablaPrevision(modelo) {
       : '';
 
     return `
-      <tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition-colors ${esProximo ? 'bg-amber-950/10' : ''}">
+      <tr onclick="abrirModalPrevisionDeudas('${m.ym}')" title="Clic para ver el desglose detallado de ${ _deudasMesLabel(m.ym, false) }"
+          class="border-b border-slate-800/80 hover:bg-slate-800/40 transition-colors cursor-pointer ${esProximo ? 'bg-amber-950/10' : ''}">
         <td class="px-4 py-3 font-bold text-white whitespace-nowrap text-xs">
           ${_deudasMesLabel(m.ym, false)}${proxBadge}${hitosBadges}
         </td>
@@ -28214,7 +28241,226 @@ function exportarDeudasCSV() {
   showToast(`Previsión de ${modelo.meses.length} meses exportada ✓`, 'ok');
 }
 
+function abrirModalPrevisionDeudas(focoMesYM = null) {
+  const modal = document.getElementById('modal-prevision-deudas');
+  if (!modal) return;
+  if (!deudasInitialized) {
+    _cargarDeudasStorage();
+    deudasInitialized = true;
+  }
+  renderModalPrevisionDeudas(calcularModeloDeudas(), focoMesYM);
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  if (focoMesYM) {
+    setTimeout(() => {
+      const target = document.getElementById(`modal-deudas-mes-${focoMesYM}`);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  }
+}
+
+function cerrarModalPrevisionDeudas() {
+  const modal = document.getElementById('modal-prevision-deudas');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function renderModalPrevisionDeudas(modeloParam = null, focoMesYM = null) {
+  const modelo = modeloParam || calcularModeloDeudas();
+  const usdRate = (typeof cotizaciones !== 'undefined' && (cotizaciones.USD || cotizaciones.USD_MEP)) || 0;
+
+  const elTot = document.getElementById('modal-deudas-total-ars');
+  const elSub = document.getElementById('modal-deudas-total-sub');
+  const elUsd = document.getElementById('modal-deudas-total-usd');
+  const elProm = document.getElementById('modal-deudas-prom-mes');
+  const elMeses = document.getElementById('modal-deudas-meses-rest');
+  const elBtnHoy = document.getElementById('modal-btn-deudas-hoy');
+  const elBtnProy = document.getElementById('modal-btn-deudas-proy');
+  const elInfWrap = document.getElementById('modal-deudas-inf-wrap');
+  const elInfInp = document.getElementById('modal-deudas-inf-input');
+  const lista = document.getElementById('modal-deudas-meses-lista');
+
+  if (elTot) elTot.textContent = _deudasFmtARS(modelo.totalARS, 0);
+  if (elSub) elSub.textContent = `Fijo ${_deudasFmtARS(modelo.totalFijoARS, 0)} + UVA ${_deudasFmtARS(modelo.totalUVAARS, 0)} (${_deudasFmtNum(modelo.totalUVAsPend, 2)} UVAs)`;
+  if (elUsd) elUsd.textContent = usdRate > 0 ? `≈ U$S ${Math.round(modelo.totalARS / usdRate).toLocaleString('es-AR')}` : '—';
+  const prom = modelo.meses.length > 0 ? modelo.totalARS / modelo.meses.length : 0;
+  if (elProm) elProm.textContent = _deudasFmtARS(prom, 0);
+  const ultMes = modelo.meses[modelo.meses.length - 1];
+  if (elMeses) elMeses.textContent = modelo.meses.length > 0
+    ? `${modelo.meses.length} ${modelo.meses.length === 1 ? 'mes' : 'meses'} (hasta ${_deudasMesLabel(ultMes.ym, true)})`
+    : 'Libre de deudas 🏆';
+
+  if (elBtnHoy && elBtnProy) {
+    const aCls = 'px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-rose-600 text-white transition-all';
+    const iCls = 'px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all';
+    elBtnHoy.className  = deudasState.modoUVA === 'hoy' ? aCls : iCls;
+    elBtnProy.className = deudasState.modoUVA === 'proyectado' ? aCls : iCls;
+  }
+  if (elInfWrap) {
+    elInfWrap.classList.toggle('opacity-40', deudasState.modoUVA === 'hoy');
+    elInfWrap.classList.toggle('pointer-events-none', deudasState.modoUVA === 'hoy');
+  }
+  if (elInfInp && document.activeElement !== elInfInp) {
+    elInfInp.value = Number(deudasState.inflacionMensual).toFixed(1);
+  }
+
+  if (!lista) return;
+  if (!modelo.meses.length) {
+    lista.innerHTML = `<div class="p-8 text-center text-emerald-400 font-black text-xs uppercase tracking-widest">No tenés cuotas pendientes de aquí en adelante 🏆</div>`;
+    return;
+  }
+
+  const loanMetaMap = {};
+  PRESTAMOS_BASE.forEach(l => { loanMetaMap[l.id] = l; });
+
+  lista.innerHTML = modelo.meses.map((m, idx) => {
+    const esProx = idx === 0;
+    const esFoco = focoMesYM && focoMesYM === m.ym;
+    const hitosHtml = m.hitos.map(h =>
+      `<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${h}</span>`
+    ).join('');
+    const proxHtml = esProx
+      ? `<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Próximo mes</span>`
+      : '';
+    const finHtml = m.esFinal
+      ? `<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-600/25 text-emerald-300 border border-emerald-400/40">Última cuota 🏆</span>`
+      : '';
+
+    const cuotasOrdenadas = [...m.cuotas].sort((a, b) => a.fecha.localeCompare(b.fecha));
+    const cuotasRows = cuotasOrdenadas.map(c => {
+      const l = loanMetaMap[c.loanId];
+      const uvaDetalle = c.loanTipo === 'UVA'
+        ? `<span class="text-[10px] text-violet-300 mono font-bold">${_deudasFmtNum(c.uvas, 2)} UVAs</span> <span class="text-[9px] text-slate-500 mono">× ${_deudasFmtARS(c.uvaValor, 2)}</span>`
+        : `<span class="text-[10px] text-slate-400 font-bold">Cuota fija</span>`;
+
+      return `
+        <div class="flex items-center justify-between gap-3 py-2 px-3 rounded-xl bg-slate-900/70 border border-slate-800/80">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${l?.colorHex || '#94a3b8'}"></span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold text-white truncate">${c.loanNombre}</span>
+                <span class="text-[10px] font-bold text-slate-400 mono">Cuota #${c.nro}/${l?.totalCuotas || '?'}</span>
+                <span class="text-[10px] text-slate-500 mono">· ${_deudasFmtFechaCorta(c.fecha)}</span>
+              </div>
+              <div class="mt-0.5">${uvaDetalle}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="text-xs sm:text-sm font-black text-white mono">${_deudasFmtARS(c.ars, 2)}</span>
+            <button type="button" onclick="toggleCuotaPagada('${c.loanId}', ${c.nro})" title="Marcar como pagada"
+                    class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-900/60 border border-slate-700 hover:border-emerald-500/50 text-slate-400 hover:text-emerald-300 flex items-center justify-center transition-colors">
+              <i class="fas fa-check text-[10px]"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div id="modal-deudas-mes-${m.ym}" class="rounded-2xl border ${esFoco ? 'border-rose-400/80 ring-1 ring-rose-500/40' : (esProx ? 'border-amber-500/40' : 'border-slate-800')} bg-slate-900/35 p-4 space-y-3 transition-all">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-sm font-black text-white tracking-tight">${_deudasMesLabel(m.ym, false)}</span>
+            <span class="text-[10px] font-bold text-slate-400 mono">(${m.cuotas.length} ${m.cuotas.length === 1 ? 'cuota' : 'cuotas'})</span>
+            ${proxHtml}${hitosHtml}${finHtml}
+          </div>
+          <div class="flex items-center gap-4 sm:text-right">
+            <div>
+              <p class="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Total del mes</p>
+              <p class="text-base font-black text-white mono">${_deudasFmtARS(m.totalARS, 0)}</p>
+            </div>
+            <div class="pl-3 border-l border-slate-800">
+              <p class="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Saldo tras pagar</p>
+              <p class="text-xs font-black mono ${m.saldoRestante <= 1 ? 'text-emerald-400' : 'text-slate-300'}">${m.saldoRestante <= 1 ? '$0 🏆' : _deudasFmtARS(m.saldoRestante, 0)}</p>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          ${cuotasRows}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 </script>
+  <!-- Modal Previsión Mes a Mes (Total Adeudado) -->
+  <div id="modal-prevision-deudas" onclick="if(event.target===this) cerrarModalPrevisionDeudas()" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[300] items-center justify-center p-4">
+    <div class="bg-black border border-slate-700/80 rounded-2xl w-full max-w-4xl overflow-hidden flex flex-col shadow-2xl relative my-auto">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-slate-700/60 flex items-center justify-between bg-slate-900/70 shrink-0 gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-rose-900/50 border border-rose-500/30 flex items-center justify-center shrink-0">
+            <i class="fas fa-calendar-week text-rose-400 text-xs"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-xs sm:text-sm font-black uppercase tracking-widest text-white truncate">Previsión Mes a Mes · Total Adeudado</h3>
+            <p id="modal-deudas-total-sub" class="text-[10px] font-bold text-slate-400 truncate">—</p>
+          </div>
+        </div>
+        <button type="button" onclick="cerrarModalPrevisionDeudas()" class="text-slate-400 hover:text-white transition-colors bg-slate-800 hover:bg-slate-700 w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+          <i class="fas fa-times text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Resumen superior + control escenario rápido -->
+      <div class="px-5 py-3.5 border-b border-slate-800 bg-slate-900/40 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-5 flex-wrap">
+          <div>
+            <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Total Adeudado</p>
+            <div class="flex items-baseline gap-2">
+              <span id="modal-deudas-total-ars" class="text-2xl font-black text-white mono tracking-tight">$—</span>
+              <span id="modal-deudas-total-usd" class="text-[11px] font-black text-emerald-400 mono">—</span>
+            </div>
+          </div>
+          <div class="pl-4 border-l border-slate-800">
+            <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Promedio / Mes</p>
+            <p id="modal-deudas-prom-mes" class="text-sm font-black text-amber-300 mono">$—</p>
+          </div>
+          <div class="pl-4 border-l border-slate-800">
+            <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Horizonte</p>
+            <p id="modal-deudas-meses-rest" class="text-xs font-black text-emerald-300 mono">—</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex p-1 bg-slate-900 border border-slate-700/80 rounded-xl">
+            <button id="modal-btn-deudas-hoy" type="button" onclick="setDeudasModoUVA('hoy')" class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider text-slate-400 hover:text-white">UVA Hoy</button>
+            <button id="modal-btn-deudas-proy" type="button" onclick="setDeudasModoUVA('proyectado')" class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-rose-600 text-white">Proyectado</button>
+          </div>
+          <div id="modal-deudas-inf-wrap" class="flex items-center gap-1 bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 h-8">
+            <span class="text-[9px] font-black text-slate-400 uppercase">Infl.</span>
+            <input id="modal-deudas-inf-input" type="number" value="1.5" step="0.1" min="0" max="30"
+                   oninput="onDeudasInflacionChange(this.value)"
+                   class="w-12 bg-transparent text-right text-xs font-black text-rose-300 mono outline-none">
+            <span class="text-[10px] font-black text-slate-400 mono">%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cuerpo desplazable mes a mes -->
+      <div id="modal-deudas-meses-lista" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3">
+        <!-- Generado dinámicamente por JS -->
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 py-3 border-t border-slate-800 bg-slate-900/50 flex items-center justify-between gap-2 shrink-0">
+        <span class="text-[10px] text-slate-400 font-bold"><i class="fas fa-circle-info text-rose-400 mr-1"></i>Solo incluye cuotas pendientes desde hoy en adelante.</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportarDeudasCSV()" class="h-8 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-black text-white uppercase tracking-wider flex items-center gap-1.5 transition-colors">
+            <i class="fas fa-download text-[10px]"></i>
+            <span>CSV</span>
+          </button>
+          <button type="button" onclick="cerrarModalPrevisionDeudas()" class="h-8 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-[10px] font-black text-white uppercase tracking-wider transition-colors">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Clima -->
   <div id="modal-clima" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-[300] items-center justify-center p-4">
     <div class="bg-black border border-slate-700/80 rounded-2xl w-full max-w-5xl overflow-hidden flex flex-col shadow-2xl relative my-auto">
