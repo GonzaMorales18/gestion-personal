@@ -926,7 +926,7 @@
   }
 
   /* Tipografía de alto contraste en modo claro (sin afectar botones sólidos de color) */
-  html.light-mode .text-white:not(.bg-blue-600):not(.bg-red-600):not(.bg-green-600):not(.bg-emerald-600):not(.bg-purple-600):not(.bg-indigo-600):not(.bg-indigo-700):not(.bg-pink-600):not(.bg-amber-500):not(.bg-teal-500):not(.bg-cyan-600) {
+  html.light-mode .text-white:not(.bg-blue-600):not(.bg-red-600):not(.bg-rose-600):not(.bg-green-600):not(.bg-emerald-600):not(.bg-purple-600):not(.bg-indigo-600):not(.bg-indigo-700):not(.bg-pink-600):not(.bg-amber-500):not(.bg-teal-500):not(.bg-cyan-600) {
     color: #0f172a !important;
   }
   html.light-mode button.bg-blue-600,
@@ -1246,6 +1246,7 @@
   @media (min-width: 768px) and (max-width: 1180px) {
     #section-finanzas h4.text-3xl,
     #section-ahorros h4.text-3xl,
+    #section-deudas h4.text-3xl,
     #section-sueldos h4.text-3xl,
     #section-tenis h4.text-3xl,
     #section-partidos h4.text-3xl,
@@ -1324,6 +1325,11 @@
        class="flex items-center px-6 py-3.5 text-slate-400 hover:bg-slate-800 border-l-4 border-transparent transition-colors">
       <i class="fas fa-piggy-bank w-6 text-sm shrink-0"></i>
       <span class="sidebar-label font-bold text-sm uppercase tracking-wider">Inversiones</span>
+    </a>
+    <a href="#" onclick="showSection('deudas')" id="nav-deudas" title="Deudas"
+       class="flex items-center px-6 py-3.5 text-slate-400 hover:bg-slate-800 border-l-4 border-transparent transition-colors">
+      <i class="fas fa-hand-holding-dollar w-6 text-sm shrink-0"></i>
+      <span class="sidebar-label font-bold text-sm uppercase tracking-wider">Deudas</span>
     </a>
     <a href="#" onclick="showSection('sueldos')" id="nav-sueldos" title="Sueldos"
        class="flex items-center px-6 py-3.5 text-slate-400 hover:bg-slate-800 border-l-4 border-transparent transition-colors">
@@ -3492,6 +3498,338 @@
 
       </div>
     </div>
+  </main>
+
+  <!-- SECCIÓN DEUDAS -->
+  <main id="section-deudas" class="hidden p-4 md:px-4 md:py-6 max-w-[1536px] mx-auto w-full space-y-6">
+
+    <!-- Barra de Control: Cotización UVA y Escenario de Previsión -->
+    <div class="bg-black p-4 rounded-2xl border border-slate-700/60 flex flex-col xl:flex-row gap-3.5 xl:items-center xl:justify-between">
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-rose-900/50 border border-rose-500/30 flex items-center justify-center shrink-0">
+            <i class="fas fa-sliders text-rose-400 text-xs"></i>
+          </div>
+          <div>
+            <p class="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em]">Escenario UVA</p>
+            <p class="text-[11px] font-bold text-white leading-tight">Previsión de cuotas futuras</p>
+          </div>
+        </div>
+
+        <!-- Selector Modo: UVA Hoy vs Proyectado -->
+        <div class="inline-flex p-1 bg-slate-900 border border-slate-700/80 rounded-xl">
+          <button id="btn-deudas-modo-hoy" type="button" onclick="setDeudasModoUVA('hoy')"
+                  class="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all text-slate-400 hover:text-white">
+            UVA de Hoy (0%)
+          </button>
+          <button id="btn-deudas-modo-proyectado" type="button" onclick="setDeudasModoUVA('proyectado')"
+                  class="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all bg-rose-600 text-white shadow-sm">
+            UVA Proyectado
+          </button>
+        </div>
+
+        <!-- Controles de inflación mensual estimada -->
+        <div id="deudas-inflacion-controls" class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 h-8">
+            <span class="text-[9px] font-black text-slate-400 uppercase tracking-wider">Infl. mens.</span>
+            <input type="number" id="deudas-inflacion-input" value="1.5" step="0.1" min="0" max="30"
+                   oninput="onDeudasInflacionChange(this.value)"
+                   class="w-14 bg-transparent text-right text-xs font-black text-rose-300 mono outline-none">
+            <span class="text-[10px] font-black text-slate-400 mono">%</span>
+          </div>
+          <div class="flex items-center gap-1 flex-wrap" id="deudas-inflacion-presets">
+            <button type="button" id="preset-inf-ultimo" onclick="setDeudasInflacionPreset('ultimo')"
+                    class="h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-bold text-slate-300 transition-colors">
+              Último IPC
+            </button>
+            <button type="button" id="preset-inf-prom3" onclick="setDeudasInflacionPreset('prom3')"
+                    class="h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-bold text-slate-300 transition-colors">
+              Prom. 3m
+            </button>
+            <button type="button" onclick="setDeudasInflacionCustom(2.0)"
+                    class="h-7 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-bold text-slate-300 mono transition-colors">
+              2%
+            </button>
+            <button type="button" onclick="setDeudasInflacionCustom(3.0)"
+                    class="h-7 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-bold text-slate-300 mono transition-colors">
+              3%
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estado UVA en vivo + acciones -->
+      <div class="flex items-center gap-2.5 flex-wrap xl:justify-end">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80">
+          <span id="deudas-uva-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">UVA Hoy:</span>
+          <span id="deudas-uva-bar-val" class="text-xs font-black text-white mono">$—</span>
+          <span id="deudas-uva-bar-fecha" class="text-[9px] font-bold text-slate-500 mono">—</span>
+        </div>
+        <button type="button" onclick="refrescarDatosUVA(true)" title="Actualizar cotización UVA e IPC del BCRA"
+                class="h-8 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-black text-slate-300 hover:text-white uppercase tracking-wider flex items-center gap-1.5 transition-colors">
+          <i id="deudas-refresh-icon" class="fas fa-rotate text-[10px]"></i>
+          <span class="hidden sm:inline">Actualizar</span>
+        </button>
+        <button type="button" id="btn-deudas-reset-overrides" onclick="resetearOverridesDeudas()"
+                class="hidden h-8 px-3 rounded-xl bg-slate-900 hover:bg-rose-950/60 border border-rose-500/30 text-[10px] font-black text-rose-300 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
+          <i class="fas fa-undo text-[10px]"></i>
+          <span>Restaurar pagos</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Fila de 4 Tarjetas KPI -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+
+      <!-- KPI 1: Total Adeudado -->
+      <div class="group bg-black p-5 rounded-2xl border border-rose-500/30 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between h-full">
+        <div class="absolute inset-0 bg-gradient-to-br from-rose-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-2xl pointer-events-none"></div>
+        <div class="relative z-10">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-rose-900/50 flex items-center justify-center">
+                <i class="fas fa-hand-holding-dollar text-rose-400 text-xs"></i>
+              </div>
+              <span class="text-[10px] font-black text-white uppercase tracking-[0.18em]">Total Adeudado</span>
+            </div>
+            <span id="deudas-kpi-modo-badge" class="text-[9px] font-black mono px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">Proyectado</span>
+          </div>
+          <h4 id="deudas-kpi-total-ars" class="text-3xl font-black text-white mono tracking-tighter leading-tight">$—</h4>
+          <p id="deudas-kpi-total-desglose" class="text-[10px] text-slate-400 font-bold mt-1.5 truncate">—</p>
+        </div>
+        <div class="relative z-10 mt-3 pt-2.5 border-t border-slate-800/90 flex items-center justify-between text-[10px] gap-2">
+          <span id="deudas-kpi-total-usd" class="mono font-black text-emerald-400 whitespace-nowrap">U$S —</span>
+          <span id="deudas-kpi-delta-hoy" class="mono font-bold text-slate-400 text-[9px] truncate">—</span>
+        </div>
+      </div>
+
+      <!-- KPI 2: Próximo Mes a Pagar -->
+      <div class="group bg-black p-5 rounded-2xl border border-amber-500/30 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between h-full">
+        <div class="absolute inset-0 bg-gradient-to-br from-amber-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-2xl pointer-events-none"></div>
+        <div class="relative z-10">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-amber-900/50 flex items-center justify-center">
+                <i class="fas fa-calendar-day text-amber-400 text-xs"></i>
+              </div>
+              <span id="deudas-kpi-prox-titulo" class="text-[10px] font-black text-white uppercase tracking-[0.18em]">Próximo Mes</span>
+            </div>
+            <span id="deudas-kpi-prox-badge" class="text-[9px] font-black mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">—</span>
+          </div>
+          <h4 id="deudas-kpi-prox-ars" class="text-3xl font-black text-amber-300 mono tracking-tighter leading-tight">$—</h4>
+          <p id="deudas-kpi-prox-sub" class="text-[10px] text-slate-400 font-bold mt-1.5 truncate">—</p>
+        </div>
+        <div class="relative z-10 mt-3 pt-2.5 border-t border-slate-800/90 flex items-center justify-between text-[10px] gap-2">
+          <span id="deudas-kpi-prox-footer-label" class="text-slate-400 text-[9px] font-bold uppercase tracking-wider truncate">Promedio mensual</span>
+          <span id="deudas-kpi-prox-footer-val" class="mono font-black text-amber-300 whitespace-nowrap">—</span>
+        </div>
+      </div>
+
+      <!-- KPI 3: Horizonte y Progreso -->
+      <div class="group bg-black p-5 rounded-2xl border border-emerald-500/30 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between h-full">
+        <div class="absolute inset-0 bg-gradient-to-br from-emerald-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-2xl pointer-events-none"></div>
+        <div class="relative z-10">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-emerald-900/50 flex items-center justify-center">
+                <i class="fas fa-flag-checkered text-emerald-400 text-xs"></i>
+              </div>
+              <span class="text-[10px] font-black text-white uppercase tracking-[0.18em]">Fin de Deudas</span>
+            </div>
+            <span id="deudas-kpi-fin-badge" class="text-[9px] font-black mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">—</span>
+          </div>
+          <h4 id="deudas-kpi-meses" class="text-3xl font-black text-emerald-300 mono tracking-tighter leading-tight">— meses</h4>
+          <div class="mt-2">
+            <div class="flex items-center justify-between text-[9px] font-bold text-slate-400 mb-1">
+              <span id="deudas-kpi-progreso-label">— cuotas pagadas</span>
+              <span id="deudas-kpi-progreso-pct" class="mono font-black text-emerald-300">0%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="deudas-kpi-progreso-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 rounded-full transition-all duration-500" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="relative z-10 mt-3 pt-2.5 border-t border-slate-800/90 flex items-center justify-between text-[10px] gap-2">
+          <span id="deudas-kpi-hito-label" class="text-slate-400 text-[9px] font-bold truncate">Próximo alivio</span>
+          <span id="deudas-kpi-hito-val" class="mono font-black text-emerald-300 whitespace-nowrap text-[9px]">—</span>
+        </div>
+      </div>
+
+      <!-- KPI 4: Exposición UVA e Inflación -->
+      <div class="group bg-black p-5 rounded-2xl border border-violet-500/30 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between h-full">
+        <div class="absolute inset-0 bg-gradient-to-br from-violet-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-2xl pointer-events-none"></div>
+        <div class="relative z-10">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-violet-900/50 flex items-center justify-center">
+                <i class="fas fa-arrow-trend-up text-violet-400 text-xs"></i>
+              </div>
+              <span class="text-[10px] font-black text-violet-300 uppercase tracking-[0.18em]">Exposición UVA</span>
+            </div>
+            <span id="deudas-kpi-ipc-badge" class="text-[9px] font-black mono px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">IPC —%</span>
+          </div>
+          <h4 id="deudas-kpi-uvas-restantes" class="text-3xl font-black text-white mono tracking-tighter leading-tight">— <span class="text-sm font-bold text-violet-300">UVAs</span></h4>
+          <p id="deudas-kpi-uva-sub" class="text-[10px] text-slate-400 font-bold mt-1.5 truncate">—</p>
+        </div>
+        <div class="relative z-10 mt-3 pt-2.5 border-t border-slate-800/90 flex items-center justify-between text-[10px] gap-2">
+          <span class="text-slate-400 text-[9px] font-bold uppercase tracking-wider truncate">UVA fin período</span>
+          <span id="deudas-kpi-uva-final" class="mono font-black text-violet-300 whitespace-nowrap">$—</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Tarjetas de los 3 Préstamos Activos -->
+    <div>
+      <div class="flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-2">
+          <i class="fas fa-landmark text-rose-400 text-xs"></i>
+          <h3 class="text-[10px] font-black text-white uppercase tracking-[0.2em]">Mis Préstamos</h3>
+        </div>
+        <span id="deudas-prestamos-resumen-pill" class="text-[10px] font-bold text-slate-400 mono">3 préstamos activos</span>
+      </div>
+      <div id="deudas-prestamos-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Generado dinámicamente por JS -->
+      </div>
+    </div>
+
+    <!-- Gráficos: Previsión Mensual + Composición -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Gráfico Principal: Previsión Mes a Mes -->
+      <div class="lg:col-span-8 bg-black p-6 rounded-2xl border border-slate-700/60 flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-xl bg-rose-900/50 flex items-center justify-center">
+              <i class="fas fa-chart-column text-rose-400 text-xs"></i>
+            </div>
+            <div>
+              <h4 class="text-[10px] font-black text-white uppercase tracking-[0.2em]">Previsión de Pagos Mes a Mes</h4>
+              <p id="deudas-chart-sub" class="text-[10px] text-slate-400 font-bold">Desglose mensual por préstamo en ARS</p>
+            </div>
+          </div>
+          <div class="inline-flex p-1 bg-slate-900 border border-slate-700/80 rounded-xl self-start sm:self-auto">
+            <button id="btn-deudas-chart-mensual" type="button" onclick="setDeudasChartTipo('mensual')"
+                    class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-rose-600 text-white transition-all">
+              Cuotas / Mes
+            </button>
+            <button id="btn-deudas-chart-saldo" type="button" onclick="setDeudasChartTipo('saldo')"
+                    class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all">
+              Saldo Restante
+            </button>
+          </div>
+        </div>
+        <div class="relative flex-1 min-h-[260px]">
+          <canvas id="chartDeudasMensual" class="max-h-[290px]"></canvas>
+        </div>
+      </div>
+
+      <!-- Gráfico Secundario: Composición de la Deuda -->
+      <div class="lg:col-span-4 bg-black p-6 rounded-2xl border border-slate-700/60 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-xl bg-violet-900/50 flex items-center justify-center">
+              <i class="fas fa-chart-pie text-violet-400 text-xs"></i>
+            </div>
+            <h4 class="text-[10px] font-black text-white uppercase tracking-[0.2em]">Composición</h4>
+          </div>
+          <span id="deudas-split-badge" class="text-[9px] font-black mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Fijo vs UVA</span>
+        </div>
+
+        <div class="chart-wrapper w-[185px] h-[185px] max-w-full mx-auto relative flex items-center justify-center my-2">
+          <canvas id="chartDeudasComposicion" class="max-h-[185px]"></canvas>
+          <div class="chart-center-label">
+            <p class="text-[8px] text-slate-500 uppercase tracking-widest">Deuda Total</p>
+            <p id="deudas-center-total" class="text-xs sm:text-sm font-black text-white mono">$0</p>
+            <p id="deudas-center-pct-uva" class="text-[9px] font-bold text-rose-400 mono mt-0.5">—% UVA</p>
+          </div>
+        </div>
+
+        <div id="deudas-composicion-leyenda" class="space-y-2 mt-3 pt-3 border-t border-slate-800/80">
+          <!-- Generado dinámicamente por JS -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Tablas: Previsión Mensual Consolidada / Cronograma Detallado de Cuotas -->
+    <div class="bg-black rounded-2xl border border-slate-700/60 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-700/60 bg-slate-900/40 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="tab-deudas-prevision" type="button" onclick="switchDeudasTablaTab('prevision')"
+                  class="px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider bg-rose-600 text-white flex items-center gap-2 transition-all">
+            <i class="fas fa-calendar-week text-xs"></i>
+            <span>Previsión Mes a Mes</span>
+          </button>
+          <button id="tab-deudas-cuotas" type="button" onclick="switchDeudasTablaTab('cuotas')"
+                  class="px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider bg-slate-900 text-slate-400 hover:text-white border border-slate-700/80 flex items-center gap-2 transition-all">
+            <i class="fas fa-list-check text-xs"></i>
+            <span>Detalle de Cuotas</span>
+          </button>
+        </div>
+
+        <!-- Filtros exclusivos de Detalle de Cuotas -->
+        <div id="deudas-cuotas-filtros" class="hidden items-center gap-2 flex-wrap">
+          <select id="deudas-filtro-prestamo" onchange="renderDeudasTablaCuotas()"
+                  class="h-8 px-3 bg-slate-900 border border-slate-700 rounded-xl text-[11px] font-bold text-white outline-none focus:border-rose-500/60">
+            <option value="todos">Todos los préstamos</option>
+            <option value="fijo_galicia">Personal Fijo ($1.5M)</option>
+            <option value="uva_1378">UVA #1 (1.378,57)</option>
+            <option value="uva_941">UVA #2 (941,53)</option>
+          </select>
+          <select id="deudas-filtro-estado" onchange="renderDeudasTablaCuotas()"
+                  class="h-8 px-3 bg-slate-900 border border-slate-700 rounded-xl text-[11px] font-bold text-white outline-none focus:border-rose-500/60">
+            <option value="pendientes">Pendientes (A vencer)</option>
+            <option value="todas">Todas (incl. recientes)</option>
+            <option value="pagadas">Solo pagadas</option>
+          </select>
+        </div>
+
+        <span id="deudas-tabla-count" class="text-[10px] font-bold text-slate-400 mono bg-slate-900 px-3 py-1 rounded-full border border-slate-700/80 self-start md:self-auto">—</span>
+      </div>
+
+      <!-- Panel 1: Tabla Previsión Mes a Mes -->
+      <div id="panel-deudas-prevision" class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-slate-700/60 bg-slate-800/80">
+              <th class="px-4 py-3 text-[10px] text-left font-black text-white uppercase tracking-wider whitespace-nowrap">Mes</th>
+              <th class="px-3 py-3 text-[10px] text-right font-black text-violet-300 uppercase tracking-wider whitespace-nowrap">UVA Est.</th>
+              <th class="px-3 py-3 text-[10px] text-right font-black text-amber-300 uppercase tracking-wider whitespace-nowrap">Tasa Fija</th>
+              <th class="px-3 py-3 text-[10px] text-right font-black text-rose-300 uppercase tracking-wider whitespace-nowrap">UVA #1</th>
+              <th class="px-3 py-3 text-[10px] text-right font-black text-indigo-300 uppercase tracking-wider whitespace-nowrap">UVA #2</th>
+              <th class="px-4 py-3 text-[10px] text-right font-black text-white uppercase tracking-wider whitespace-nowrap">Total Mes</th>
+              <th class="px-4 py-3 text-[10px] text-right font-black text-slate-300 uppercase tracking-wider whitespace-nowrap">Saldo Restante</th>
+            </tr>
+          </thead>
+          <tbody id="deudas-tabla-prevision-body"></tbody>
+          <tfoot id="deudas-tabla-prevision-foot"></tfoot>
+        </table>
+      </div>
+
+      <!-- Panel 2: Tabla Detalle de Cuotas -->
+      <div id="panel-deudas-cuotas" class="hidden overflow-x-auto">
+        <div class="px-5 py-2.5 bg-slate-900/60 border-b border-slate-800 flex items-center justify-between gap-2 text-[10px] text-slate-400">
+          <span><i class="fas fa-circle-info text-rose-400 mr-1.5"></i>Hacé clic en el estado de cualquier cuota para marcarla como <strong class="text-emerald-400">Pagada</strong> o <strong class="text-sky-400">A vencer</strong> manualmente.</span>
+        </div>
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-slate-700/60 bg-slate-800/80">
+              <th class="px-4 py-3 text-[10px] text-left font-black text-white uppercase tracking-wider whitespace-nowrap">Vencimiento</th>
+              <th class="px-3 py-3 text-[10px] text-left font-black text-white uppercase tracking-wider whitespace-nowrap">Préstamo</th>
+              <th class="px-3 py-3 text-[10px] text-center font-black text-white uppercase tracking-wider whitespace-nowrap">Cuota</th>
+              <th class="px-3 py-3 text-[10px] text-right font-black text-violet-300 uppercase tracking-wider whitespace-nowrap">UVAs</th>
+              <th class="px-3 py-3 text-[10px] text-right font-black text-slate-300 uppercase tracking-wider whitespace-nowrap">Valor UVA</th>
+              <th class="px-4 py-3 text-[10px] text-right font-black text-white uppercase tracking-wider whitespace-nowrap">Monto ARS</th>
+              <th class="px-4 py-3 text-[10px] text-center font-black text-white uppercase tracking-wider whitespace-nowrap">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="deudas-tabla-cuotas-body"></tbody>
+        </table>
+      </div>
+    </div>
+
   </main>
 
   <!-- SECCIÓN SUELDOS -->
@@ -6210,6 +6548,7 @@ const HEADER_MAP = {
   actividad:{ titulo: 'Actividad', icono: 'fa-heartbeat'      },
   finanzas: { titulo: 'Balance',  icono: 'fa-chart-line'     },
   ahorros:  { titulo: 'Inversiones', icono: 'fa-piggy-bank'     },
+  deudas:   { titulo: 'Deudas',    icono: 'fa-hand-holding-dollar' },
   sueldos:  { titulo: 'Sueldos',   icono: 'fa-money-bill-wave'},
   tenis:    { titulo: 'Tenis',    icono: 'fa-table-tennis'  },
   partidos: { titulo: 'Partidos', icono: 'fa-futbol' },
@@ -6225,6 +6564,7 @@ const MODULE_ACCENT = {
   actividad: { nav: 'border-teal-500 text-teal-400 bg-teal-600/10',    icon: 'text-teal-400'   },
   finanzas:  { nav: 'border-blue-500 text-blue-400 bg-blue-600/10',    icon: 'text-blue-400'   },
   ahorros:   { nav: 'border-violet-500 text-violet-400 bg-violet-600/10', icon: 'text-violet-400' },
+  deudas:    { nav: 'border-rose-500 text-rose-400 bg-rose-600/10',       icon: 'text-rose-400'   },
   sueldos:   { nav: 'border-yellow-500 text-yellow-400 bg-yellow-600/10', icon: 'text-yellow-400' },
   tenis:     { nav: 'border-emerald-500 text-emerald-400 bg-emerald-600/10', icon: 'text-emerald-400' },
   partidos:  { nav: 'border-indigo-500 text-indigo-400 bg-indigo-600/10', icon: 'text-indigo-400' },
@@ -6325,7 +6665,7 @@ document.addEventListener('click', function(e) {
 });
 
 function showSection(nombre) {
-  ['inicio', 'actividad', 'finanzas', 'ahorros', 'sueldos', 'tenis', 'partidos', 'calendario', 'listas', 'domotica'].forEach(s => {
+  ['inicio', 'actividad', 'finanzas', 'ahorros', 'deudas', 'sueldos', 'tenis', 'partidos', 'calendario', 'listas', 'domotica'].forEach(s => {
     const sec = document.getElementById('section-' + s);
     if (sec) {
       sec.classList.add('hidden');
@@ -6359,7 +6699,7 @@ function showSection(nombre) {
   // Mostrar/ocultar botón exportar y fuente
   const btnExport = document.getElementById('btn-export-csv');
   const btnFuente = document.getElementById('btn-fuente');
-  if (['finanzas', 'ahorros', 'sueldos', 'actividad', 'tenis', 'partidos'].includes(nombre)) {
+  if (['finanzas', 'ahorros', 'deudas', 'sueldos', 'actividad', 'tenis', 'partidos'].includes(nombre)) {
     if (btnExport) { btnExport.classList.remove('hidden'); btnExport.classList.add('flex'); }
     if (btnFuente) { btnFuente.classList.remove('hidden'); btnFuente.classList.add('flex'); }
   } else {
@@ -6374,6 +6714,7 @@ function showSection(nombre) {
   if (window.innerWidth < 768 && document.getElementById('sidebar').classList.contains('sidebar-open')) toggleMenu();
   if (nombre === 'finanzas' && typeof renderAnotacionesFinanzas === 'function') renderAnotacionesFinanzas();
   if (nombre === 'ahorros') iniciarAhorros();
+  if (nombre === 'deudas' && typeof iniciarDeudas === 'function') iniciarDeudas();
   if (nombre === 'sueldos') iniciarSueldos();
   if (nombre === 'tenis')   iniciarTenis();
   if (nombre === 'partidos') iniciarPartidos();
@@ -6470,6 +6811,9 @@ function aplicarTemaVisual(modo) {
     Chart.defaults.plugins.tooltip.titleColor = isLight ? '#0f172a' : '#f8fafc';
     Chart.defaults.plugins.tooltip.bodyColor = isLight ? '#334155' : '#e2e8f0';
     Chart.defaults.plugins.tooltip.borderColor = isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(51, 65, 85, 0.8)';
+  }
+  if (typeof renderDeudasCharts === 'function' && !document.getElementById('section-deudas')?.classList.contains('hidden')) {
+    renderDeudasCharts();
   }
 }
 
@@ -6614,6 +6958,11 @@ function exportarCSV() {
     const csv  = [cabecera.join(','), ...filas].join('\n');
     descargarCSV(csv, `inversiones_${new Date().toISOString().slice(0,10)}.csv`);
     showToast(`${posiciones.length} inversiones exportadas ✓`, 'ok');
+    return;
+  }
+
+  if (seccionActiva === 'deudas') {
+    if (typeof exportarDeudasCSV === 'function') exportarDeudasCSV();
     return;
   }
 
@@ -26378,6 +26727,7 @@ function filtrarCommandPalette() {
     { id: 'actividad',  title: 'Ir a Actividad y Salud',         sub: 'Pasos, distancia, peso y calorías', icon: 'fa-heartbeat text-teal-400' },
     { id: 'finanzas',   title: 'Ir a Balance (Finanzas)',        sub: 'Ingresos, gastos y movimientos', icon: 'fa-chart-line text-indigo-400' },
     { id: 'ahorros',    title: 'Ir a Inversiones',               sub: 'Cartera USD, BTC y CEDEARs', icon: 'fa-piggy-bank text-violet-400' },
+    { id: 'deudas',     title: 'Ir a Deudas y Préstamos',        sub: 'Préstamos banco, cuotas UVA y previsión mensual', icon: 'fa-hand-holding-dollar text-rose-400' },
     { id: 'sueldos',    title: 'Ir a Sueldos',                   sub: 'Historial salarial ARS y USD', icon: 'fa-money-bill-wave text-yellow-400' },
     { id: 'tenis',      title: 'Ir a Tenis',                     sub: 'Torneos, rivales y efectividad', icon: 'fa-table-tennis text-emerald-400' },
     { id: 'partidos',   title: 'Ir a Partidos en Cancha',        sub: 'Historial de cancha y estadios', icon: 'fa-futbol text-indigo-400' },
@@ -26543,6 +26893,1326 @@ document.addEventListener('keydown', (e) => {
     if (modal && !modal.classList.contains('hidden')) cerrarCommandPalette();
   }
 });
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// ─── MÓDULO DEUDAS / PRÉSTAMOS BANCARIOS (FIJO ARS + UVA CON PREVISIÓN) ───────
+// ═══════════════════════════════════════════════════════════════════════════════
+
+const DEUDAS_STORAGE_OVERRIDES = 'gp_deudas_overrides_v1';
+const DEUDAS_STORAGE_CONFIG    = 'gp_deudas_config_v1';
+const DEUDAS_STORAGE_UVA_CACHE = 'gp_deudas_uva_cache_v1';
+
+// Valores oficiales UVA publicados por Banco Galicia / BCRA para cuotas ya liquidadas
+const DEUDAS_UVA_OFICIAL_CONOCIDO = {
+  '2026-12-27': 2256.89,
+  '2026-12-28': 2256.89,
+  '2027-01-05': 2268.85,
+  '2027-01-06': 2269.94,
+};
+
+// Definición exacta de los 3 préstamos del banco (Banco Galicia)
+const PRESTAMOS_BASE = [
+  {
+    id: 'fijo_galicia',
+    nombre: 'Personal Tasa Fija',
+    nombreCorto: 'Tasa Fija',
+    banco: 'Galicia',
+    subtitulo: 'Antes Galicia Más · $1.500.000',
+    tipo: 'FIJO',
+    montoOriginal: 1500000,
+    monedaOriginal: 'ARS',
+    totalCuotas: 60,
+    colorHex: '#f59e0b',
+    colorBg: 'rgba(245, 158, 11, 0.85)',
+    colorBorder: 'border-amber-500/35',
+    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    iconBg: 'bg-amber-900/50',
+    iconClass: 'fa-file-invoice-dollar text-amber-400',
+    barGradient: 'from-amber-500 to-yellow-300',
+    cuotas: [
+      { nro: 46, fecha: '2026-11-04', montoARS: 62862.63, pagadaInicial: true },
+      { nro: 47, fecha: '2026-12-04', montoARS: 62464.57, pagadaInicial: true },
+      { nro: 48, fecha: '2027-01-04', montoARS: 62345.05 },
+      { nro: 49, fecha: '2027-02-04', montoARS: 62075.44 },
+      { nro: 50, fecha: '2027-03-04', montoARS: 61437.34 },
+      { nro: 51, fecha: '2027-04-04', montoARS: 61496.22 },
+      { nro: 52, fecha: '2027-05-04', montoARS: 61097.32 },
+      { nro: 53, fecha: '2027-06-04', montoARS: 60885.77 },
+      { nro: 54, fecha: '2027-07-04', montoARS: 60486.49 },
+      { nro: 55, fecha: '2027-08-04', montoARS: 60233.84 },
+      { nro: 56, fecha: '2027-09-04', montoARS: 59892.50 },
+      { nro: 57, fecha: '2027-10-04', montoARS: 59492.60 },
+      { nro: 58, fecha: '2027-11-04', montoARS: 59173.05 },
+      { nro: 59, fecha: '2027-12-04', montoARS: 58772.71 },
+      { nro: 60, fecha: '2028-01-04', montoARS: 46856.29 },
+    ]
+  },
+  {
+    id: 'uva_1378',
+    nombre: 'Personal UVA #1',
+    nombreCorto: 'UVA #1',
+    banco: 'Galicia',
+    subtitulo: '1.378,57 UVAs · 24 cuotas',
+    tipo: 'UVA',
+    montoOriginal: 1378.57,
+    monedaOriginal: 'UVA',
+    totalCuotas: 24,
+    colorHex: '#f43f5e',
+    colorBg: 'rgba(244, 63, 94, 0.85)',
+    colorBorder: 'border-rose-500/35',
+    badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    iconBg: 'bg-rose-900/50',
+    iconClass: 'fa-chart-line text-rose-400',
+    barGradient: 'from-rose-500 to-pink-400',
+    cuotas: [
+      { nro: 17, fecha: '2026-10-05', uvas: 75.34, pagadaInicial: true },
+      { nro: 18, fecha: '2026-11-05', uvas: 75.06, pagadaInicial: true },
+      { nro: 19, fecha: '2026-12-09', uvas: 74.76, pagadaInicial: true },
+      { nro: 20, fecha: '2027-01-05', uvas: 74.47 },
+      { nro: 21, fecha: '2027-02-05', uvas: 74.17 },
+      { nro: 22, fecha: '2027-03-05', uvas: 73.84 },
+      { nro: 23, fecha: '2027-04-05', uvas: 73.53 },
+      { nro: 24, fecha: '2027-05-05', uvas: 73.12 },
+    ]
+  },
+  {
+    id: 'uva_941',
+    nombre: 'Personal UVA #2',
+    nombreCorto: 'UVA #2',
+    banco: 'Galicia',
+    subtitulo: '941,53 UVAs · 24 cuotas',
+    tipo: 'UVA',
+    montoOriginal: 941.53,
+    monedaOriginal: 'UVA',
+    totalCuotas: 24,
+    colorHex: '#8b5cf6',
+    colorBg: 'rgba(139, 92, 246, 0.85)',
+    colorBorder: 'border-violet-500/35',
+    badgeClass: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
+    iconBg: 'bg-violet-900/50',
+    iconClass: 'fa-coins text-violet-400',
+    barGradient: 'from-violet-500 to-indigo-400',
+    cuotas: [
+      { nro: 7,  fecha: '2026-10-06', uvas: 53.28, pagadaInicial: true },
+      { nro: 8,  fecha: '2026-11-11', uvas: 53.12, pagadaInicial: true },
+      { nro: 9,  fecha: '2026-12-09', uvas: 52.95, pagadaInicial: true },
+      { nro: 10, fecha: '2027-01-06', uvas: 52.79 },
+      { nro: 11, fecha: '2027-02-08', uvas: 52.62 },
+      { nro: 12, fecha: '2027-03-08', uvas: 52.43 },
+      { nro: 13, fecha: '2027-04-06', uvas: 52.26 },
+      { nro: 14, fecha: '2027-05-06', uvas: 52.08 },
+      { nro: 15, fecha: '2027-06-07', uvas: 51.90 },
+      { nro: 16, fecha: '2027-07-06', uvas: 51.71 },
+      { nro: 17, fecha: '2027-08-06', uvas: 51.51 },
+      { nro: 18, fecha: '2027-09-06', uvas: 51.32 },
+      { nro: 19, fecha: '2027-10-06', uvas: 51.11 },
+      { nro: 20, fecha: '2027-11-08', uvas: 50.92 },
+      { nro: 21, fecha: '2027-12-06', uvas: 50.71 },
+      { nro: 22, fecha: '2028-01-06', uvas: 50.49 },
+      { nro: 23, fecha: '2028-02-07', uvas: 50.28 },
+      { nro: 24, fecha: '2028-03-06', uvas: 49.98 },
+    ]
+  }
+];
+
+let deudasInitialized = false;
+let chartDeudasMensual = null;
+let chartDeudasComposicion = null;
+
+const deudasState = {
+  modoUVA: 'proyectado',         // 'hoy' | 'proyectado'
+  inflacionMensual: 1.5,         // % mensual estimado para proyectar UVA futuro
+  inflacionCustomizada: false,
+  chartTipo: 'mensual',          // 'mensual' | 'saldo'
+  tablaTab: 'prevision',         // 'prevision' | 'cuotas'
+  uvaHoy: 2256.89,
+  uvaHoyFecha: '2026-12-27',
+  uvaFuente: 'Ref. BCRA',
+  uvaEnVivo: false,
+  uvaPorFecha: { ...DEUDAS_UVA_OFICIAL_CONOCIDO },
+  ultimoIPC: 1.5,
+  ultimoIPCFecha: '2026-11',
+  promIPC3m: 1.9,
+  overrides: {},                 // { 'loanId_nro': true|false }
+};
+
+function _deudasHoyISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function _deudasParseISO(iso) {
+  const [y, m, d] = String(iso).split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+
+function _deudasDiffDays(isoA, isoB) {
+  const ms = _deudasParseISO(isoB) - _deudasParseISO(isoA);
+  return Math.round(ms / 86400000);
+}
+
+function _deudasFmtARS(n, decimales = 0) {
+  const val = Number(n || 0);
+  return '$' + val.toLocaleString('es-AR', {
+    minimumFractionDigits: decimales,
+    maximumFractionDigits: decimales
+  });
+}
+
+function _deudasFmtNum(n, dec = 2) {
+  return Number(n || 0).toLocaleString('es-AR', {
+    minimumFractionDigits: dec,
+    maximumFractionDigits: dec
+  });
+}
+
+function _deudasFmtFechaCorta(iso) {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function _deudasMesLabel(ym, corto = false) {
+  const meses = corto
+    ? ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
+    : ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const [y, m] = ym.split('-').map(Number);
+  return corto ? `${meses[(m || 1) - 1]} ${String(y).slice(2)}` : `${meses[(m || 1) - 1]} ${y}`;
+}
+
+function _cargarDeudasStorage() {
+  try {
+    const rawOv = localStorage.getItem(DEUDAS_STORAGE_OVERRIDES);
+    if (rawOv) deudasState.overrides = JSON.parse(rawOv) || {};
+  } catch (e) {}
+  try {
+    const rawCfg = localStorage.getItem(DEUDAS_STORAGE_CONFIG);
+    if (rawCfg) {
+      const cfg = JSON.parse(rawCfg);
+      if (cfg.modoUVA === 'hoy' || cfg.modoUVA === 'proyectado') deudasState.modoUVA = cfg.modoUVA;
+      if (typeof cfg.inflacionMensual === 'number' && !isNaN(cfg.inflacionMensual)) {
+        deudasState.inflacionMensual = cfg.inflacionMensual;
+        deudasState.inflacionCustomizada = !!cfg.inflacionCustomizada;
+      }
+      if (cfg.chartTipo === 'mensual' || cfg.chartTipo === 'saldo') deudasState.chartTipo = cfg.chartTipo;
+    }
+  } catch (e) {}
+  try {
+    const rawCache = localStorage.getItem(DEUDAS_STORAGE_UVA_CACHE);
+    if (rawCache) {
+      const c = JSON.parse(rawCache);
+      if (c && c.uvaHoy > 0) {
+        deudasState.uvaHoy = c.uvaHoy;
+        deudasState.uvaHoyFecha = c.uvaHoyFecha || deudasState.uvaHoyFecha;
+        deudasState.uvaFuente = c.uvaFuente || 'BCRA (caché)';
+        deudasState.uvaEnVivo = true;
+        if (c.uvaPorFecha) deudasState.uvaPorFecha = { ...DEUDAS_UVA_OFICIAL_CONOCIDO, ...c.uvaPorFecha };
+        if (typeof c.ultimoIPC === 'number') deudasState.ultimoIPC = c.ultimoIPC;
+        if (c.ultimoIPCFecha) deudasState.ultimoIPCFecha = c.ultimoIPCFecha;
+        if (typeof c.promIPC3m === 'number') deudasState.promIPC3m = c.promIPC3m;
+      }
+    }
+  } catch (e) {}
+}
+
+function _guardarDeudasConfig() {
+  try {
+    localStorage.setItem(DEUDAS_STORAGE_CONFIG, JSON.stringify({
+      modoUVA: deudasState.modoUVA,
+      inflacionMensual: deudasState.inflacionMensual,
+      inflacionCustomizada: deudasState.inflacionCustomizada,
+      chartTipo: deudasState.chartTipo
+    }));
+  } catch (e) {}
+}
+
+function _guardarDeudasOverrides() {
+  try {
+    localStorage.setItem(DEUDAS_STORAGE_OVERRIDES, JSON.stringify(deudasState.overrides));
+  } catch (e) {}
+}
+
+function esCuotaPagada(loanId, cuota) {
+  const key = `${loanId}_${cuota.nro}`;
+  if (Object.prototype.hasOwnProperty.call(deudasState.overrides, key)) {
+    return !!deudasState.overrides[key];
+  }
+  if (cuota.pagadaInicial) return true;
+  // Si la fecha de vencimiento ya quedó estrictamente en el pasado, se asume debitada automáticamente
+  return cuota.fecha < _deudasHoyISO();
+}
+
+function obtenerValorUVAParaFecha(fechaISO, forzarModo = null) {
+  const modo = forzarModo || deudasState.modoUVA;
+
+  if (modo === 'hoy') {
+    return { valor: deudasState.uvaHoy, origen: 'Hoy' };
+  }
+
+  // En modo proyectado, si existe el valor oficial publicado para esa fecha exacta, usarlo
+  if (deudasState.uvaPorFecha[fechaISO]) {
+    return { valor: deudasState.uvaPorFecha[fechaISO], origen: 'Oficial' };
+  }
+
+  // Si es fecha pasada sin registro exacto, usar el último valor conocido anterior o uvaHoy
+  const baseFecha = deudasState.uvaHoyFecha;
+  const baseValor = deudasState.uvaHoy;
+  const dias = _deudasDiffDays(baseFecha, fechaISO);
+  if (dias <= 0) {
+    return { valor: baseValor, origen: 'Hoy' };
+  }
+
+  // Si hay algún valor oficial futuro más cercano antes de fechaISO (ej. 06/01/2027), proyectar desde ahí
+  let refFecha = baseFecha;
+  let refValor = baseValor;
+  Object.keys(deudasState.uvaPorFecha).forEach(f => {
+    if (f > refFecha && f < fechaISO) {
+      refFecha = f;
+      refValor = deudasState.uvaPorFecha[f];
+    }
+  });
+
+  const diasProy = _deudasDiffDays(refFecha, fechaISO);
+  const tasaMensual = Math.max(0, Number(deudasState.inflacionMensual) || 0) / 100;
+  const factor = Math.pow(1 + tasaMensual, diasProy / 30.4375);
+  return { valor: Number((refValor * factor).toFixed(2)), origen: 'Proy.' };
+}
+
+function calcularMontoCuotaARS(loan, cuota, forzarModo = null) {
+  if (loan.tipo === 'FIJO') {
+    return { ars: cuota.montoARS, uvaValor: null, uvaOrigen: 'Fijo' };
+  }
+  const uvaInfo = obtenerValorUVAParaFecha(cuota.fecha, forzarModo);
+  return {
+    ars: Number((cuota.uvas * uvaInfo.valor).toFixed(2)),
+    uvaValor: uvaInfo.valor,
+    uvaOrigen: uvaInfo.origen
+  };
+}
+
+async function refrescarDatosUVA(mostrarToast = false) {
+  const icon = document.getElementById('deudas-refresh-icon');
+  if (icon) icon.classList.add('fa-spin');
+
+  try {
+    const [uvaRes, infRes] = await Promise.allSettled([
+      fetch('https://api.argentinadatos.com/v1/finanzas/indices/uva', { signal: AbortSignal.timeout(10000) }),
+      fetch('https://api.argentinadatos.com/v1/finanzas/indices/inflacion', { signal: AbortSignal.timeout(10000) })
+    ]);
+
+    let updated = false;
+    const hoyISO = _deudasHoyISO();
+
+    if (uvaRes.status === 'fulfilled' && uvaRes.value.ok) {
+      const uvaList = await uvaRes.value.json();
+      if (Array.isArray(uvaList) && uvaList.length > 0) {
+        const recientes = uvaList.slice(-120);
+        const mapa = { ...DEUDAS_UVA_OFICIAL_CONOCIDO };
+        recientes.forEach(item => {
+          if (item && item.fecha && typeof item.valor === 'number') {
+            mapa[item.fecha] = item.valor;
+          }
+        });
+        deudasState.uvaPorFecha = mapa;
+
+        // Buscar el valor de hoy o el más cercano <= hoy (si no hay, el último disponible)
+        let elegido = recientes.filter(x => x.fecha <= hoyISO).pop() || recientes[recientes.length - 1];
+        if (elegido && elegido.valor > 0) {
+          deudasState.uvaHoy = Number(elegido.valor);
+          deudasState.uvaHoyFecha = elegido.fecha;
+          deudasState.uvaFuente = 'BCRA en vivo';
+          deudasState.uvaEnVivo = true;
+          updated = true;
+        }
+      }
+    }
+
+    if (infRes.status === 'fulfilled' && infRes.value.ok) {
+      const infList = await infRes.value.json();
+      if (Array.isArray(infList) && infList.length > 0) {
+        const last3 = infList.slice(-3).filter(x => typeof x.valor === 'number');
+        if (last3.length > 0) {
+          const last = last3[last3.length - 1];
+          deudasState.ultimoIPC = Number(last.valor);
+          deudasState.ultimoIPCFecha = String(last.fecha || '').slice(0, 7);
+          const avg = last3.reduce((acc, x) => acc + x.valor, 0) / last3.length;
+          deudasState.promIPC3m = Number(avg.toFixed(1));
+          if (!deudasState.inflacionCustomizada) {
+            deudasState.inflacionMensual = deudasState.ultimoIPC;
+          }
+          updated = true;
+        }
+      }
+    }
+
+    // Asegurar cotización USD si aún no se cargó en Inversiones
+    if (typeof cotizaciones !== 'undefined' && (!cotizaciones.USD || cotizaciones.USD <= 0)) {
+      fetch('https://dolarapi.com/v1/dolares/oficial', { signal: AbortSignal.timeout(6000) })
+        .then(r => r.json())
+        .then(d => {
+          if (d && parseFloat(d.venta) > 0) {
+            cotizaciones.USD = parseFloat(d.venta);
+            renderDeudasTodo();
+          }
+        }).catch(() => {});
+    }
+
+    if (updated) {
+      try {
+        localStorage.setItem(DEUDAS_STORAGE_UVA_CACHE, JSON.stringify({
+          ts: Date.now(),
+          uvaHoy: deudasState.uvaHoy,
+          uvaHoyFecha: deudasState.uvaHoyFecha,
+          uvaFuente: deudasState.uvaFuente,
+          uvaPorFecha: deudasState.uvaPorFecha,
+          ultimoIPC: deudasState.ultimoIPC,
+          ultimoIPCFecha: deudasState.ultimoIPCFecha,
+          promIPC3m: deudasState.promIPC3m
+        }));
+      } catch (e) {}
+      if (mostrarToast && typeof showToast === 'function') {
+        showToast(`UVA actualizada: ${_deudasFmtARS(deudasState.uvaHoy, 2)} ✓`, 'ok');
+      }
+    } else if (mostrarToast && typeof showToast === 'function') {
+      showToast('No se pudo actualizar la UVA, usando último valor en caché', 'error');
+    }
+  } catch (e) {
+    console.warn('Error obteniendo UVA/IPC:', e);
+  } finally {
+    if (icon) icon.classList.remove('fa-spin');
+    renderDeudasTodo();
+  }
+}
+
+function iniciarDeudas() {
+  if (!deudasInitialized) {
+    _cargarDeudasStorage();
+    deudasInitialized = true;
+    renderDeudasTodo();
+
+    // Refrescar desde API si el caché tiene más de 6 horas o no existe
+    let necesitaFetch = true;
+    try {
+      const rawCache = localStorage.getItem(DEUDAS_STORAGE_UVA_CACHE);
+      if (rawCache) {
+        const c = JSON.parse(rawCache);
+        if (c && c.ts && (Date.now() - c.ts) < 6 * 3600 * 1000) necesitaFetch = false;
+      }
+    } catch (e) {}
+    if (necesitaFetch) {
+      refrescarDatosUVA(false);
+    } else if (typeof cotizaciones !== 'undefined' && (!cotizaciones.USD || cotizaciones.USD <= 0)) {
+      fetch('https://dolarapi.com/v1/dolares/oficial', { signal: AbortSignal.timeout(6000) })
+        .then(r => r.json())
+        .then(d => {
+          if (d && parseFloat(d.venta) > 0) {
+            cotizaciones.USD = parseFloat(d.venta);
+            renderDeudasTodo();
+          }
+        }).catch(() => {});
+    }
+  } else {
+    renderDeudasTodo();
+  }
+}
+
+function setDeudasModoUVA(modo) {
+  deudasState.modoUVA = modo;
+  _guardarDeudasConfig();
+  renderDeudasTodo();
+}
+
+function onDeudasInflacionChange(val) {
+  const num = parseFloat(val);
+  if (isNaN(num) || num < 0) return;
+  deudasState.inflacionMensual = Math.min(30, num);
+  deudasState.inflacionCustomizada = true;
+  deudasState.modoUVA = 'proyectado';
+  _guardarDeudasConfig();
+  renderDeudasTodo();
+}
+
+function setDeudasInflacionPreset(tipo) {
+  const val = tipo === 'prom3' ? deudasState.promIPC3m : deudasState.ultimoIPC;
+  deudasState.inflacionMensual = val;
+  deudasState.inflacionCustomizada = (tipo === 'prom3');
+  deudasState.modoUVA = 'proyectado';
+  _guardarDeudasConfig();
+  renderDeudasTodo();
+}
+
+function setDeudasInflacionCustom(val) {
+  deudasState.inflacionMensual = val;
+  deudasState.inflacionCustomizada = true;
+  deudasState.modoUVA = 'proyectado';
+  _guardarDeudasConfig();
+  renderDeudasTodo();
+}
+
+function setDeudasChartTipo(tipo) {
+  deudasState.chartTipo = tipo;
+  _guardarDeudasConfig();
+  renderDeudasCharts();
+}
+
+function switchDeudasTablaTab(tab) {
+  deudasState.tablaTab = tab;
+  const tabPrev = document.getElementById('tab-deudas-prevision');
+  const tabCuot = document.getElementById('tab-deudas-cuotas');
+  const panelPrev = document.getElementById('panel-deudas-prevision');
+  const panelCuot = document.getElementById('panel-deudas-cuotas');
+  const filtros = document.getElementById('deudas-cuotas-filtros');
+
+  const activeCls = 'px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider bg-rose-600 text-white flex items-center gap-2 transition-all';
+  const inactiveCls = 'px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider bg-slate-900 text-slate-400 hover:text-white border border-slate-700/80 flex items-center gap-2 transition-all';
+
+  if (tab === 'prevision') {
+    if (tabPrev) tabPrev.className = activeCls;
+    if (tabCuot) tabCuot.className = inactiveCls;
+    panelPrev?.classList.remove('hidden');
+    panelCuot?.classList.add('hidden');
+    if (filtros) { filtros.classList.add('hidden'); filtros.classList.remove('flex'); }
+  } else {
+    if (tabPrev) tabPrev.className = inactiveCls;
+    if (tabCuot) tabCuot.className = activeCls;
+    panelPrev?.classList.add('hidden');
+    panelCuot?.classList.remove('hidden');
+    if (filtros) { filtros.classList.remove('hidden'); filtros.classList.add('flex'); }
+  }
+  renderDeudasTablas();
+}
+
+function verCuotasDePrestamo(loanId) {
+  const sel = document.getElementById('deudas-filtro-prestamo');
+  if (sel) sel.value = loanId;
+  const selEst = document.getElementById('deudas-filtro-estado');
+  if (selEst) selEst.value = 'pendientes';
+  switchDeudasTablaTab('cuotas');
+  document.getElementById('panel-deudas-cuotas')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function toggleCuotaPagada(loanId, nro) {
+  const loan = PRESTAMOS_BASE.find(l => l.id === loanId);
+  if (!loan) return;
+  const cuota = loan.cuotas.find(c => c.nro === nro);
+  if (!cuota) return;
+  const actual = esCuotaPagada(loanId, cuota);
+  const key = `${loanId}_${nro}`;
+  deudasState.overrides[key] = !actual;
+  _guardarDeudasOverrides();
+  renderDeudasTodo();
+  if (typeof showToast === 'function') {
+    showToast(`Cuota #${nro} (${loan.nombreCorto}) marcada como ${!actual ? 'Pagada ✓' : 'A vencer'}`, 'ok');
+  }
+}
+
+function resetearOverridesDeudas() {
+  deudasState.overrides = {};
+  _guardarDeudasOverrides();
+  renderDeudasTodo();
+  if (typeof showToast === 'function') showToast('Estados de cuotas restaurados ✓', 'ok');
+}
+
+function calcularModeloDeudas() {
+  let totalARS = 0;
+  let totalARSHoy = 0;
+  let totalFijoARS = 0;
+  let totalUVAARS = 0;
+  let totalUVAsPend = 0;
+  let cuotasPagadasGlobal = 0;
+  let cuotasTotalesGlobal = 0;
+  let cuotasPendientesGlobal = 0;
+
+  const mesesMap = new Map();
+  const prestamosResumen = [];
+
+  PRESTAMOS_BASE.forEach(loan => {
+    const previasAlDetalle = loan.totalCuotas - loan.cuotas.length;
+    let pagadas = previasAlDetalle;
+    let pendientes = [];
+    let sumaARS = 0;
+    let sumaARSHoy = 0;
+    let sumaUVAs = 0;
+
+    loan.cuotas.forEach(c => {
+      const pagada = esCuotaPagada(loan.id, c);
+      if (pagada) {
+        pagadas++;
+      } else {
+        const calc = calcularMontoCuotaARS(loan, c);
+        const calcHoy = calcularMontoCuotaARS(loan, c, 'hoy');
+        sumaARS += calc.ars;
+        sumaARSHoy += calcHoy.ars;
+        if (loan.tipo === 'UVA') sumaUVAs += c.uvas;
+
+        const detalleCuota = {
+          ...c,
+          loanId: loan.id,
+          loanNombre: loan.nombre,
+          loanCorto: loan.nombreCorto,
+          loanTipo: loan.tipo,
+          ars: calc.ars,
+          arsHoy: calcHoy.ars,
+          uvaValor: calc.uvaValor,
+          uvaOrigen: calc.uvaOrigen
+        };
+        pendientes.push(detalleCuota);
+
+        const ym = c.fecha.slice(0, 7);
+        if (!mesesMap.has(ym)) {
+          mesesMap.set(ym, {
+            ym,
+            fijo_galicia: 0,
+            uva_1378: 0,
+            uva_941: 0,
+            uvasMes: 0,
+            uvaRef: null,
+            uvaOrigen: null,
+            totalARS: 0,
+            cuotas: [],
+            hitos: []
+          });
+        }
+        const mObj = mesesMap.get(ym);
+        mObj[loan.id] += calc.ars;
+        mObj.totalARS += calc.ars;
+        if (loan.tipo === 'UVA') {
+          mObj.uvasMes += c.uvas;
+          mObj.uvaRef = calc.uvaValor;
+          mObj.uvaOrigen = calc.uvaOrigen;
+        }
+        mObj.cuotas.push(detalleCuota);
+      }
+    });
+
+    cuotasPagadasGlobal += pagadas;
+    cuotasTotalesGlobal += loan.totalCuotas;
+    cuotasPendientesGlobal += pendientes.length;
+    totalARS += sumaARS;
+    totalARSHoy += sumaARSHoy;
+    if (loan.tipo === 'FIJO') totalFijoARS += sumaARS;
+    else {
+      totalUVAARS += sumaARS;
+      totalUVAsPend += sumaUVAs;
+    }
+
+    const proxima = pendientes[0] || null;
+    const ultima = pendientes[pendientes.length - 1] || null;
+    if (ultima) {
+      const ymFin = ultima.fecha.slice(0, 7);
+      if (mesesMap.has(ymFin)) {
+        mesesMap.get(ymFin).hitos.push(`Fin ${loan.nombreCorto}`);
+      }
+    }
+
+    prestamosResumen.push({
+      loan,
+      pagadas,
+      totalCuotas: loan.totalCuotas,
+      restantes: pendientes.length,
+      progresoPct: loan.totalCuotas > 0 ? Math.round((pagadas / loan.totalCuotas) * 100) : 100,
+      sumaARS,
+      sumaARSHoy,
+      sumaUVAs,
+      proxima,
+      ultima,
+      pendientes
+    });
+  });
+
+  const meses = Array.from(mesesMap.values()).sort((a, b) => a.ym.localeCompare(b.ym));
+  let acumuladoPagado = 0;
+  meses.forEach((m, idx) => {
+    acumuladoPagado += m.totalARS;
+    m.saldoRestante = Math.max(0, Number((totalARS - acumuladoPagado).toFixed(2)));
+    if (idx === meses.length - 1) {
+      m.esFinal = true;
+    }
+    if (!m.uvaRef) {
+      // Si en algún mes solo hubiera cuota fija, igual mostramos UVA estimada del día 5
+      const u = obtenerValorUVAParaFecha(`${m.ym}-05`);
+      m.uvaRef = u.valor;
+      m.uvaOrigen = u.origen;
+    }
+  });
+
+  return {
+    totalARS,
+    totalARSHoy,
+    totalFijoARS,
+    totalUVAARS,
+    totalUVAsPend,
+    cuotasPagadasGlobal,
+    cuotasTotalesGlobal,
+    cuotasPendientesGlobal,
+    prestamosResumen,
+    meses
+  };
+}
+
+function renderDeudasTodo() {
+  const modelo = calcularModeloDeudas();
+
+  // 1. Controles de la barra superior
+  const btnHoy  = document.getElementById('btn-deudas-modo-hoy');
+  const btnProy = document.getElementById('btn-deudas-modo-proyectado');
+  const infCtrl = document.getElementById('deudas-inflacion-controls');
+  const infInp  = document.getElementById('deudas-inflacion-input');
+
+  if (btnHoy && btnProy) {
+    const active = 'px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all bg-rose-600 text-white shadow-sm';
+    const inactive = 'px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all text-slate-400 hover:text-white';
+    btnHoy.className  = deudasState.modoUVA === 'hoy' ? active : inactive;
+    btnProy.className = deudasState.modoUVA === 'proyectado' ? active : inactive;
+  }
+  if (infCtrl) {
+    infCtrl.classList.toggle('opacity-40', deudasState.modoUVA === 'hoy');
+    infCtrl.classList.toggle('pointer-events-none', deudasState.modoUVA === 'hoy');
+  }
+  if (infInp && document.activeElement !== infInp) {
+    infInp.value = Number(deudasState.inflacionMensual).toFixed(1);
+  }
+
+  const pUlt = document.getElementById('preset-inf-ultimo');
+  const p3m  = document.getElementById('preset-inf-prom3');
+  if (pUlt) pUlt.textContent = `Último IPC (${_deudasFmtNum(deudasState.ultimoIPC, 1)}%)`;
+  if (p3m)  p3m.textContent  = `Prom. 3m (${_deudasFmtNum(deudasState.promIPC3m, 1)}%)`;
+
+  const barVal   = document.getElementById('deudas-uva-bar-val');
+  const barFecha = document.getElementById('deudas-uva-bar-fecha');
+  const barDot   = document.getElementById('deudas-uva-dot');
+  if (barVal)   barVal.textContent = _deudasFmtARS(deudasState.uvaHoy, 2);
+  if (barFecha) barFecha.textContent = _deudasFmtFechaCorta(deudasState.uvaHoyFecha);
+  if (barDot)   barDot.className = deudasState.uvaEnVivo
+    ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
+    : 'w-2 h-2 rounded-full bg-amber-400';
+
+  const btnReset = document.getElementById('btn-deudas-reset-overrides');
+  if (btnReset) {
+    const hasOv = Object.keys(deudasState.overrides).length > 0;
+    btnReset.classList.toggle('hidden', !hasOv);
+    btnReset.classList.toggle('flex', hasOv);
+  }
+
+  // 2. KPIs
+  const usdRate = (typeof cotizaciones !== 'undefined' && (cotizaciones.USD || cotizaciones.USD_MEP)) || 0;
+  const modoLabel = deudasState.modoUVA === 'hoy'
+    ? 'UVA Hoy'
+    : `Proy. ${_deudasFmtNum(deudasState.inflacionMensual, 1)}%/m`;
+
+  const elModoBadge = document.getElementById('deudas-kpi-modo-badge');
+  if (elModoBadge) elModoBadge.textContent = modoLabel;
+
+  const elTotalArs = document.getElementById('deudas-kpi-total-ars');
+  if (elTotalArs) elTotalArs.textContent = _deudasFmtARS(modelo.totalARS, 0);
+
+  const elDesglose = document.getElementById('deudas-kpi-total-desglose');
+  if (elDesglose) {
+    elDesglose.textContent = `Fijo ${_deudasFmtARS(modelo.totalFijoARS, 0)} + UVA ${_deudasFmtARS(modelo.totalUVAARS, 0)}`;
+  }
+
+  const elTotalUsd = document.getElementById('deudas-kpi-total-usd');
+  if (elTotalUsd) {
+    elTotalUsd.textContent = usdRate > 0
+      ? `≈ U$S ${Math.round(modelo.totalARS / usdRate).toLocaleString('es-AR')}`
+      : 'U$S —';
+  }
+
+  const elDeltaHoy = document.getElementById('deudas-kpi-delta-hoy');
+  if (elDeltaHoy) {
+    const diff = modelo.totalARS - modelo.totalARSHoy;
+    if (deudasState.modoUVA === 'proyectado' && Math.abs(diff) >= 1) {
+      elDeltaHoy.textContent = `+${_deudasFmtARS(diff, 0)} vs hoy`;
+    } else {
+      elDeltaHoy.textContent = 'Sin ajuste inflacionario';
+    }
+  }
+
+  // KPI 2: Próximo mes
+  const proxMes = modelo.meses[0] || null;
+  const elProxTit = document.getElementById('deudas-kpi-prox-titulo');
+  const elProxBad = document.getElementById('deudas-kpi-prox-badge');
+  const elProxArs = document.getElementById('deudas-kpi-prox-ars');
+  const elProxSub = document.getElementById('deudas-kpi-prox-sub');
+  const elProxFL  = document.getElementById('deudas-kpi-prox-footer-label');
+  const elProxFV  = document.getElementById('deudas-kpi-prox-footer-val');
+
+  if (proxMes) {
+    if (elProxTit) elProxTit.textContent = `Próximo: ${_deudasMesLabel(proxMes.ym, true)}`;
+    if (elProxBad) elProxBad.textContent = `${proxMes.cuotas.length} ${proxMes.cuotas.length === 1 ? 'cuota' : 'cuotas'}`;
+    if (elProxArs) elProxArs.textContent = _deudasFmtARS(proxMes.totalARS, 0);
+    const fechas = proxMes.cuotas.map(c => c.fecha.slice(8, 10)).sort();
+    const rango = fechas.length > 1 ? `Vencimientos del ${fechas[0]} al ${fechas[fechas.length - 1]}/${proxMes.ym.slice(5, 7)}` : `Vence el ${_deudasFmtFechaCorta(proxMes.cuotas[0].fecha)}`;
+    if (elProxSub) elProxSub.textContent = rango;
+
+    // Si hay sueldos cargados, mostrar % del último sueldo neto; sino promedio mensual
+    let ultimoSueldoNeto = 0;
+    if (typeof sueldosData !== 'undefined' && Array.isArray(sueldosData) && sueldosData.length > 0) {
+      const noSac = sueldosData.filter(s => !s.esSac && (s.neto || 0) > 0);
+      const refSueldo = noSac[0] || sueldosData[0];
+      if (refSueldo && refSueldo.neto > 0) ultimoSueldoNeto = refSueldo.neto;
+    }
+    if (ultimoSueldoNeto > 0) {
+      const pctSueldo = (proxMes.totalARS / ultimoSueldoNeto) * 100;
+      if (elProxFL) elProxFL.textContent = '% último sueldo neto';
+      if (elProxFV) elProxFV.textContent = `${_deudasFmtNum(pctSueldo, 1)}%`;
+    } else {
+      const promMensual = modelo.meses.length > 0 ? modelo.totalARS / modelo.meses.length : 0;
+      if (elProxFL) elProxFL.textContent = 'Promedio mensual';
+      if (elProxFV) elProxFV.textContent = _deudasFmtARS(promMensual, 0);
+    }
+  } else {
+    if (elProxTit) elProxTit.textContent = 'Próximo Mes';
+    if (elProxBad) elProxBad.textContent = 'Al día';
+    if (elProxArs) elProxArs.textContent = '$0';
+    if (elProxSub) elProxSub.textContent = 'Sin cuotas pendientes';
+    if (elProxFL)  elProxFL.textContent = 'Estado';
+    if (elProxFV)  elProxFV.textContent = 'Libre de deudas 🏆';
+  }
+
+  // KPI 3: Fin de deudas & Progreso
+  const ultimoMes = modelo.meses[modelo.meses.length - 1] || null;
+  const pctGlobal = modelo.cuotasTotalesGlobal > 0
+    ? Math.round((modelo.cuotasPagadasGlobal / modelo.cuotasTotalesGlobal) * 100)
+    : 100;
+
+  const elMeses = document.getElementById('deudas-kpi-meses');
+  const elFinBad = document.getElementById('deudas-kpi-fin-badge');
+  const elProgL = document.getElementById('deudas-kpi-progreso-label');
+  const elProgP = document.getElementById('deudas-kpi-progreso-pct');
+  const elProgB = document.getElementById('deudas-kpi-progreso-bar');
+  const elHitoL = document.getElementById('deudas-kpi-hito-label');
+  const elHitoV = document.getElementById('deudas-kpi-hito-val');
+
+  if (elMeses)  elMeses.textContent  = modelo.meses.length === 1 ? '1 mes' : `${modelo.meses.length} meses`;
+  if (elFinBad) elFinBad.textContent = ultimoMes ? _deudasMesLabel(ultimoMes.ym, true) : 'Finalizado';
+  if (elProgL)  elProgL.textContent  = `${modelo.cuotasPagadasGlobal} de ${modelo.cuotasTotalesGlobal} cuotas pagadas`;
+  if (elProgP)  elProgP.textContent  = `${pctGlobal}%`;
+  if (elProgB)  elProgB.style.width  = `${pctGlobal}%`;
+
+  // Próximo hito de finalización de un préstamo
+  const proximoFin = modelo.prestamosResumen
+    .filter(p => p.restantes > 0 && p.ultima)
+    .sort((a, b) => a.ultima.fecha.localeCompare(b.ultima.fecha))[0];
+  if (proximoFin) {
+    if (elHitoL) elHitoL.textContent = `Finaliza ${proximoFin.loan.nombreCorto}`;
+    if (elHitoV) elHitoV.textContent = `${_deudasMesLabel(proximoFin.ultima.fecha.slice(0, 7), true)} (-${_deudasFmtARS(proximoFin.ultima.ars, 0)}/m)`;
+  } else {
+    if (elHitoL) elHitoL.textContent = 'Hito';
+    if (elHitoV) elHitoV.textContent = 'Todo cancelado';
+  }
+
+  // KPI 4: Exposición UVA
+  const elUvasRest = document.getElementById('deudas-kpi-uvas-restantes');
+  const elIpcBad   = document.getElementById('deudas-kpi-ipc-badge');
+  const elUvaSub   = document.getElementById('deudas-kpi-uva-sub');
+  const elUvaFin   = document.getElementById('deudas-kpi-uva-final');
+
+  if (elUvasRest) elUvasRest.innerHTML = `${_deudasFmtNum(modelo.totalUVAsPend, 2)} <span class="text-sm font-bold text-violet-300">UVAs</span>`;
+  if (elIpcBad)   elIpcBad.textContent = `IPC ${_deudasFmtNum(deudasState.ultimoIPC, 1)}%`;
+  const pctUvaTotal = modelo.totalARS > 0 ? Math.round((modelo.totalUVAARS / modelo.totalARS) * 100) : 0;
+  if (elUvaSub)   elUvaSub.textContent = `${pctUvaTotal}% de tu deuda está indexada por UVA`;
+
+  const ultimaCuotaUva = modelo.prestamosResumen
+    .filter(p => p.loan.tipo === 'UVA' && p.ultima)
+    .map(p => p.ultima)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha))[0];
+  if (elUvaFin) {
+    elUvaFin.textContent = ultimaCuotaUva
+      ? `${_deudasFmtARS(ultimaCuotaUva.uvaValor, 2)} (${_deudasMesLabel(ultimaCuotaUva.fecha.slice(0, 7), true)})`
+      : _deudasFmtARS(deudasState.uvaHoy, 2);
+  }
+
+  // 3. Tarjetas de los 3 préstamos
+  renderDeudasPrestamosCards(modelo);
+
+  // 4. Gráficos
+  renderDeudasCharts(modelo);
+
+  // 5. Tablas
+  renderDeudasTablas(modelo);
+}
+
+function renderDeudasPrestamosCards(modelo) {
+  const grid = document.getElementById('deudas-prestamos-grid');
+  const pill = document.getElementById('deudas-prestamos-resumen-pill');
+  if (!grid) return;
+
+  const activos = modelo.prestamosResumen.filter(p => p.restantes > 0).length;
+  if (pill) {
+    pill.textContent = `${activos} de ${modelo.prestamosResumen.length} activos · ${modelo.cuotasPendientesGlobal} cuotas restantes`;
+  }
+
+  grid.innerHTML = modelo.prestamosResumen.map(p => {
+    const l = p.loan;
+    const terminado = p.restantes === 0;
+    const proxTxt = p.proxima
+      ? `${_deudasFmtARS(p.proxima.ars, 2)}${l.tipo === 'UVA' ? ` <span class="text-[10px] text-slate-400 font-bold">(${_deudasFmtNum(p.proxima.uvas, 2)} UVAs)</span>` : ''}`
+      : '<span class="text-emerald-400">Cancelado ✓</span>';
+    const proxFechaTxt = p.proxima ? _deudasFmtFechaCorta(p.proxima.fecha) : '—';
+    const finTxt = p.ultima ? _deudasMesLabel(p.ultima.fecha.slice(0, 7), true) : 'Finalizado';
+    const uvasRestTxt = l.tipo === 'UVA'
+      ? `<span class="text-[11px] font-black text-violet-300 mono">${_deudasFmtNum(p.sumaUVAs, 2)} UVAs restantes</span>`
+      : `<span class="text-[11px] font-bold text-slate-400">Cuotas fijas en pesos</span>`;
+
+    return `
+      <div class="group bg-black p-5 rounded-2xl border ${terminado ? 'border-emerald-500/40' : l.colorBorder} relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between">
+        <div>
+          <!-- Header préstamo -->
+          <div class="flex items-start justify-between gap-2 mb-3.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl ${l.iconBg} flex items-center justify-center shrink-0">
+                <i class="fas ${l.iconClass} text-sm"></i>
+              </div>
+              <div class="min-w-0">
+                <h4 class="text-sm font-black text-white tracking-tight truncate">${l.nombre}</h4>
+                <p class="text-[10px] text-slate-400 font-bold truncate">${l.banco} · ${l.subtitulo}</p>
+              </div>
+            </div>
+            <span class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border shrink-0 ${l.badgeClass}">
+              ${l.tipo === 'UVA' ? 'UVA' : 'TASA FIJA'}
+            </span>
+          </div>
+
+          <!-- Total restante -->
+          <div class="mb-3.5">
+            <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Total restante a pagar</p>
+            <div class="text-2xl font-black text-white mono tracking-tighter">${_deudasFmtARS(p.sumaARS, 0)}</div>
+            <div class="mt-0.5">${uvasRestTxt}</div>
+          </div>
+
+          <!-- Barra de progreso -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between text-[10px] font-bold mb-1.5">
+              <span class="text-slate-300">Cuota <span class="mono font-black text-white">${p.pagadas}</span> de <span class="mono">${p.totalCuotas}</span> pagadas</span>
+              <span class="mono font-black text-white">${p.progresoPct}%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r ${l.barGradient} rounded-full transition-all duration-500" style="width:${p.progresoPct}%"></div>
+            </div>
+          </div>
+
+          <!-- Datos próxima cuota y plazo -->
+          <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-slate-900/70 border border-slate-800/90 mb-4">
+            <div>
+              <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Próxima cuota</p>
+              <p class="text-xs font-black text-white mono mt-0.5 leading-snug">${proxTxt}</p>
+              <p class="text-[9px] font-bold text-slate-500 mono mt-0.5">Vence ${proxFechaTxt}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Plazo restante</p>
+              <p class="text-xs font-black text-white mono mt-0.5">${p.restantes} ${p.restantes === 1 ? 'cuota' : 'cuotas'}</p>
+              <p class="text-[9px] font-bold text-slate-500 uppercase mt-0.5">Fin: ${finTxt}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Acciones rápidas -->
+        <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+          <button type="button" onclick="verCuotasDePrestamo('${l.id}')"
+                  class="flex-1 h-8 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-black text-slate-200 hover:text-white uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5">
+            <i class="fas fa-list-ul text-[10px]"></i>
+            <span>Ver cuotas</span>
+          </button>
+          ${p.proxima ? `
+          <button type="button" onclick="toggleCuotaPagada('${l.id}', ${p.proxima.nro})"
+                  title="Marcar cuota #${p.proxima.nro} (${proxFechaTxt}) como pagada"
+                  class="h-8 px-3 rounded-xl bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-500/35 text-[10px] font-black text-emerald-300 hover:text-white uppercase tracking-wider transition-colors flex items-center gap-1.5 shrink-0">
+            <i class="fas fa-check text-[10px]"></i>
+            <span>Pagar #${p.proxima.nro}</span>
+          </button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderDeudasCharts(modeloParam = null) {
+  if (typeof Chart === 'undefined') return;
+  const modelo = modeloParam || calcularModeloDeudas();
+  const isLight = document.documentElement.classList.contains('light-mode');
+  const textColor = isLight ? '#475569' : '#94a3b8';
+  const gridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(51, 65, 85, 0.35)';
+
+  // Actualizar botones del tipo de gráfico
+  const btnM = document.getElementById('btn-deudas-chart-mensual');
+  const btnS = document.getElementById('btn-deudas-chart-saldo');
+  const subEl = document.getElementById('deudas-chart-sub');
+  if (btnM && btnS) {
+    const aCls = 'px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-rose-600 text-white transition-all';
+    const iCls = 'px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all';
+    btnM.className = deudasState.chartTipo === 'mensual' ? aCls : iCls;
+    btnS.className = deudasState.chartTipo === 'saldo' ? aCls : iCls;
+  }
+  if (subEl) {
+    const esc = deudasState.modoUVA === 'hoy'
+      ? 'Valuado a UVA de hoy (0% inflación)'
+      : `Con UVA proyectado al ${_deudasFmtNum(deudasState.inflacionMensual, 1)}% mensual`;
+    subEl.textContent = deudasState.chartTipo === 'mensual'
+      ? `Cuotas mensuales apiladas por préstamo · ${esc}`
+      : `Evolución decreciente del saldo total adeudado · ${esc}`;
+  }
+
+  // ── 1. Gráfico Principal: Previsión Mensual / Saldo Restante ──
+  const ctxM = document.getElementById('chartDeudasMensual')?.getContext('2d');
+  if (ctxM) {
+    if (chartDeudasMensual instanceof Chart) chartDeudasMensual.destroy();
+    const labels = modelo.meses.map(m => _deudasMesLabel(m.ym, true));
+
+    if (deudasState.chartTipo === 'mensual') {
+      chartDeudasMensual = new Chart(ctxM, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: PRESTAMOS_BASE.map(loan => ({
+            label: loan.nombreCorto,
+            data: modelo.meses.map(m => Math.round(m[loan.id] || 0)),
+            backgroundColor: loan.colorBg,
+            borderColor: loan.colorHex,
+            borderWidth: 1,
+            borderRadius: 4,
+            maxBarThickness: 36
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'end',
+              labels: { color: textColor, boxWidth: 10, boxHeight: 10, usePointStyle: true, font: { size: 11, weight: '700' } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const v = ctx.parsed.y || 0;
+                  if (v === 0) return null;
+                  return ` ${ctx.dataset.label}: ${_deudasFmtARS(v, 0)}`;
+                },
+                footer: (items) => {
+                  const idx = items[0]?.dataIndex;
+                  const m = modelo.meses[idx];
+                  if (!m) return '';
+                  const lines = [`Total mes: ${_deudasFmtARS(m.totalARS, 0)}`];
+                  if (m.uvasMes > 0) lines.push(`UVA (${m.uvaOrigen}): ${_deudasFmtARS(m.uvaRef, 2)} · ${_deudasFmtNum(m.uvasMes, 2)} UVAs`);
+                  if (m.hitos.length) lines.push(`★ ${m.hitos.join(' · ')}`);
+                  return lines;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { color: textColor, font: { size: 10, weight: '700' } }
+            },
+            y: {
+              stacked: true,
+              grid: { color: gridColor },
+              ticks: {
+                color: textColor,
+                font: { size: 10, family: 'JetBrains Mono' },
+                callback: (v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : `$${Math.round(v / 1000)}k`
+              }
+            }
+          }
+        }
+      });
+    } else {
+      // Curva de saldo restante
+      const saldoLabels = ['Hoy', ...labels];
+      const saldoData = [Math.round(modelo.totalARS), ...modelo.meses.map(m => Math.round(m.saldoRestante))];
+
+      chartDeudasMensual = new Chart(ctxM, {
+        type: 'line',
+        data: {
+          labels: saldoLabels,
+          datasets: [{
+            label: 'Saldo Adeudado Restante',
+            data: saldoData,
+            borderColor: '#f43f5e',
+            backgroundColor: 'rgba(244, 63, 94, 0.16)',
+            fill: true,
+            tension: 0.28,
+            pointRadius: 3.5,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#f43f5e',
+            borderWidth: 2.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` Saldo restante: ${_deudasFmtARS(ctx.parsed.y, 0)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: textColor, font: { size: 10, weight: '700' } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: gridColor },
+              ticks: {
+                color: textColor,
+                font: { size: 10, family: 'JetBrains Mono' },
+                callback: (v) => v >= 1000000 ? `$${(v / 1000000).toFixed(1)}M` : `$${Math.round(v / 1000)}k`
+              }
+            }
+          }
+        }
+      });
+    }
+  }
+
+  // ── 2. Gráfico Secundario: Composición Doughnut ──
+  const ctxC = document.getElementById('chartDeudasComposicion')?.getContext('2d');
+  const elCenterTot = document.getElementById('deudas-center-total');
+  const elCenterUva = document.getElementById('deudas-center-pct-uva');
+  const elSplitBad  = document.getElementById('deudas-split-badge');
+  const elLeyenda   = document.getElementById('deudas-composicion-leyenda');
+
+  const pctUva  = modelo.totalARS > 0 ? Math.round((modelo.totalUVAARS / modelo.totalARS) * 100) : 0;
+  const pctFijo = modelo.totalARS > 0 ? (100 - pctUva) : 0;
+
+  if (elCenterTot) elCenterTot.textContent = _deudasFmtARS(modelo.totalARS, 0);
+  if (elCenterUva) elCenterUva.textContent = `${pctUva}% UVA`;
+  if (elSplitBad)  elSplitBad.textContent  = `${pctFijo}% Fijo · ${pctUva}% UVA`;
+
+  if (ctxC) {
+    if (chartDeudasComposicion instanceof Chart) chartDeudasComposicion.destroy();
+    const activos = modelo.prestamosResumen.filter(p => p.sumaARS > 0);
+    chartDeudasComposicion = new Chart(ctxC, {
+      type: 'doughnut',
+      data: {
+        labels: activos.length ? activos.map(p => p.loan.nombreCorto) : ['Sin deuda'],
+        datasets: [{
+          data: activos.length ? activos.map(p => Math.round(p.sumaARS)) : [1],
+          backgroundColor: activos.length ? activos.map(p => p.loan.colorHex) : ['#10b981'],
+          borderWidth: 2,
+          borderColor: isLight ? '#ffffff' : '#000000',
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '72%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                if (!activos.length) return ' ¡Libre de deudas!';
+                const val = ctx.parsed || 0;
+                const pct = modelo.totalARS > 0 ? ((val / modelo.totalARS) * 100).toFixed(1) : 0;
+                return ` ${ctx.label}: ${_deudasFmtARS(val, 0)} (${pct}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  if (elLeyenda) {
+    elLeyenda.innerHTML = modelo.prestamosResumen.map(p => {
+      const pct = modelo.totalARS > 0 ? ((p.sumaARS / modelo.totalARS) * 100).toFixed(1) : '0.0';
+      return `
+        <div class="flex items-center justify-between text-[11px] gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.loan.colorHex}"></span>
+            <span class="font-bold text-slate-300 truncate">${p.loan.nombreCorto}</span>
+            <span class="text-[9px] text-slate-500 mono">(${p.restantes}c)</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 mono">
+            <span class="font-black text-white">${_deudasFmtARS(p.sumaARS, 0)}</span>
+            <span class="text-[10px] font-bold text-slate-400 w-10 text-right">${pct}%</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function renderDeudasTablas(modeloParam = null) {
+  const modelo = modeloParam || calcularModeloDeudas();
+  if (deudasState.tablaTab === 'prevision') {
+    renderDeudasTablaPrevision(modelo);
+  } else {
+    renderDeudasTablaCuotas();
+  }
+}
+
+function renderDeudasTablaPrevision(modelo) {
+  const tbody = document.getElementById('deudas-tabla-prevision-body');
+  const tfoot = document.getElementById('deudas-tabla-prevision-foot');
+  const count = document.getElementById('deudas-tabla-count');
+  if (!tbody) return;
+
+  if (count) count.textContent = `${modelo.meses.length} ${modelo.meses.length === 1 ? 'mes' : 'meses'} proyectados`;
+
+  if (!modelo.meses.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-emerald-400 font-black text-xs uppercase tracking-widest">¡Felicitaciones! No tenés cuotas pendientes 🏆</td></tr>`;
+    if (tfoot) tfoot.innerHTML = '';
+    return;
+  }
+
+  tbody.innerHTML = modelo.meses.map((m, idx) => {
+    const esProximo = idx === 0;
+    const hitosBadges = m.hitos.map(h =>
+      `<span class="ml-1.5 text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">${h}</span>`
+    ).join('');
+    const proxBadge = esProximo
+      ? `<span class="ml-1.5 text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Próximo</span>`
+      : '';
+    const origenDot = m.uvaOrigen === 'Oficial'
+      ? `<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1" title="Valor UVA oficial publicado"></span>`
+      : '';
+
+    return `
+      <tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition-colors ${esProximo ? 'bg-amber-950/10' : ''}">
+        <td class="px-4 py-3 font-bold text-white whitespace-nowrap text-xs">
+          ${_deudasMesLabel(m.ym, false)}${proxBadge}${hitosBadges}
+        </td>
+        <td class="px-3 py-3 text-right mono text-[11px] text-violet-300 whitespace-nowrap">
+          ${origenDot}${_deudasFmtARS(m.uvaRef, 2)}
+        </td>
+        <td class="px-3 py-3 text-right mono text-xs ${m.fijo_galicia > 0 ? 'text-amber-300 font-bold' : 'text-slate-600'} whitespace-nowrap">
+          ${m.fijo_galicia > 0 ? _deudasFmtARS(m.fijo_galicia, 0) : '—'}
+        </td>
+        <td class="px-3 py-3 text-right mono text-xs ${m.uva_1378 > 0 ? 'text-rose-300 font-bold' : 'text-slate-600'} whitespace-nowrap">
+          ${m.uva_1378 > 0 ? _deudasFmtARS(m.uva_1378, 0) : '—'}
+        </td>
+        <td class="px-3 py-3 text-right mono text-xs ${m.uva_941 > 0 ? 'text-indigo-300 font-bold' : 'text-slate-600'} whitespace-nowrap">
+          ${m.uva_941 > 0 ? _deudasFmtARS(m.uva_941, 0) : '—'}
+        </td>
+        <td class="px-4 py-3 text-right mono text-xs font-black text-white whitespace-nowrap">
+          ${_deudasFmtARS(m.totalARS, 0)}
+        </td>
+        <td class="px-4 py-3 text-right mono text-xs ${m.saldoRestante <= 1 ? 'text-emerald-400 font-black' : 'text-slate-400 font-bold'} whitespace-nowrap">
+          ${m.saldoRestante <= 1 ? '$0 🏆' : _deudasFmtARS(m.saldoRestante, 0)}
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  if (tfoot) {
+    const sumFijo = modelo.meses.reduce((a, m) => a + m.fijo_galicia, 0);
+    const sumUva1 = modelo.meses.reduce((a, m) => a + m.uva_1378, 0);
+    const sumUva2 = modelo.meses.reduce((a, m) => a + m.uva_941, 0);
+    tfoot.innerHTML = `
+      <tr class="bg-slate-900/90 border-t border-slate-700/80">
+        <td class="px-4 py-3 text-[10px] font-black text-white uppercase tracking-widest">Total Pendiente</td>
+        <td class="px-3 py-3 text-right mono text-[10px] text-violet-300 font-bold">${_deudasFmtNum(modelo.totalUVAsPend, 2)} UVAs</td>
+        <td class="px-3 py-3 text-right mono text-xs font-black text-amber-300">${_deudasFmtARS(sumFijo, 0)}</td>
+        <td class="px-3 py-3 text-right mono text-xs font-black text-rose-300">${_deudasFmtARS(sumUva1, 0)}</td>
+        <td class="px-3 py-3 text-right mono text-xs font-black text-indigo-300">${_deudasFmtARS(sumUva2, 0)}</td>
+        <td class="px-4 py-3 text-right mono text-sm font-black text-white">${_deudasFmtARS(modelo.totalARS, 0)}</td>
+        <td class="px-4 py-3 text-right mono text-xs font-black text-emerald-400">$0</td>
+      </tr>
+    `;
+  }
+}
+
+function renderDeudasTablaCuotas() {
+  const tbody = document.getElementById('deudas-tabla-cuotas-body');
+  const count = document.getElementById('deudas-tabla-count');
+  if (!tbody) return;
+
+  const filtroLoan   = document.getElementById('deudas-filtro-prestamo')?.value || 'todos';
+  const filtroEstado = document.getElementById('deudas-filtro-estado')?.value || 'pendientes';
+
+  const filas = [];
+  PRESTAMOS_BASE.forEach(loan => {
+    if (filtroLoan !== 'todos' && loan.id !== filtroLoan) return;
+    loan.cuotas.forEach(c => {
+      const pagada = esCuotaPagada(loan.id, c);
+      if (filtroEstado === 'pendientes' && pagada) return;
+      if (filtroEstado === 'pagadas' && !pagada) return;
+      const calc = calcularMontoCuotaARS(loan, c);
+      filas.push({ loan, cuota: c, pagada, calc });
+    });
+  });
+
+  filas.sort((a, b) => a.cuota.fecha.localeCompare(b.cuota.fecha) || a.loan.id.localeCompare(b.loan.id));
+
+  if (count) count.textContent = `${filas.length} ${filas.length === 1 ? 'cuota' : 'cuotas'}`;
+
+  if (!filas.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400 font-bold text-xs">No hay cuotas para el filtro seleccionado</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filas.map(({ loan, cuota, pagada, calc }) => {
+    const estadoBtn = pagada
+      ? `<button type="button" onclick="toggleCuotaPagada('${loan.id}', ${cuota.nro})"
+                 class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition-colors">
+           <i class="fas fa-check mr-1 text-[9px]"></i>Pagada
+         </button>`
+      : `<button type="button" onclick="toggleCuotaPagada('${loan.id}', ${cuota.nro})"
+                 class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/35 hover:bg-emerald-500/20 hover:text-emerald-300 hover:border-emerald-500/40 transition-colors">
+           A vencer
+         </button>`;
+
+    const uvaCell = loan.tipo === 'UVA'
+      ? `<span class="mono font-bold text-violet-300">${_deudasFmtNum(cuota.uvas, 2)}</span>`
+      : `<span class="text-slate-600">—</span>`;
+
+    const valUvaCell = loan.tipo === 'UVA'
+      ? `<span class="mono text-[11px] text-slate-300">${_deudasFmtARS(calc.uvaValor, 2)}</span> <span class="text-[9px] text-slate-500">(${calc.uvaOrigen})</span>`
+      : `<span class="text-[10px] text-slate-500 uppercase">Fijo</span>`;
+
+    return `
+      <tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition-colors ${pagada ? 'opacity-65' : ''}">
+        <td class="px-4 py-3 mono text-xs font-bold text-white whitespace-nowrap">${_deudasFmtFechaCorta(cuota.fecha)}</td>
+        <td class="px-3 py-3 whitespace-nowrap">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${loan.colorHex}"></span>
+            ${loan.nombreCorto}
+          </span>
+        </td>
+        <td class="px-3 py-3 text-center mono text-xs font-bold text-slate-300 whitespace-nowrap">#${cuota.nro} / ${loan.totalCuotas}</td>
+        <td class="px-3 py-3 text-right text-xs whitespace-nowrap">${uvaCell}</td>
+        <td class="px-3 py-3 text-right whitespace-nowrap">${valUvaCell}</td>
+        <td class="px-4 py-3 text-right mono text-xs font-black ${pagada ? 'text-slate-400 line-through' : 'text-white'} whitespace-nowrap">${_deudasFmtARS(calc.ars, 2)}</td>
+        <td class="px-4 py-3 text-center whitespace-nowrap">${estadoBtn}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function exportarDeudasCSV() {
+  const modelo = calcularModeloDeudas();
+  const cabecera = ['Mes', 'UVA_Estimado', 'Tasa_Fija_ARS', 'UVA_1_ARS', 'UVA_2_ARS', 'Total_Mes_ARS', 'Saldo_Restante_ARS', 'Hitos'];
+  const filas = modelo.meses.map(m => [
+    m.ym,
+    Number((m.uvaRef || 0).toFixed(2)),
+    Number((m.fijo_galicia || 0).toFixed(2)),
+    Number((m.uva_1378 || 0).toFixed(2)),
+    Number((m.uva_941 || 0).toFixed(2)),
+    Number((m.totalARS || 0).toFixed(2)),
+    Number((m.saldoRestante || 0).toFixed(2)),
+    `"${(m.hitos || []).join(' / ')}"`
+  ].join(','));
+  if (!filas.length) return showToast('No hay cuotas pendientes para exportar', 'error');
+  const csv = [cabecera.join(','), ...filas].join('\n');
+  descargarCSV(csv, `deudas_prevision_${new Date().toISOString().slice(0, 10)}.csv`);
+  showToast(`Previsión de ${modelo.meses.length} meses exportada ✓`, 'ok');
+}
 
 </script>
   <!-- Modal Clima -->
