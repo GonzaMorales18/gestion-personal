@@ -1956,7 +1956,71 @@
   </main>
 
   <!-- SECCIÓN SALUD - ACTIVIDAD -->
-  <main id="section-actividad" class="hidden p-4 md:px-4 md:py-6 max-w-[1536px] mx-auto w-full space-y-6">
+  <main id="section-actividad" class="hidden p-4 md:px-4 md:py-6 max-w-[1536px] mx-auto w-full space-y-5">
+
+    <!-- Banner Superior: Actividad Física y Salud (con filtros de período y modo integrados) -->
+    <section class="bg-black rounded-2xl border border-teal-500/35 overflow-hidden relative shadow-lg">
+      <div class="absolute inset-0 bg-gradient-to-r from-teal-950/35 via-transparent to-emerald-950/20 pointer-events-none"></div>
+      <div class="relative z-10 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-teal-900/50 border border-teal-500/40 flex items-center justify-center shrink-0">
+            <i class="fas fa-heartbeat text-teal-400 text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-[11px] font-black text-white uppercase tracking-[0.2em]">Actividad Física y Salud</h3>
+              <span class="text-[9px] font-black mono px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">Google Fit en vivo</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">
+              Seguimiento diario e histórico de <span class="text-teal-300 font-bold">pasos, distancia, sueño, peso, calorías</span> y minutos activos.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <button type="button" onclick="fetchGoogleFitness()"
+                  class="h-8 px-3 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/40 text-[10px] font-black text-teal-300 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
+            <i class="fas fa-sync-alt text-[9px]"></i><span>Sincronizar Fit</span>
+          </button>
+          <button type="button" onclick="document.getElementById('actividad-insights-panel')?.scrollIntoView({behavior:'smooth'})"
+                  class="h-8 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-black text-slate-200 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
+            <i class="fas fa-chart-pie text-teal-400 text-[9px]"></i><span>Conclusiones</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra inferior integrada: Período y Modo -->
+      <div class="relative z-10 px-4 sm:px-5 py-2.5 border-t border-slate-800/90 bg-slate-900/40 flex flex-col xl:flex-row gap-2.5 xl:items-center justify-between">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-[9.5px] font-black text-slate-400 uppercase tracking-widest mr-0.5">Período:</span>
+          <div id="actividad-filtros" class="flex gap-1.5 flex-wrap items-center">
+            <button id="act-filtro-hoy" onclick="setActividadFiltro('hoy')" class="h-7 px-3 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all bg-teal-500 text-black shadow-lg shadow-teal-500/20">Hoy</button>
+            <button id="act-filtro-semana" onclick="setActividadFiltro('semana')" class="h-7 px-3 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all bg-slate-900 border border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white">Semana</button>
+            <button id="act-filtro-mes" onclick="setActividadFiltro('mes')" class="h-7 px-3 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all bg-slate-900 border border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white">Mes</button>
+            <button id="act-filtro-año" onclick="setActividadFiltro('año')" class="h-7 px-3 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all bg-slate-900 border border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white">Año</button>
+            <button id="act-filtro-personalizado" onclick="setActividadFiltro('personalizado')" class="h-7 px-3 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white">
+              <i class="fas fa-calendar-alt"></i> Personalizado
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <div id="actividad-custom-dates" class="hidden items-center gap-1.5">
+            <input type="text" id="act-fecha-inicio" placeholder="Desde" class="w-24 h-7 px-2.5 bg-slate-900 border border-slate-700 rounded-lg text-[10px] font-bold text-white outline-none">
+            <span class="text-slate-500 font-bold">-</span>
+            <input type="text" id="act-fecha-fin" placeholder="Hasta" class="w-24 h-7 px-2.5 bg-slate-900 border border-slate-700 rounded-lg text-[10px] font-bold text-white outline-none">
+            <button onclick="filtrarActividadCustom()" class="h-7 px-3 bg-teal-600 hover:bg-teal-500 rounded-lg text-[10px] font-black text-white uppercase tracking-wider transition-colors">
+              Filtrar
+            </button>
+          </div>
+          <div class="flex gap-1 items-center bg-slate-900 p-0.5 rounded-lg border border-slate-700/80">
+            <button id="act-modo-promedio" onclick="setActividadModo('promedio')" class="h-6 px-2.5 rounded text-[10px] font-black uppercase tracking-wider transition-colors bg-slate-700 text-white shadow-sm">Promedios</button>
+            <button id="act-modo-total" onclick="setActividadModo('total')" class="h-6 px-2.5 rounded text-[10px] font-black uppercase tracking-wider transition-colors text-slate-400 hover:text-white">Totales</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="actividad-grid-6 gap-3.5 xl:gap-4 w-full max-w-full min-w-0">
 
       <!-- Tarjeta Distancia -->
@@ -2223,44 +2287,6 @@
       </div>
     </section>
 
-    <!-- Filtro global de Actividad -->
-    <div class="bg-black p-4 rounded-2xl border border-slate-700/60 flex flex-col xl:flex-row gap-3 xl:items-center">
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-[10px] font-black text-white uppercase tracking-widest mr-1">Período:</span>
-        <div id="actividad-filtros" class="flex gap-2 flex-wrap items-center">
-          <button id="act-filtro-hoy" onclick="setActividadFiltro('hoy')" class="h-8 px-4 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all bg-teal-500 text-black shadow-lg shadow-teal-500/20">Hoy</button>
-          <button id="act-filtro-semana" onclick="setActividadFiltro('semana')" class="h-8 px-4 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all bg-slate-900 border border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white">Semana</button>
-          <button id="act-filtro-mes" onclick="setActividadFiltro('mes')" class="h-8 px-4 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all bg-slate-900 border border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white">Mes</button>
-          <button id="act-filtro-año" onclick="setActividadFiltro('año')" class="h-8 px-4 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all bg-slate-900 border border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-white">Año</button>
-
-          <div class="hidden xl:block w-px h-6 bg-slate-700/60 mx-1"></div>
-
-          <button id="act-filtro-personalizado" onclick="setActividadFiltro('personalizado')" class="h-8 px-3.5 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white">
-            <i class="fas fa-calendar-alt"></i> Personalizado
-          </button>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 flex-wrap xl:ml-2">
-        <span class="text-[10px] font-black text-white uppercase tracking-widest mr-1">Modo:</span>
-        <div class="flex gap-2 flex-wrap items-center bg-slate-800 p-1 rounded-lg border border-slate-700">
-          <button id="act-modo-promedio" onclick="setActividadModo('promedio')" class="h-7 px-3 rounded text-[11px] font-black uppercase tracking-wider transition-colors bg-slate-700 text-white shadow-sm">Promedios</button>
-          <button id="act-modo-total" onclick="setActividadModo('total')" class="h-7 px-3 rounded text-[11px] font-black uppercase tracking-wider transition-colors text-slate-400 hover:text-white">Totales</button>
-        </div>
-      </div>
-
-
-      <!-- Controles de fecha personalizada (ocultos por defecto) -->
-      <div id="actividad-custom-dates" class="hidden items-center gap-2 mt-2 xl:mt-0 xl:ml-auto">
-        <input type="text" id="act-fecha-inicio" placeholder="Desde" class="w-24 h-8 px-3 bg-slate-800 border border-slate-700 rounded-lg text-[11px] font-bold text-white outline-none focus:ring-2 focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50">
-        <span class="text-slate-500 font-bold">-</span>
-        <input type="text" id="act-fecha-fin" placeholder="Hasta" class="w-24 h-8 px-3 bg-slate-800 border border-slate-700 rounded-lg text-[11px] font-bold text-white outline-none focus:ring-2 focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50">
-        <button onclick="filtrarActividadCustom()" class="h-8 px-4 bg-slate-800 hover:bg-teal-600 border border-slate-700 rounded-lg text-[11px] font-black text-white uppercase tracking-wider transition-colors">
-          Filtrar
-        </button>
-      </div>
-    </div>
-
     <!-- Contenedor de gráficos y tablas (se oculta si filtro es Hoy) -->
     <div id="charts-actividad-container" class="hidden actividad-grid-6 gap-3.5 xl:gap-4 w-full max-w-full min-w-0">
 
@@ -2454,22 +2480,17 @@
           </div>
         </div>
 
-        <!-- 3 Métricas rápidas del período -->
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
-          <div class="bg-slate-900/80 border border-emerald-500/25 rounded-xl px-3 py-2">
-            <p class="text-[8.5px] font-black text-emerald-400 uppercase tracking-wider">Ingresos</p>
-            <p id="fin-banner-ing" class="text-sm sm:text-base font-black text-emerald-300 mono leading-tight mt-0.5">$0</p>
-            <p id="fin-banner-ing-sub" class="text-[9.5px] font-bold text-slate-400 mono">0 mov.</p>
+        <!-- 2 Métricas complementarias (sin repetir Ingresos / Gastos / Balance Neto) -->
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 shrink-0">
+          <div class="bg-slate-900/80 border border-indigo-500/25 rounded-xl px-3.5 py-2">
+            <p class="text-[8.5px] font-black text-indigo-400 uppercase tracking-wider">Gastos Fijos</p>
+            <p id="fin-banner-fijos" class="text-sm sm:text-base font-black text-white mono leading-tight mt-0.5">$0</p>
+            <p id="fin-banner-fijos-pct" class="text-[9.5px] font-bold text-indigo-300/80 mono">0% del gasto</p>
           </div>
-          <div class="bg-slate-900/80 border border-rose-500/25 rounded-xl px-3 py-2">
-            <p class="text-[8.5px] font-black text-rose-400 uppercase tracking-wider">Gastos</p>
-            <p id="fin-banner-gas" class="text-sm sm:text-base font-black text-rose-300 mono leading-tight mt-0.5">$0</p>
-            <p id="fin-banner-gas-sub" class="text-[9.5px] font-bold text-slate-400 mono">0 mov.</p>
-          </div>
-          <div id="fin-banner-bal-box" class="bg-slate-900/80 border border-blue-500/30 rounded-xl px-3 py-2">
-            <p class="text-[8.5px] font-black text-blue-400 uppercase tracking-wider">Balance Neto</p>
-            <p id="fin-banner-bal" class="text-sm sm:text-base font-black text-white mono leading-tight mt-0.5">$0</p>
-            <p id="fin-banner-bal-usd" class="text-[9.5px] font-bold text-slate-400 mono">U$S 0</p>
+          <div class="bg-slate-900/80 border border-blue-500/25 rounded-xl px-3.5 py-2">
+            <p class="text-[8.5px] font-black text-blue-400 uppercase tracking-wider">Promedio / Día</p>
+            <p id="fin-banner-prom-dia" class="text-sm sm:text-base font-black text-blue-300 mono leading-tight mt-0.5">$0</p>
+            <p id="fin-banner-bal-usd" class="text-[9.5px] font-bold text-slate-400 mono">Neto: U$S 0</p>
           </div>
         </div>
       </div>
@@ -2997,10 +3018,10 @@
   <!-- SECCIÓN INVERSIONES -->
   <main id="section-ahorros" class="hidden p-4 md:px-4 md:py-6 max-w-[1536px] mx-auto w-full space-y-5">
 
-    <!-- Banner Superior: Cartera de Inversiones y Fondo de Ahorro -->
+    <!-- Banner Superior: Cartera de Inversiones y Fondo de Ahorro (compacto, sin duplicar KPIs) -->
     <section class="bg-black rounded-2xl border border-violet-500/35 overflow-hidden relative shadow-lg">
       <div class="absolute inset-0 bg-gradient-to-r from-violet-950/35 via-transparent to-sky-950/25 pointer-events-none"></div>
-      <div class="relative z-10 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="relative z-10 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
         <div class="flex items-start sm:items-center gap-3.5 min-w-0">
           <div class="w-10 h-10 rounded-2xl bg-violet-900/50 border border-violet-500/40 flex items-center justify-center shrink-0">
             <i class="fas fa-piggy-bank text-violet-400 text-base"></i>
@@ -3010,29 +3031,11 @@
               <h3 class="text-[11px] font-black text-white uppercase tracking-[0.2em]">Cartera de Inversiones y Ahorro</h3>
               <span id="ah-banner-activos-pill" class="text-[9px] font-black mono px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">0 activos</span>
               <span id="ah-banner-tna-pill" class="text-[9px] font-black mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">TNA 0.0%</span>
+              <span id="ah-banner-dolar-pill" class="text-[9px] font-bold mono px-2 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700/80">USD: $—</span>
             </div>
             <p class="text-[11px] text-slate-400 mt-1">
               Valuación en tiempo real separando <span class="text-violet-300 font-bold">Inversión (largo plazo)</span> y <span class="text-sky-300 font-bold">Ahorro (disponible para Metas)</span>.
             </p>
-          </div>
-        </div>
-
-        <!-- 3 Métricas rápidas de cartera -->
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
-          <div class="bg-slate-900/80 border border-slate-700/70 rounded-xl px-3 py-2">
-            <p class="text-[8.5px] font-black text-slate-400 uppercase tracking-wider">Total Cartera</p>
-            <p id="ah-banner-total-usd" class="text-sm sm:text-base font-black text-white mono leading-tight mt-0.5">U$S 0</p>
-            <p id="ah-banner-total-ars" class="text-[9.5px] font-bold text-slate-400 mono">$0</p>
-          </div>
-          <div class="bg-slate-900/80 border border-violet-500/30 rounded-xl px-3 py-2">
-            <p class="text-[8.5px] font-black text-violet-400 uppercase tracking-wider">Inversión</p>
-            <p id="ah-banner-inv-usd" class="text-sm sm:text-base font-black text-violet-300 mono leading-tight mt-0.5">U$S 0</p>
-            <p id="ah-banner-inv-pct" class="text-[9.5px] font-bold text-violet-400/80 mono">0% cartera</p>
-          </div>
-          <div class="bg-slate-900/80 border border-sky-500/30 rounded-xl px-3 py-2">
-            <p class="text-[8.5px] font-black text-sky-400 uppercase tracking-wider">Ahorro (Metas)</p>
-            <p id="ah-banner-aho-usd" class="text-sm sm:text-base font-black text-sky-300 mono leading-tight mt-0.5">U$S 0</p>
-            <p id="ah-banner-aho-pct" class="text-[9.5px] font-bold text-sky-400/80 mono">0% cartera</p>
           </div>
         </div>
       </div>
@@ -3058,10 +3061,9 @@
           </button>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <span id="ah-banner-dolar-pill" class="text-[9.5px] font-bold mono text-slate-400">USD: $—</span>
           <button type="button" onclick="actualizarCotizacionesAhorros(true)"
                   class="h-7 px-3 rounded-lg bg-slate-800 hover:bg-violet-600/30 border border-slate-700 hover:border-violet-500/50 text-[10px] font-black text-slate-200 hover:text-violet-200 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
-            <i class="fas fa-sync-alt text-[9px]"></i><span>Actualizar</span>
+            <i class="fas fa-sync-alt text-[9px]"></i><span>Actualizar precios</span>
           </button>
         </div>
       </div>
@@ -3753,83 +3755,94 @@
   </main>
 
   <!-- SECCIÓN DEUDAS -->
-  <main id="section-deudas" class="hidden p-4 md:px-4 md:py-6 max-w-[1536px] mx-auto w-full space-y-6">
+  <main id="section-deudas" class="hidden p-4 md:px-4 md:py-6 max-w-[1536px] mx-auto w-full space-y-5">
 
-    <!-- Barra de Control: Cotización UVA y Escenario de Previsión -->
-    <div class="bg-black p-4 rounded-2xl border border-slate-700/60 flex flex-col xl:flex-row gap-3.5 xl:items-center xl:justify-between">
-      <div class="flex items-center gap-3 flex-wrap">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-rose-900/50 border border-rose-500/30 flex items-center justify-center shrink-0">
-            <i class="fas fa-sliders text-rose-400 text-xs"></i>
+    <!-- Banner Superior: Control de Deudas y Escenario UVA (estilo unificado) -->
+    <section class="bg-black rounded-2xl border border-rose-500/35 overflow-hidden relative shadow-lg">
+      <div class="absolute inset-0 bg-gradient-to-r from-rose-950/35 via-transparent to-amber-950/20 pointer-events-none"></div>
+      <div class="relative z-10 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-rose-900/50 border border-rose-500/40 flex items-center justify-center shrink-0">
+            <i class="fas fa-hand-holding-dollar text-rose-400 text-base"></i>
           </div>
-          <div>
-            <p class="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em]">Escenario UVA</p>
-            <p class="text-[11px] font-bold text-white leading-tight">Previsión de cuotas futuras</p>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-[11px] font-black text-white uppercase tracking-[0.2em]">Control de Deudas y Escenario UVA</h3>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700/80">
+                <span id="deudas-uva-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-[9px] font-bold text-slate-400 uppercase">UVA Hoy:</span>
+                <span id="deudas-uva-bar-val" class="text-[10px] font-black text-white mono">$—</span>
+                <span id="deudas-uva-bar-fecha" class="text-[8.5px] font-bold text-slate-500 mono">—</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">
+              Seguimiento de préstamos activos, cotización <span class="text-rose-300 font-bold">UVA en vivo</span> y previsión de cuotas futuras ajustables por inflación.
+            </p>
           </div>
         </div>
 
-        <!-- Selector Modo: UVA Hoy vs Proyectado -->
-        <div class="inline-flex p-1 bg-slate-900 border border-slate-700/80 rounded-xl">
-          <button id="btn-deudas-modo-hoy" type="button" onclick="setDeudasModoUVA('hoy')"
-                  class="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all text-slate-400 hover:text-white">
-            UVA de Hoy (0%)
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <button type="button" onclick="refrescarDatosUVA(true)" title="Actualizar cotización UVA e IPC del BCRA"
+                  class="h-8 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-black text-slate-300 hover:text-white uppercase tracking-wider flex items-center gap-1.5 transition-colors">
+            <i id="deudas-refresh-icon" class="fas fa-rotate text-[10px]"></i>
+            <span>Actualizar UVA</span>
           </button>
-          <button id="btn-deudas-modo-proyectado" type="button" onclick="setDeudasModoUVA('proyectado')"
-                  class="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all bg-rose-600 text-white shadow-sm">
-            UVA Proyectado
+          <button type="button" id="btn-deudas-reset-overrides" onclick="resetearOverridesDeudas()"
+                  class="hidden h-8 px-3 rounded-xl bg-slate-900 hover:bg-rose-950/60 border border-rose-500/30 text-[10px] font-black text-rose-300 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
+            <i class="fas fa-undo text-[10px]"></i>
+            <span>Restaurar pagos</span>
           </button>
-        </div>
-
-        <!-- Controles de inflación mensual estimada -->
-        <div id="deudas-inflacion-controls" class="flex items-center gap-2 flex-wrap">
-          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 h-8">
-            <span class="text-[9px] font-black text-slate-400 uppercase tracking-wider">Infl. mens.</span>
-            <input type="number" id="deudas-inflacion-input" value="1.5" step="0.1" min="0" max="30"
-                   oninput="onDeudasInflacionChange(this.value)"
-                   class="w-14 bg-transparent text-right text-xs font-black text-rose-300 mono outline-none">
-            <span class="text-[10px] font-black text-slate-400 mono">%</span>
-          </div>
-          <div class="flex items-center gap-1 flex-wrap" id="deudas-inflacion-presets">
-            <button type="button" id="preset-inf-ultimo" onclick="setDeudasInflacionPreset('ultimo')"
-                    class="h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-bold text-slate-300 transition-colors">
-              Último IPC
-            </button>
-            <button type="button" id="preset-inf-prom3" onclick="setDeudasInflacionPreset('prom3')"
-                    class="h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-bold text-slate-300 transition-colors">
-              Prom. 3m
-            </button>
-            <button type="button" onclick="setDeudasInflacionCustom(2.0)"
-                    class="h-7 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-bold text-slate-300 mono transition-colors">
-              2%
-            </button>
-            <button type="button" onclick="setDeudasInflacionCustom(3.0)"
-                    class="h-7 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-bold text-slate-300 mono transition-colors">
-              3%
-            </button>
-          </div>
         </div>
       </div>
 
-      <!-- Estado UVA en vivo + acciones -->
-      <div class="flex items-center gap-2.5 flex-wrap xl:justify-end">
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80">
-          <span id="deudas-uva-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">UVA Hoy:</span>
-          <span id="deudas-uva-bar-val" class="text-xs font-black text-white mono">$—</span>
-          <span id="deudas-uva-bar-fecha" class="text-[9px] font-bold text-slate-500 mono">—</span>
+      <!-- Barra inferior de controles UVA / Inflación -->
+      <div class="relative z-10 px-4 sm:px-5 py-2.5 border-t border-slate-800/90 bg-slate-900/40 flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="inline-flex p-0.5 bg-slate-900 border border-slate-700/80 rounded-xl">
+            <button id="btn-deudas-modo-hoy" type="button" onclick="setDeudasModoUVA('hoy')"
+                    class="px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all text-slate-400 hover:text-white">
+              UVA de Hoy (0%)
+            </button>
+            <button id="btn-deudas-modo-proyectado" type="button" onclick="setDeudasModoUVA('proyectado')"
+                    class="px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all bg-rose-600 text-white shadow-sm">
+              UVA Proyectado
+            </button>
+          </div>
+
+          <div id="deudas-inflacion-controls" class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 h-7">
+              <span class="text-[9px] font-black text-slate-400 uppercase tracking-wider">Infl. mens.</span>
+              <input type="number" id="deudas-inflacion-input" value="1.5" step="0.1" min="0" max="30"
+                     oninput="onDeudasInflacionChange(this.value)"
+                     class="w-12 bg-transparent text-right text-xs font-black text-rose-300 mono outline-none">
+              <span class="text-[10px] font-black text-slate-400 mono">%</span>
+            </div>
+            <div class="flex items-center gap-1 flex-wrap" id="deudas-inflacion-presets">
+              <button type="button" id="preset-inf-ultimo" onclick="setDeudasInflacionPreset('ultimo')"
+                      class="h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-bold text-slate-300 transition-colors">
+                Último IPC
+              </button>
+              <button type="button" id="preset-inf-prom3" onclick="setDeudasInflacionPreset('prom3')"
+                      class="h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-bold text-slate-300 transition-colors">
+                Prom. 3m
+              </button>
+              <button type="button" onclick="setDeudasInflacionCustom(2.0)"
+                      class="h-7 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-bold text-slate-300 mono transition-colors">
+                2%
+              </button>
+              <button type="button" onclick="setDeudasInflacionCustom(3.0)"
+                      class="h-7 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-bold text-slate-300 mono transition-colors">
+                3%
+              </button>
+            </div>
+          </div>
         </div>
-        <button type="button" onclick="refrescarDatosUVA(true)" title="Actualizar cotización UVA e IPC del BCRA"
-                class="h-8 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-black text-slate-300 hover:text-white uppercase tracking-wider flex items-center gap-1.5 transition-colors">
-          <i id="deudas-refresh-icon" class="fas fa-rotate text-[10px]"></i>
-          <span class="hidden sm:inline">Actualizar</span>
-        </button>
-        <button type="button" id="btn-deudas-reset-overrides" onclick="resetearOverridesDeudas()"
-                class="hidden h-8 px-3 rounded-xl bg-slate-900 hover:bg-rose-950/60 border border-rose-500/30 text-[10px] font-black text-rose-300 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
-          <i class="fas fa-undo text-[10px]"></i>
-          <span>Restaurar pagos</span>
+        <button type="button" onclick="abrirModalPrevisionDeudas()"
+                class="h-7 px-3 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-[10px] font-black text-rose-300 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
+          <i class="fas fa-calendar-week text-[9px]"></i><span>Desglose mes a mes</span>
         </button>
       </div>
-    </div>
+    </section>
 
     <!-- Fila de 4 Tarjetas KPI -->
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -4119,21 +4132,16 @@
           </div>
         </div>
 
-        <!-- 3 Métricas rápidas salariales -->
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
-          <div class="bg-slate-900/80 border border-yellow-500/25 rounded-xl px-3 py-2">
-            <p class="text-[8.5px] font-black text-yellow-400 uppercase tracking-wider">Último Neto ARS</p>
-            <p id="su-banner-neto-ars" class="text-sm sm:text-base font-black text-white mono leading-tight mt-0.5">$—</p>
-            <p id="su-banner-var-ars" class="text-[9.5px] font-bold text-slate-400 mono">—</p>
+        <!-- 2 Métricas complementarias (sin repetir el Neto ARS/USD de las tarjetas grandes) -->
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 shrink-0">
+          <div class="bg-slate-900/80 border border-yellow-500/25 rounded-xl px-3.5 py-2">
+            <p class="text-[8.5px] font-black text-yellow-400 uppercase tracking-wider">Variación Últ. Mes</p>
+            <p id="su-banner-var-ars" class="text-sm sm:text-base font-black text-white mono leading-tight mt-0.5">—</p>
+            <p id="su-banner-var-usd" class="text-[9.5px] font-bold text-emerald-400/80 mono">USD: —</p>
           </div>
-          <div class="bg-slate-900/80 border border-emerald-500/25 rounded-xl px-3 py-2">
-            <p class="text-[8.5px] font-black text-emerald-400 uppercase tracking-wider">Último Neto USD</p>
-            <p id="su-banner-neto-usd" class="text-sm sm:text-base font-black text-emerald-300 mono leading-tight mt-0.5">U$S —</p>
-            <p id="su-banner-var-usd" class="text-[9.5px] font-bold text-emerald-400/80 mono">—</p>
-          </div>
-          <div class="bg-slate-900/80 border border-slate-700/70 rounded-xl px-3 py-2">
-            <p class="text-[8.5px] font-black text-slate-400 uppercase tracking-wider">Prom. 6 Meses</p>
-            <p id="su-banner-prom-usd" class="text-sm sm:text-base font-black text-yellow-300 mono leading-tight mt-0.5">U$S —</p>
+          <div class="bg-slate-900/80 border border-emerald-500/25 rounded-xl px-3.5 py-2">
+            <p class="text-[8.5px] font-black text-emerald-400 uppercase tracking-wider">Prom. 6 Meses</p>
+            <p id="su-banner-prom-usd" class="text-sm sm:text-base font-black text-emerald-300 mono leading-tight mt-0.5">U$S —</p>
             <p id="su-banner-total-reg" class="text-[9.5px] font-bold text-slate-400 mono">0 recibos</p>
           </div>
         </div>
@@ -4397,19 +4405,14 @@
           </div>
         </div>
 
-        <!-- 3 Métricas del Fondo de Ahorro -->
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
-          <div class="bg-slate-900/80 border border-slate-700/70 rounded-xl px-3 py-2">
-            <p class="text-[8.5px] font-black text-slate-400 uppercase tracking-wider">Fondo Ahorro</p>
+        <!-- 2 Métricas propias del Fondo de Ahorro (sin repetir Progreso Global de abajo) -->
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 shrink-0">
+          <div class="bg-slate-900/80 border border-sky-500/30 rounded-xl px-3.5 py-2">
+            <p class="text-[8.5px] font-black text-sky-400 uppercase tracking-wider">Fondo Ahorro</p>
             <p id="me-fondo-total-usd" class="text-sm sm:text-base font-black text-white mono leading-tight mt-0.5">U$S 0</p>
             <p id="me-fondo-total-ars" class="text-[9.5px] font-bold text-slate-400 mono">$0</p>
           </div>
-          <div class="bg-slate-900/80 border border-sky-500/30 rounded-xl px-3 py-2">
-            <p class="text-[8.5px] font-black text-sky-400 uppercase tracking-wider">Aplicado a Metas</p>
-            <p id="me-fondo-asig-usd" class="text-sm sm:text-base font-black text-sky-300 mono leading-tight mt-0.5">U$S 0</p>
-            <p id="me-fondo-asig-pct" class="text-[9.5px] font-bold text-sky-400/80 mono">0% del objetivo</p>
-          </div>
-          <div id="me-fondo-libre-box" class="bg-slate-900/80 border border-emerald-500/30 rounded-xl px-3 py-2">
+          <div id="me-fondo-libre-box" class="bg-slate-900/80 border border-emerald-500/30 rounded-xl px-3.5 py-2">
             <p id="me-fondo-libre-lbl" class="text-[8.5px] font-black text-emerald-400 uppercase tracking-wider">Excedente Libre</p>
             <p id="me-fondo-libre-usd" class="text-sm sm:text-base font-black text-emerald-300 mono leading-tight mt-0.5">U$S 0</p>
             <p id="me-fondo-libre-ars" class="text-[9.5px] font-bold text-emerald-400/80 mono">$0</p>
@@ -4719,7 +4722,41 @@
   </main>
 
   <!-- SECCIÓN TENIS -->
-  <main id="section-tenis" class="hidden p-4 md:px-4 md:py-6 max-w-[1536px] mx-auto w-full space-y-6">
+  <main id="section-tenis" class="hidden p-4 md:px-4 md:py-6 max-w-[1536px] mx-auto w-full space-y-5">
+
+    <!-- Banner Superior Tenis (con Torneos Jugados y Ganados integrados, sin duplicar KPIs) -->
+    <section class="bg-black rounded-2xl border border-emerald-500/35 overflow-hidden relative shadow-lg">
+      <div class="absolute inset-0 bg-gradient-to-r from-emerald-950/35 via-transparent to-teal-950/20 pointer-events-none"></div>
+      <div class="relative z-10 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-900/50 border border-emerald-500/40 flex items-center justify-center shrink-0">
+            <i class="fas fa-table-tennis text-emerald-400 text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-[11px] font-black text-white uppercase tracking-[0.2em]">Tenis y Torneos</h3>
+              <span class="text-[9px] font-black mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Eficiencia títulos: <span id="te-res-tor-efec">0%</span></span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">
+              Registro de partidos, sets, efectividad por instancia y <span class="text-emerald-300 font-bold">palmarés de torneos</span>.
+            </p>
+          </div>
+        </div>
+
+        <!-- 2 Métricas de Torneos movidas al banner (sin repetir Partidos/Victorias/Derrotas/Efectividad) -->
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 shrink-0">
+          <div class="bg-slate-900/80 border border-slate-700/70 rounded-xl px-3.5 py-2">
+            <p class="text-[8.5px] font-black text-slate-400 uppercase tracking-wider">Torneos Jugados</p>
+            <p id="te-res-tor-jug" class="text-base sm:text-lg font-black text-white mono leading-tight mt-0.5">0</p>
+          </div>
+          <div class="bg-slate-900/80 border border-emerald-500/30 rounded-xl px-3.5 py-2">
+            <p class="text-[8.5px] font-black text-emerald-400 uppercase tracking-wider">Torneos Ganados</p>
+            <p id="te-res-tor-gan" class="text-base sm:text-lg font-black text-emerald-300 mono leading-tight mt-0.5">0</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
 
       <!-- Columna Izquierda: Formulario -->
@@ -4876,37 +4913,6 @@
             <h4 id="te-res-efec" class="text-3xl font-black text-emerald-300 mono tracking-tighter relative z-10">0%</h4>
             <p id="te-res-efec-sub" class="text-[10px] font-bold text-emerald-400/80 mt-1.5 relative z-10 truncate">—</p>
           </div>
-
-          <div class="col-span-2 group bg-black p-5 rounded-2xl border border-slate-700/60 flex items-center justify-between relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl">
-            <div class="absolute inset-0 bg-gradient-to-br from-slate-800/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-2xl pointer-events-none"></div>
-            <div class="relative z-10">
-              <div class="flex items-center gap-2.5 mb-2">
-                <div class="w-7 h-7 rounded-xl bg-slate-800 flex items-center justify-center">
-                  <i class="fas fa-flag-checkered text-slate-400 text-xs"></i>
-                </div>
-                <p class="text-[10px] font-black text-white uppercase tracking-[0.18em]">Torneos Jugados</p>
-              </div>
-              <h4 id="te-res-tor-jug" class="text-3xl font-black text-white mono tracking-tighter">0</h4>
-            </div>
-            <i class="fas fa-trophy text-slate-800 text-4xl relative z-10"></i>
-          </div>
-
-          <div class="col-span-2 group bg-black p-5 rounded-2xl border border-slate-700/60 flex items-center justify-between relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl">
-            <div class="absolute inset-0 bg-gradient-to-br from-emerald-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-2xl pointer-events-none"></div>
-            <div class="relative z-10">
-              <div class="flex items-center gap-2.5 mb-2">
-                <div class="w-7 h-7 rounded-xl bg-emerald-900/50 flex items-center justify-center">
-                  <i class="fas fa-trophy text-emerald-400 text-xs"></i>
-                </div>
-                <p class="text-[10px] font-black text-emerald-400 uppercase tracking-[0.18em]">Torneos Ganados</p>
-              </div>
-              <h4 id="te-res-tor-gan" class="text-3xl font-black text-emerald-300 mono tracking-tighter">0</h4>
-            </div>
-            <div class="text-right relative z-10">
-              <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Eficiencia</p>
-              <span id="te-res-tor-efec" class="text-sm font-black text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-lg mono">0%</span>
-            </div>
-          </div>
         </div>
 
         <!-- Filtro Período -->
@@ -5006,7 +5012,43 @@
   </main>
 
   <!-- SECCIÓN PARTIDOS -->
-  <main id="section-partidos" class="hidden p-4 md:px-4 md:py-6 max-w-[1536px] mx-auto w-full space-y-6">
+  <main id="section-partidos" class="hidden p-4 md:px-4 md:py-6 max-w-[1536px] mx-auto w-full space-y-5">
+
+    <!-- Banner Superior Partidos (con Efectividad y Goles movidos al banner, sin duplicar KPIs) -->
+    <section class="bg-black rounded-2xl border border-indigo-500/35 overflow-hidden relative shadow-lg">
+      <div class="absolute inset-0 bg-gradient-to-r from-indigo-950/35 via-transparent to-blue-950/20 pointer-events-none"></div>
+      <div class="relative z-10 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-900/50 border border-indigo-500/40 flex items-center justify-center shrink-0">
+            <i class="fas fa-futbol text-indigo-400 text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-[11px] font-black text-white uppercase tracking-[0.2em]">Partidos y Cancha</h3>
+              <span class="text-[9px] font-black mono px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Historial en estadio</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">
+              Estadísticas de todos los <span class="text-indigo-300 font-bold">partidos vistos en cancha</span>, efectividad en puntos, goles y estadios visitados.
+            </p>
+          </div>
+        </div>
+
+        <!-- 2 Métricas movidas al banner (sin repetir Partidos/Victorias/Empates/Derrotas) -->
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 shrink-0">
+          <div class="bg-slate-900/80 border border-indigo-500/30 rounded-xl px-3.5 py-2">
+            <p class="text-[8.5px] font-black text-indigo-400 uppercase tracking-wider">Efectividad (Pts)</p>
+            <p id="pa-res-efec" class="text-base sm:text-lg font-black text-indigo-300 mono leading-tight mt-0.5">0%</p>
+            <p id="pa-res-efec-sub" class="text-[9.5px] font-bold text-slate-400 mono truncate">—</p>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-700/70 rounded-xl px-3.5 py-2">
+            <p class="text-[8.5px] font-black text-slate-400 uppercase tracking-wider">Goles F / C</p>
+            <p class="text-base sm:text-lg font-black text-white mono leading-tight mt-0.5"><span id="pa-res-gf" class="text-emerald-400">0</span> <span class="text-slate-600">-</span> <span id="pa-res-gc" class="text-rose-400">0</span></p>
+            <p id="pa-res-goles-sub" class="text-[9.5px] font-bold text-slate-400 mono truncate">—</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
 
       <!-- Columna Izquierda: Formulario -->
@@ -5138,36 +5180,6 @@
             <h4 id="pa-res-der" class="text-3xl font-black text-red-300 mono tracking-tighter relative z-10">0</h4>
             <p id="pa-res-der-sub" class="text-[10px] font-bold text-red-400/80 mt-1.5 relative z-10 truncate">—</p>
           </div>
-
-          <div class="col-span-2 group bg-black p-5 rounded-2xl border border-slate-700/60 flex items-center justify-between relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl">
-            <div class="absolute inset-0 bg-gradient-to-br from-indigo-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-2xl pointer-events-none"></div>
-            <div class="relative z-10">
-              <div class="flex items-center gap-2.5 mb-2">
-                <div class="w-7 h-7 rounded-xl bg-indigo-900/50 flex items-center justify-center">
-                  <i class="fas fa-bullseye text-indigo-400 text-xs"></i>
-                </div>
-                <p class="text-[10px] font-black text-indigo-400 uppercase tracking-[0.18em]">Efectividad (Pts)</p>
-              </div>
-              <h4 id="pa-res-efec" class="text-3xl font-black text-indigo-300 mono tracking-tighter">0%</h4>
-              <p id="pa-res-efec-sub" class="text-[10px] font-bold text-indigo-400/80 mt-1">—</p>
-            </div>
-            <i class="fas fa-percent text-indigo-900/60 text-4xl relative z-10"></i>
-          </div>
-
-          <div class="col-span-2 group bg-black p-5 rounded-2xl border border-slate-700/60 flex items-center justify-between relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl">
-            <div class="absolute inset-0 bg-gradient-to-br from-slate-800/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-2xl pointer-events-none"></div>
-            <div class="relative z-10">
-              <div class="flex items-center gap-2.5 mb-2">
-                <div class="w-7 h-7 rounded-xl bg-slate-800 flex items-center justify-center">
-                  <i class="fas fa-futbol text-slate-400 text-xs"></i>
-                </div>
-                <p class="text-[10px] font-black text-white uppercase tracking-[0.18em]">Goles a Favor / Contra</p>
-              </div>
-              <h4 class="text-3xl font-black text-white mono tracking-tighter"><span id="pa-res-gf" class="text-green-400">0</span> <span class="text-slate-600">-</span> <span id="pa-res-gc" class="text-red-400">0</span></h4>
-              <p id="pa-res-goles-sub" class="text-[10px] font-bold text-slate-400 mt-1">—</p>
-            </div>
-            <i class="fas fa-futbol text-slate-800 text-4xl relative z-10"></i>
-          </div>
         </div>
 
         <!-- Filtro Período -->
@@ -5286,48 +5298,48 @@
       </button>
     </div>
 
-    <!-- BARRA SUPERIOR CALENDARIO (ABM & CONTROLES) -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-black/60 p-4 rounded-2xl border border-slate-700/60 shadow-lg">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-pink-500/15 border border-pink-500/30 flex items-center justify-center text-pink-400 shadow-[0_0_15px_rgba(236,72,153,0.2)]">
-          <i class="far fa-calendar-alt text-base"></i>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-sm font-black text-white tracking-wide uppercase">Google Calendar</h2>
-            <span id="gcal-eventos-count" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-pink-500/15 text-pink-300 border border-pink-500/30">
-              0 eventos
-            </span>
+    <!-- Banner Superior Calendario (estilo unificado) -->
+    <section class="bg-black rounded-2xl border border-pink-500/35 overflow-hidden relative shadow-lg">
+      <div class="absolute inset-0 bg-gradient-to-r from-pink-950/35 via-transparent to-rose-950/20 pointer-events-none"></div>
+      <div class="relative z-10 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-pink-900/50 border border-pink-500/40 flex items-center justify-center shrink-0">
+            <i class="far fa-calendar-alt text-pink-400 text-base"></i>
           </div>
-          <p class="text-[11px] text-slate-400">Sincronización bidireccional en tiempo real</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <!-- Selector / Filtro de Calendario -->
-        <div class="relative">
-          <select id="gcal-filtro-calendario" onchange="filtrarEventosPorCalendario(this.value)"
-                  class="h-10 pl-3 pr-8 bg-slate-900 border border-slate-700/80 rounded-xl text-xs font-bold text-white outline-none focus:border-pink-500 transition-colors appearance-none cursor-pointer">
-            <option value="todos">Todos los calendarios</option>
-          </select>
-          <i class="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none"></i>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-[11px] font-black text-white uppercase tracking-[0.2em]">Agenda y Google Calendar</h2>
+              <span id="gcal-eventos-count" class="text-[9px] font-black mono px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/30">
+                0 eventos
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Sincronización bidireccional en tiempo real con tus calendarios de <span class="text-pink-300 font-bold">Google</span>.</p>
+          </div>
         </div>
 
-        <!-- Botón Sincronizar -->
-        <button onclick="sincronizarGcalManual()" title="Sincronizar eventos con Google"
-                class="h-10 px-3 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 active:scale-95">
-          <i id="btn-sync-gcal-icon" class="fas fa-sync-alt text-xs"></i>
-          <span class="hidden md:inline">Sincronizar</span>
-        </button>
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <div class="relative">
+            <select id="gcal-filtro-calendario" onchange="filtrarEventosPorCalendario(this.value)"
+                    class="h-8 pl-3 pr-8 bg-slate-900 border border-slate-700/80 rounded-xl text-[11px] font-bold text-white outline-none focus:border-pink-500 transition-colors appearance-none cursor-pointer">
+              <option value="todos">Todos los calendarios</option>
+            </select>
+            <i class="fas fa-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[9px] pointer-events-none"></i>
+          </div>
 
-        <!-- Botón Nuevo Evento -->
-        <button onclick="abrirModalCrearEventoGoogle()" title="Crear nuevo evento en Google Calendar"
-                class="h-10 px-4 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-2 shadow-[0_0_15px_rgba(219,39,119,0.35)] transition-all active:scale-95">
-          <i class="fas fa-plus text-xs"></i>
-          <span>Nuevo Evento</span>
-        </button>
+          <button onclick="sincronizarGcalManual()" title="Sincronizar eventos con Google"
+                  class="h-8 px-3 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 active:scale-95">
+            <i id="btn-sync-gcal-icon" class="fas fa-sync-alt text-[10px]"></i>
+            <span class="hidden sm:inline">Sincronizar</span>
+          </button>
+
+          <button onclick="abrirModalCrearEventoGoogle()" title="Crear nuevo evento en Google Calendar"
+                  class="h-8 px-3.5 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-[0_0_15px_rgba(219,39,119,0.3)] transition-all active:scale-95">
+            <i class="fas fa-plus text-[10px]"></i>
+            <span>Nuevo Evento</span>
+          </button>
+        </div>
       </div>
-    </div>
+    </section>
 
     <!-- CONTENEDOR DEL CALENDARIO -->
     <div class="bg-black rounded-2xl border border-slate-700/60 p-4 md:p-6 overflow-hidden">
@@ -5336,28 +5348,62 @@
   </main>
 
   <!-- SECCIÓN LISTAS (GOOGLE TASKS API) -->
-  <main id="section-listas" class="hidden p-4 md:px-4 md:py-6 max-w-[1536px] mx-auto w-full space-y-6">
+  <main id="section-listas" class="hidden p-4 md:px-4 md:py-6 max-w-[1536px] mx-auto w-full space-y-5">
 
-    <!-- Fila Superior Limpia: Buscador a la izquierda y Crear nueva lista a la derecha -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      <!-- Izquierda: Buscador de listas e IA -->
-      <div class="lg:col-span-5 flex items-center gap-2.5">
-        <div class="relative flex-1">
-          <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-          <input id="keep-search-input" type="text" oninput="filtrarKeepUI()" placeholder="Buscar en tus listas..."
-                 class="w-full h-12 pl-10 pr-9 bg-black border border-slate-700/70 rounded-2xl text-xs font-bold text-white placeholder-slate-500 outline-none focus:border-amber-500/70 transition-colors">
-          <button id="keep-search-clear" onclick="limpiarBusquedaKeep()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors">
+    <!-- Banner Superior: Listas y Tareas (con buscador e IA integrados) -->
+    <section class="bg-black rounded-2xl border border-amber-500/35 overflow-hidden relative shadow-lg">
+      <div class="absolute inset-0 bg-gradient-to-r from-amber-950/30 via-transparent to-purple-950/20 pointer-events-none"></div>
+      <div class="relative z-10 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-amber-900/50 border border-amber-500/40 flex items-center justify-center shrink-0">
+            <i class="fas fa-list-check text-amber-400 text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-[11px] font-black text-white uppercase tracking-[0.2em]">Listas y Tareas</h3>
+              <span class="inline-flex items-center gap-1.5 text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700/80 text-slate-300">
+                <span id="keep-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span id="keep-status-text">Google Tasks</span>
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">
+              Organizá tus <span class="text-amber-300 font-bold">listas, pendientes y compras</span> sincronizados en tiempo real con Google Tasks y asistente de voz.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <button type="button" onclick="sincronizarGoogleKeepYTasks(false)"
+                  class="h-8 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-black text-slate-200 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
+            <i id="keep-sync-icon" class="fas fa-sync-alt text-[9px] text-amber-400"></i><span>Sincronizar</span>
+          </button>
+          <button type="button" id="btn-ia-listas" onclick="toggleVozIAListas()" title="Hablar a la IA para listas"
+                  class="h-8 px-3.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-[10px] uppercase tracking-wider flex items-center gap-1.5 border border-purple-500/50 shadow-[0_0_15px_rgba(168,85,247,0.3)] active:scale-95 transition-all shrink-0 whitespace-nowrap">
+            <i class="fas fa-microphone text-[10px]"></i><i class="fas fa-wand-magic-sparkles text-[9px] opacity-80"></i><span>Asistente IA</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra inferior integrada: Buscador rápido -->
+      <div class="relative z-10 px-4 sm:px-5 py-2.5 border-t border-slate-800/90 bg-slate-900/40 flex items-center gap-3">
+        <div class="relative flex-1 max-w-xl">
+          <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input id="keep-search-input" type="text" oninput="filtrarKeepUI()" placeholder="Buscar listas o ítems..."
+                 class="w-full h-9 pl-9 pr-9 bg-black border border-slate-700/80 rounded-xl text-xs font-bold text-white placeholder-slate-500 outline-none focus:border-amber-500/70 transition-colors">
+          <button id="keep-search-clear" onclick="limpiarBusquedaKeep()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors">
             <i class="fas fa-times text-xs"></i>
           </button>
         </div>
-        <button type="button" id="btn-ia-listas" onclick="toggleVozIAListas()" title="Hablar a la IA para listas"
-                class="h-12 px-4 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs uppercase tracking-wider flex items-center gap-2 border border-purple-500/50 shadow-[0_0_15px_rgba(168,85,247,0.35)] active:scale-95 transition-all duration-200 shrink-0 whitespace-nowrap">
-          <i class="fas fa-microphone"></i><i class="fas fa-wand-magic-sparkles text-[10px] opacity-80"></i><span>IA</span>
+        <button type="button" onclick="expandirComposerKeep()"
+                class="h-9 px-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-[10px] font-black text-amber-300 uppercase tracking-wider flex items-center gap-1.5 transition-colors shrink-0">
+          <i class="fas fa-plus text-[9px]"></i><span class="hidden sm:inline">Nueva Lista</span>
         </button>
       </div>
+    </section>
 
-      <!-- Derecha: Crear nueva lista -->
-      <div class="lg:col-span-7">
+    <!-- Fila Crear nueva lista -->
+    <div>
+      <div>
         <div id="keep-composer-card" class="bg-black rounded-2xl border border-slate-700/70 overflow-hidden transition-all duration-200">
           <!-- Vista colapsada -->
           <div id="keep-composer-collapsed" onclick="expandirComposerKeep()" class="h-12 px-5 flex items-center justify-between cursor-text hover:bg-slate-900/70 transition-colors">
@@ -5460,55 +5506,84 @@
   </main>
 
   <!-- SECCIÓN DOMÓTICA (SMART LIFE / TUYA) -->
-  <main id="section-domotica" class="hidden p-3 md:px-4 md:py-4 max-w-[1536px] mx-auto w-full space-y-3.5 overflow-y-auto">
+  <main id="section-domotica" class="hidden p-3 md:px-4 md:py-5 max-w-[1536px] mx-auto w-full space-y-4 overflow-y-auto">
 
-    <!-- Escenas Rápidas (Tap-to-Run) -->
-    <div class="shrink-0 mb-3 sm:mb-4 md:mb-5">
-      <div class="flex items-center justify-between mb-1.5 sm:mb-2 ml-1">
-        <h3 class="text-[9px] md:text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Escenas Rápidas (Tap-to-Run)</h3>
+    <!-- Banner Superior Domótica con Escenas Rápidas (Tap-to-Run) integradas -->
+    <section class="bg-black rounded-2xl border border-cyan-500/35 overflow-hidden relative shadow-lg shrink-0">
+      <div class="absolute inset-0 bg-gradient-to-r from-cyan-950/35 via-transparent to-sky-950/20 pointer-events-none"></div>
+      <div class="relative z-10 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-cyan-900/50 border border-cyan-500/40 flex items-center justify-center shrink-0">
+            <i class="fas fa-sliders-h text-cyan-400 text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-[11px] font-black text-white uppercase tracking-[0.2em]">Centro de Domótica</h3>
+              <span class="text-[9px] font-black mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Smart Life / Tuya Cloud</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">
+              Ejecutá <span class="text-cyan-300 font-bold">escenas rápidas</span> con un toque o controlá cada dispositivo de tu hogar.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <button type="button" onclick="sincronizarDomotica(false)"
+                  class="h-8 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-[10px] font-black text-cyan-300 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
+            <i class="fas fa-sync-alt text-[9px]"></i><span>Sincronizar</span>
+          </button>
+          <button type="button" onclick="abrirModalConfigDomotica()"
+                  class="h-8 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-black text-slate-200 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
+            <i class="fas fa-cog text-[9px] text-cyan-400"></i><span>Configurar</span>
+          </button>
+        </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-3">
-        <button onclick="ejecutarEscenaDomotica('aire_ventilador')" class="group bg-black hover:bg-slate-900/80 rounded-xl md:rounded-2xl border border-slate-700/60 hover:border-sky-500/50 py-2.5 md:py-3 px-3.5 md:px-4 text-left transition-all flex items-center gap-3">
-          <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-sky-900/40 border border-sky-500/30 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
-            <i class="fas fa-fan text-sky-400 text-sm md:text-base"></i>
-          </div>
-          <div class="overflow-hidden">
-            <p class="text-xs md:text-[13px] font-black text-white uppercase tracking-wider truncate">Aire y Ventilador</p>
-            <p class="text-[9.5px] md:text-[10.5px] text-slate-400 truncate mt-0.5">A/C 24°C Frío • Vent ON</p>
-          </div>
-        </button>
 
-        <button onclick="ejecutarEscenaDomotica('tengo_calor')" class="group bg-black hover:bg-slate-900/80 rounded-xl md:rounded-2xl border border-slate-700/60 hover:border-cyan-500/50 py-2.5 md:py-3 px-3.5 md:px-4 text-left transition-all flex items-center gap-3">
-          <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-cyan-900/40 border border-cyan-500/30 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
-            <i class="fas fa-snowflake text-cyan-400 text-sm md:text-base"></i>
-          </div>
-          <div class="overflow-hidden">
-            <p class="text-xs md:text-[13px] font-black text-white uppercase tracking-wider truncate">Tengo Calor</p>
-            <p class="text-[9.5px] md:text-[10.5px] text-slate-400 truncate mt-0.5">A/C ON • 22°C Frío</p>
-          </div>
-        </button>
+      <!-- Escenas Rápidas (Tap-to-Run) integradas dentro del banner -->
+      <div class="relative z-10 px-4 sm:px-5 py-3 border-t border-slate-800/90 bg-slate-900/40">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <button onclick="ejecutarEscenaDomotica('aire_ventilador')" class="group bg-black/90 hover:bg-slate-900 rounded-xl border border-slate-700/70 hover:border-sky-500/50 py-2.5 px-3 text-left transition-all flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-sky-900/40 border border-sky-500/30 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
+              <i class="fas fa-fan text-sky-400 text-xs"></i>
+            </div>
+            <div class="overflow-hidden">
+              <p class="text-[11px] font-black text-white uppercase tracking-wider truncate">Aire y Ventilador</p>
+              <p class="text-[9.5px] text-slate-400 truncate">A/C 24°C Frío • Vent ON</p>
+            </div>
+          </button>
 
-        <button onclick="ejecutarEscenaDomotica('salir_casa')" class="group bg-black hover:bg-slate-900/80 rounded-xl md:rounded-2xl border border-slate-700/60 hover:border-emerald-500/50 py-2.5 md:py-3 px-3.5 md:px-4 text-left transition-all flex items-center gap-3">
-          <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-emerald-900/40 border border-emerald-500/30 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
-            <i class="fas fa-door-open text-emerald-400 text-sm md:text-base"></i>
-          </div>
-          <div class="overflow-hidden">
-            <p class="text-xs md:text-[13px] font-black text-white uppercase tracking-wider truncate">Salir de Casa</p>
-            <p class="text-[9.5px] md:text-[10.5px] text-slate-400 truncate mt-0.5">Inicia aspiradora • Enchufe OFF</p>
-          </div>
-        </button>
+          <button onclick="ejecutarEscenaDomotica('tengo_calor')" class="group bg-black/90 hover:bg-slate-900 rounded-xl border border-slate-700/70 hover:border-cyan-500/50 py-2.5 px-3 text-left transition-all flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-cyan-900/40 border border-cyan-500/30 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
+              <i class="fas fa-snowflake text-cyan-400 text-xs"></i>
+            </div>
+            <div class="overflow-hidden">
+              <p class="text-[11px] font-black text-white uppercase tracking-wider truncate">Tengo Calor</p>
+              <p class="text-[9.5px] text-slate-400 truncate">A/C ON • 22°C Frío</p>
+            </div>
+          </button>
 
-        <button onclick="ejecutarEscenaDomotica('modo_cine')" class="group bg-black hover:bg-slate-900/80 rounded-xl md:rounded-2xl border border-slate-700/60 hover:border-violet-500/50 py-2.5 md:py-3 px-3.5 md:px-4 text-left transition-all flex items-center gap-3">
-          <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-violet-900/40 border border-violet-500/30 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
-            <i class="fas fa-film text-violet-400 text-sm md:text-base"></i>
-          </div>
-          <div class="overflow-hidden">
-            <p class="text-xs md:text-[13px] font-black text-white uppercase tracking-wider truncate">Modo Cine</p>
-            <p class="text-[9.5px] md:text-[10.5px] text-slate-400 truncate mt-0.5">A/C 24°C Frío • TV ON</p>
-          </div>
-        </button>
+          <button onclick="ejecutarEscenaDomotica('salir_casa')" class="group bg-black/90 hover:bg-slate-900 rounded-xl border border-slate-700/70 hover:border-emerald-500/50 py-2.5 px-3 text-left transition-all flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-900/40 border border-emerald-500/30 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
+              <i class="fas fa-door-open text-emerald-400 text-xs"></i>
+            </div>
+            <div class="overflow-hidden">
+              <p class="text-[11px] font-black text-white uppercase tracking-wider truncate">Salir de Casa</p>
+              <p class="text-[9.5px] text-slate-400 truncate">Aspiradora • Enchufe OFF</p>
+            </div>
+          </button>
+
+          <button onclick="ejecutarEscenaDomotica('modo_cine')" class="group bg-black/90 hover:bg-slate-900 rounded-xl border border-slate-700/70 hover:border-violet-500/50 py-2.5 px-3 text-left transition-all flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-violet-900/40 border border-violet-500/30 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
+              <i class="fas fa-film text-violet-400 text-xs"></i>
+            </div>
+            <div class="overflow-hidden">
+              <p class="text-[11px] font-black text-white uppercase tracking-wider truncate">Modo Cine</p>
+              <p class="text-[9.5px] text-slate-400 truncate">A/C 24°C Frío • TV ON</p>
+            </div>
+          </button>
+        </div>
       </div>
-    </div>
+    </section>
 
     <!-- Subtítulo y Grid de Dispositivos -->
     <div class="shrink-0 pt-1 sm:pt-2">
@@ -8359,21 +8434,27 @@ function actualizarResumen(datos) {
   document.getElementById('total-gastos').textContent   = fmt(gasTotal);
   document.getElementById('total-balance').textContent  = (balance < 0 ? '-' : '') + fmt(balance);
 
-  // Actualizar Banner Superior de Balance
+  // Actualizar Banner Superior de Balance (solo métricas complementarias, sin repetir las 3 tarjetas grandes)
   const _setFinB = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-  const nIngMov = datos.filter(r => r[1] === 'Ingreso').length;
-  const nGasMov = datos.filter(r => r[1] !== 'Ingreso').length;
-  _setFinB('fin-banner-ing', fmt(ingTotal));
-  _setFinB('fin-banner-ing-sub', `${nIngMov} mov.`);
-  _setFinB('fin-banner-gas', fmt(gasTotal));
-  _setFinB('fin-banner-gas-sub', `${nGasMov} mov.`);
-  const elFinBalB = document.getElementById('fin-banner-bal');
-  if (elFinBalB) {
-    elFinBalB.textContent = (balance < 0 ? '-' : '') + fmt(balance);
-    elFinBalB.className = `text-sm sm:text-base font-black mono leading-tight mt-0.5 ${balance > 0 ? 'text-emerald-300' : (balance < 0 ? 'text-rose-300' : 'text-white')}`;
+  const pctFijos = gasTotal > 0 ? Math.round((gasFijoTotal / gasTotal) * 100) : 0;
+  _setFinB('fin-banner-fijos', fmt(gasFijoTotal));
+  _setFinB('fin-banner-fijos-pct', `${pctFijos}% del gasto`);
+
+  // Calcular promedio diario de gasto en el rango de fechas de los datos visibles
+  const fechasValidas = datos.map(r => new Date(r[0])).filter(d => !isNaN(d.getTime()));
+  let diasSpanB = 1;
+  if (typeof finanzasFiltroPeriodo !== 'undefined' && finanzasFiltroPeriodo === 'mes_actual') {
+    diasSpanB = Math.max(1, new Date().getDate());
+  } else if (fechasValidas.length >= 2) {
+    const minT = Math.min(...fechasValidas.map(d => d.getTime()));
+    const maxT = Math.max(...fechasValidas.map(d => d.getTime()));
+    diasSpanB = Math.max(1, Math.round((maxT - minT) / (1000 * 60 * 60 * 24)) + 1);
   }
+  const promDiaGas = gasTotal > 0 ? gasTotal / diasSpanB : 0;
+  _setFinB('fin-banner-prom-dia', fmt(promDiaGas));
+
   const tcFinB = (typeof cotizaciones !== 'undefined' && (cotizaciones.USD_MEP || cotizaciones.USD)) || 0;
-  _setFinB('fin-banner-bal-usd', tcFinB > 0 ? `${balance < 0 ? '-' : ''}U$S ${Math.round(Math.abs(balance) / tcFinB).toLocaleString('en-US')}` : 'ARS neto');
+  _setFinB('fin-banner-bal-usd', tcFinB > 0 ? `Neto: ${balance < 0 ? '-' : ''}U$S ${Math.round(Math.abs(balance) / tcFinB).toLocaleString('en-US')}` : 'Gasto diario prom.');
   _setFinB('fin-banner-mov-count', `${datos.length} movimiento${datos.length !== 1 ? 's' : ''} en vista`);
 
   let perLabelB = 'Período actual';
@@ -15952,12 +16033,12 @@ function renderResumenSueldos() {
       const elVA = document.getElementById('su-banner-var-ars');
       const elVU = document.getElementById('su-banner-var-usd');
       if (elVA) {
-        elVA.textContent = `${vArs >= 0 ? '+' : ''}${vArs.toFixed(1)}% vs mes ant.`;
-        elVA.className = `text-[9.5px] font-bold mono ${vArs >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        elVA.textContent = `${vArs >= 0 ? '+' : ''}${vArs.toFixed(1)}% ARS`;
+        elVA.className = `text-sm sm:text-base font-black mono leading-tight mt-0.5 ${vArs >= 0 ? 'text-emerald-300' : 'text-rose-300'}`;
       }
       if (elVU) {
-        elVU.textContent = `${vUsd >= 0 ? '+' : ''}${vUsd.toFixed(1)}% vs mes ant.`;
-        elVU.className = `text-[9.5px] font-bold mono ${vUsd >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        elVU.textContent = `USD: ${vUsd >= 0 ? '+' : ''}${vUsd.toFixed(1)}%`;
+        elVU.className = `text-[9.5px] font-bold mono ${vUsd >= 0 ? 'text-emerald-400/90' : 'text-rose-400/90'}`;
       }
     }
     const tcSu = (typeof cotizaciones !== 'undefined' && (cotizaciones.USD || cotizaciones.USD_MEP)) || 0;
