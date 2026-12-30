@@ -68,6 +68,9 @@
   #modal-confirm-delete-ahorro,
   #modal-editar-ahorro,
   #modal-prevision-deudas,
+  #modal-meta-asignar,
+  #modal-meta-editar,
+  #modal-meta-cumplir,
   #modal-clima {
     padding: 0.75rem !important;
     box-sizing: border-box !important;
@@ -97,6 +100,9 @@
     #modal-confirm-delete-ahorro,
     #modal-editar-ahorro,
     #modal-prevision-deudas,
+    #modal-meta-asignar,
+    #modal-meta-editar,
+    #modal-meta-cumplir,
     #modal-clima {
       padding: 1rem !important;
     }
@@ -127,6 +133,9 @@
   #modal-confirm-delete-ahorro > div,
   #modal-editar-ahorro > div,
   #modal-prevision-deudas > div,
+  #modal-meta-asignar > div,
+  #modal-meta-editar > div,
+  #modal-meta-cumplir > div,
   #modal-clima > div {
     max-width: 100% !important;
     width: 100% !important;
@@ -161,6 +170,9 @@
     #modal-confirm-delete-ahorro > div,
     #modal-editar-ahorro > div,
     #modal-prevision-deudas > div,
+    #modal-meta-asignar > div,
+    #modal-meta-editar > div,
+    #modal-meta-cumplir > div,
     #modal-clima > div {
       max-height: 90vh !important;
     }
@@ -183,7 +195,10 @@
   #modal-ia > div.relative,
   #modal-ia-listas > div.relative,
   #modal-gcal-evento > div,
-  #modal-detalle-sueldo > div {
+  #modal-detalle-sueldo > div,
+  #modal-meta-asignar > div,
+  #modal-meta-editar > div,
+  #modal-meta-cumplir > div {
     max-width: 32rem !important;
   }
   #modal-command-palette > div,
@@ -1255,6 +1270,7 @@
     #section-ahorros h4.text-3xl,
     #section-deudas h4.text-3xl,
     #section-sueldos h4.text-3xl,
+    #section-metas h4.text-3xl,
     #section-tenis h4.text-3xl,
     #section-partidos h4.text-3xl,
     #section-actividad h3.text-3xl {
@@ -1342,6 +1358,11 @@
        class="flex items-center px-6 py-3.5 text-slate-400 hover:bg-slate-800 border-l-4 border-transparent transition-colors">
       <i class="fas fa-money-bill-wave w-6 text-sm shrink-0"></i>
       <span class="sidebar-label font-bold text-sm uppercase tracking-wider">Sueldos</span>
+    </a>
+    <a href="#" onclick="showSection('metas')" id="nav-metas" title="Metas"
+       class="flex items-center px-6 py-3.5 text-slate-400 hover:bg-slate-800 border-l-4 border-transparent transition-colors">
+      <i class="fas fa-bullseye w-6 text-sm shrink-0"></i>
+      <span class="sidebar-label font-bold text-sm uppercase tracking-wider">Metas</span>
     </a>
 
     <!-- Grupo: Agenda & Hogar -->
@@ -2975,6 +2996,25 @@
               <p id="ah-ticker-status" class="text-[10px] mono px-1 text-slate-400"></p>
             </div>
 
+            <!-- Destino: Inversión vs Ahorro -->
+            <div class="space-y-1">
+              <label class="text-[10px] font-bold text-white uppercase ml-1 flex items-center justify-between">
+                <span>Destino del capital</span>
+                <span id="ah-destino-hint" class="text-[9px] text-violet-400 font-bold">Largo plazo (no se toca)</span>
+              </label>
+              <input type="hidden" id="ah-destino" value="inversion">
+              <div class="grid grid-cols-2 gap-2 p-1 bg-slate-900 border border-slate-700/80 rounded-xl">
+                <button type="button" id="btn-ah-dest-inversion" onclick="setAhCompraDestino('inversion')"
+                        class="h-9 rounded-lg text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 bg-violet-600/25 text-violet-300 border border-violet-500/50 transition-all">
+                  <i class="fas fa-chart-line text-[10px]"></i><span>Inversión</span>
+                </button>
+                <button type="button" id="btn-ah-dest-ahorro" onclick="setAhCompraDestino('ahorro')"
+                        class="h-9 rounded-lg text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 text-slate-400 border border-transparent hover:text-sky-300 hover:bg-slate-800/70 transition-all">
+                  <i class="fas fa-bullseye text-[10px]"></i><span>Ahorro (Metas)</span>
+                </button>
+              </div>
+            </div>
+
             <!-- Fila: Plataforma (mitad) + Cotiza en USD (mitad) -->
             <div class="grid grid-cols-2 gap-3 items-end">
               <div class="space-y-1">
@@ -3198,6 +3238,69 @@
           </div>
         </div>
 
+        <!-- Desglose separado: Capital de Inversión vs Fondo de Ahorro (Metas) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Bloque Inversión (Intocable / Largo plazo) -->
+          <div class="group bg-black p-4 sm:p-5 rounded-2xl border border-violet-500/30 relative overflow-hidden transition-all duration-200 hover:border-violet-500/60">
+            <div class="absolute inset-0 bg-gradient-to-br from-violet-900/15 to-transparent pointer-events-none"></div>
+            <div class="relative z-10 flex items-start justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-violet-900/50 border border-violet-500/30 flex items-center justify-center shrink-0">
+                  <i class="fas fa-shield-halved text-violet-400 text-xs"></i>
+                </div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-black text-violet-300 uppercase tracking-[0.18em] block">Inversión</span>
+                  <span class="text-[9px] font-bold text-slate-400 block truncate">Capital largo plazo · Intocable</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="ah-split-inv-pct" class="text-[10px] font-black mono px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">0%</span>
+                <span id="ah-split-inv-count" class="text-[9px] font-bold mono text-slate-400">0 act.</span>
+              </div>
+            </div>
+            <div class="relative z-10 flex items-baseline justify-between gap-3 flex-wrap">
+              <h4 id="ah-split-inv-ars" class="text-2xl font-black text-white mono tracking-tighter">$0</h4>
+              <span id="ah-split-inv-usd" class="text-sm font-black text-violet-300 mono">U$S 0.00</span>
+            </div>
+            <div class="relative z-10 mt-3 h-1.5 w-full bg-slate-800/90 rounded-full overflow-hidden">
+              <div id="ah-split-inv-bar" class="h-full bg-gradient-to-r from-violet-600 to-indigo-400 rounded-full transition-all duration-500" style="width:0%"></div>
+            </div>
+          </div>
+
+          <!-- Bloque Ahorro (Disponible para Metas) -->
+          <div class="group bg-black p-4 sm:p-5 rounded-2xl border border-sky-500/30 relative overflow-hidden transition-all duration-200 hover:border-sky-500/60">
+            <div class="absolute inset-0 bg-gradient-to-br from-sky-900/15 to-transparent pointer-events-none"></div>
+            <div class="relative z-10 flex items-start justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-sky-900/50 border border-sky-500/30 flex items-center justify-center shrink-0">
+                  <i class="fas fa-bullseye text-sky-400 text-xs"></i>
+                </div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-black text-sky-300 uppercase tracking-[0.18em] block">Ahorro (Metas)</span>
+                  <span class="text-[9px] font-bold text-slate-400 block truncate">Fondo disponible para tus metas</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="ah-split-aho-pct" class="text-[10px] font-black mono px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">0%</span>
+                <button type="button" onclick="showSection('metas')" class="h-6 px-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 border border-sky-500/40 text-[9px] font-black text-sky-300 hover:text-white uppercase tracking-wider flex items-center gap-1 transition-all" title="Abrir panel de Metas">
+                  <span>Metas</span><i class="fas fa-arrow-right text-[8px]"></i>
+                </button>
+              </div>
+            </div>
+            <div class="relative z-10 flex items-baseline justify-between gap-3 flex-wrap">
+              <h4 id="ah-split-aho-ars" class="text-2xl font-black text-white mono tracking-tighter">$0</h4>
+              <span id="ah-split-aho-usd" class="text-sm font-black text-sky-300 mono">U$S 0.00</span>
+            </div>
+            <div class="relative z-10 mt-3 h-1.5 w-full bg-slate-800/90 rounded-full overflow-hidden">
+              <div id="ah-split-aho-bar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300 rounded-full transition-all duration-500" style="width:0%"></div>
+            </div>
+            <div class="relative z-10 mt-2.5 flex items-center justify-between text-[9px] font-bold text-slate-400">
+              <span id="ah-split-aho-count">0 activos marcados como Ahorro</span>
+              <span id="ah-split-aho-metas-info" class="mono text-sky-300/90">Libre: U$S 0.00</span>
+            </div>
+          </div>
+        </div>
+
         <!-- Gráficos y Desglose: Composición de Inversiones -->
         <div class="bg-black rounded-2xl border border-slate-700/60 overflow-hidden w-full">
           <div class="px-6 py-4 border-b border-slate-700/60 bg-slate-800/30 flex items-center justify-between flex-wrap gap-2">
@@ -3393,6 +3496,11 @@
               </span>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
+              <div class="inline-flex p-0.5 bg-slate-900 border border-slate-700/80 rounded-xl" id="ah-filtro-destino-wrap">
+                <button type="button" id="btn-ah-filtro-todos" onclick="setAhFiltroDestino('todos')" class="h-7 px-2.5 rounded-lg text-[9px] font-black uppercase tracking-wider bg-slate-700 text-white transition-all">Todos</button>
+                <button type="button" id="btn-ah-filtro-inversion" onclick="setAhFiltroDestino('inversion')" class="h-7 px-2.5 rounded-lg text-[9px] font-black uppercase tracking-wider text-slate-400 hover:text-violet-300 transition-all">Inversión</button>
+                <button type="button" id="btn-ah-filtro-ahorro" onclick="setAhFiltroDestino('ahorro')" class="h-7 px-2.5 rounded-lg text-[9px] font-black uppercase tracking-wider text-slate-400 hover:text-sky-300 transition-all">Ahorro</button>
+              </div>
               <span id="ah-ultima-actualizacion" class="text-[9px] font-bold text-slate-400 hidden sm:inline-block mono"></span>
               <button onclick="actualizarCotizacionesAhorros(true)" id="btn-refrescar-ah"
                       class="h-8 px-3 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center gap-1.5 text-[10px] font-black text-slate-300 hover:text-violet-300 hover:border-violet-500/50 transition-all uppercase tracking-wider">
@@ -4057,6 +4165,351 @@
             </table>
           </div>
         </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- SECCIÓN METAS -->
+  <main id="section-metas" class="hidden p-4 md:px-4 md:py-6 max-w-[1536px] mx-auto w-full space-y-5">
+
+    <!-- Banner Puente: Fondo de Ahorro (desde Inversiones) -->
+    <section class="bg-black rounded-2xl border border-sky-500/35 overflow-hidden relative shadow-lg">
+      <div class="absolute inset-0 bg-gradient-to-r from-sky-950/35 via-transparent to-violet-950/20 pointer-events-none"></div>
+      <div class="relative z-10 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-sky-900/50 border border-sky-500/40 flex items-center justify-center shrink-0">
+            <i class="fas fa-piggy-bank text-sky-400 text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-[11px] font-black text-white uppercase tracking-[0.2em]">Fondo de Ahorro para Metas</h3>
+              <span id="me-fondo-activos-badge" class="text-[9px] font-black mono px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">0 activos de ahorro</span>
+              <span id="me-fondo-inv-intocable-pill" class="text-[9px] font-bold mono px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-300/90 border border-violet-500/25" title="Capital separado en Inversiones que no se toca para metas">
+                <i class="fas fa-shield-halved text-[8px] mr-1"></i>Inversión separada: U$S 0
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">
+              Conectado en vivo solo a los activos marcados como <span class="text-sky-300 font-bold">Ahorro</span> en Inversiones. Tu capital de <span class="text-violet-300 font-bold">Inversión</span> permanece aparte.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3 Métricas del Fondo de Ahorro -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+          <div class="bg-slate-900/80 border border-slate-700/70 rounded-xl px-3 py-2">
+            <p class="text-[8.5px] font-black text-slate-400 uppercase tracking-wider">Fondo Ahorro</p>
+            <p id="me-fondo-total-usd" class="text-sm sm:text-base font-black text-white mono leading-tight mt-0.5">U$S 0</p>
+            <p id="me-fondo-total-ars" class="text-[9.5px] font-bold text-slate-400 mono">$0</p>
+          </div>
+          <div class="bg-slate-900/80 border border-sky-500/30 rounded-xl px-3 py-2">
+            <p class="text-[8.5px] font-black text-sky-400 uppercase tracking-wider">Asignado</p>
+            <p id="me-fondo-asig-usd" class="text-sm sm:text-base font-black text-sky-300 mono leading-tight mt-0.5">U$S 0</p>
+            <p id="me-fondo-asig-pct" class="text-[9.5px] font-bold text-sky-400/80 mono">0% del fondo</p>
+          </div>
+          <div id="me-fondo-libre-box" class="bg-slate-900/80 border border-emerald-500/30 rounded-xl px-3 py-2">
+            <p class="text-[8.5px] font-black text-emerald-400 uppercase tracking-wider">Ahorro Libre</p>
+            <p id="me-fondo-libre-usd" class="text-sm sm:text-base font-black text-emerald-300 mono leading-tight mt-0.5">U$S 0</p>
+            <p id="me-fondo-libre-ars" class="text-[9.5px] font-bold text-emerald-400/80 mono">$0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de acciones rápidas del puente -->
+      <div class="relative z-10 px-4 sm:px-5 py-2.5 border-t border-slate-800/90 bg-slate-900/40 flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="toggleListaActivosAhorroMetas()" id="btn-me-ver-activos"
+                  class="h-7 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-black text-slate-200 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
+            <i class="fas fa-layer-group text-sky-400 text-[9px]"></i>
+            <span>Ver activos de Ahorro</span>
+            <i id="me-activos-chevron" class="fas fa-chevron-down text-[8px] text-slate-400 transition-transform"></i>
+          </button>
+          <button type="button" onclick="irAInversionesFiltroAhorro()"
+                  class="h-7 px-3 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-[10px] font-black text-sky-300 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
+            <i class="fas fa-plus text-[9px]"></i>
+            <span>Cargar / marcar en Inversiones</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="me-tc-live-pill" class="text-[9.5px] font-bold mono text-slate-400">TC ref: $—</span>
+          <button type="button" onclick="autoDistribuirAhorroLibre()"
+                  class="h-7 px-3 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-black text-emerald-300 uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+                  title="Reparte el Ahorro Libre automáticamente en tus metas activas según prioridad y fecha">
+            <i class="fas fa-wand-magic-sparkles text-[9px]"></i>
+            <span>Auto-asignar libre</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desplegable de activos marcados como Ahorro -->
+      <div id="me-activos-ahorro-panel" class="hidden relative z-10 px-4 sm:px-5 py-3 border-t border-slate-800 bg-black/80">
+        <div id="me-activos-ahorro-lista" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Layout Principal: 4 cols Formulario / 8 cols KPIs + Metas + Gráfico -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
+
+      <!-- Columna Izquierda: Formulario Nueva Meta -->
+      <div class="lg:col-span-4">
+        <section class="bg-black rounded-2xl shadow-lg border border-slate-700/60 overflow-hidden sticky top-24">
+          <div class="bg-slate-900/70 px-6 py-4 border-b border-slate-700/60 flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-xl bg-sky-900/50 border border-sky-500/30 flex items-center justify-center">
+              <i class="fas fa-bullseye text-sky-400 text-xs"></i>
+            </div>
+            <h3 class="text-[10px] font-black text-white uppercase tracking-[0.2em]">Nueva Meta</h3>
+          </div>
+
+          <form id="metasForm" class="p-5 space-y-3.5">
+            <!-- Nombre -->
+            <div class="space-y-1">
+              <label class="text-[10px] font-bold text-white uppercase ml-1">Nombre de la meta</label>
+              <input type="text" id="me-nombre" placeholder="Ej: Viaje a Europa, Auto nuevo, Fondo..." required
+                     oninput="meRecalcularPreview()"
+                     class="w-full h-11 px-4 bg-slate-900 border border-slate-700/80 rounded-xl outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60 text-sm font-bold text-white">
+            </div>
+
+            <!-- Categoría + Prioridad -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label class="text-[10px] font-bold text-white uppercase ml-1">Categoría</label>
+                <select id="me-categoria" class="w-full h-11 px-3 bg-slate-900 border border-slate-700/80 rounded-xl outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60 text-xs text-white font-bold">
+                  <option value="Viaje">✈️ Viaje</option>
+                  <option value="Vehículo">🚗 Vehículo</option>
+                  <option value="Hogar">🏠 Hogar / Inmueble</option>
+                  <option value="Tecnología">💻 Tecnología</option>
+                  <option value="Fondo de Emergencia">🛡️ Fondo Emergencia</option>
+                  <option value="Educación">🎓 Educación</option>
+                  <option value="Salud">❤️ Salud / Bienestar</option>
+                  <option value="Experiencias">🎟️ Experiencias</option>
+                  <option value="Otro">🎯 Otro</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label class="text-[10px] font-bold text-white uppercase ml-1">Prioridad</label>
+                <input type="hidden" id="me-prioridad" value="Media">
+                <div class="grid grid-cols-3 gap-1 p-1 h-11 bg-slate-900 border border-slate-700/80 rounded-xl">
+                  <button type="button" id="btn-me-prio-Alta" onclick="setMePrioridad('Alta')" class="rounded-lg text-[10px] font-black uppercase text-slate-400 hover:text-rose-300 transition-all">Alta</button>
+                  <button type="button" id="btn-me-prio-Media" onclick="setMePrioridad('Media')" class="rounded-lg text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40 transition-all">Media</button>
+                  <button type="button" id="btn-me-prio-Baja" onclick="setMePrioridad('Baja')" class="rounded-lg text-[10px] font-black uppercase text-slate-400 hover:text-slate-200 transition-all">Baja</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Monto objetivo + Moneda -->
+            <div class="space-y-1">
+              <label class="text-[10px] font-bold text-white uppercase ml-1 flex items-center justify-between">
+                <span>Monto necesario</span>
+                <span id="me-monto-eq-hint" class="text-[9px] font-bold mono text-slate-400">≈ $0 ARS</span>
+              </label>
+              <div class="flex gap-2">
+                <div class="relative flex-1">
+                  <span id="me-monto-simbolo" class="absolute left-3.5 top-1/2 -translate-y-1/2 font-black text-sky-400 mono text-xs">U$S</span>
+                  <input type="number" id="me-monto" placeholder="0" step="any" min="1" required oninput="meRecalcularPreview()"
+                         class="w-full h-11 pl-12 pr-3 bg-slate-900 border border-slate-700/80 rounded-xl outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60 text-base font-black text-white mono">
+                </div>
+                <input type="hidden" id="me-moneda" value="USD">
+                <div class="inline-flex p-1 h-11 bg-slate-900 border border-slate-700/80 rounded-xl shrink-0">
+                  <button type="button" id="btn-me-mon-USD" onclick="setMeMoneda('USD')" class="px-2.5 rounded-lg text-[10px] font-black mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all">USD</button>
+                  <button type="button" id="btn-me-mon-ARS" onclick="setMeMoneda('ARS')" class="px-2.5 rounded-lg text-[10px] font-black mono text-slate-400 hover:text-white transition-all">ARS</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fecha objetivo + accesos rápidos -->
+            <div class="space-y-1.5">
+              <label class="text-[10px] font-bold text-white uppercase ml-1 flex items-center justify-between">
+                <span>Fecha objetivo</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="setMeFechaRapida(3)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-sky-500/20 text-[9px] font-black text-slate-300 hover:text-sky-300 mono transition-colors">+3m</button>
+                  <button type="button" onclick="setMeFechaRapida(6)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-sky-500/20 text-[9px] font-black text-slate-300 hover:text-sky-300 mono transition-colors">+6m</button>
+                  <button type="button" onclick="setMeFechaRapida(12)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-sky-500/20 text-[9px] font-black text-slate-300 hover:text-sky-300 mono transition-colors">+1a</button>
+                  <button type="button" onclick="setMeFechaRapida(24)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-sky-500/20 text-[9px] font-black text-slate-300 hover:text-sky-300 mono transition-colors">+2a</button>
+                </div>
+              </label>
+              <input type="date" id="me-fecha" required onchange="meRecalcularPreview()"
+                     class="w-full h-11 px-4 bg-slate-900 border border-slate-700/80 rounded-xl outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60 text-sm font-bold text-white mono">
+            </div>
+
+            <!-- Asignar inicial desde Ahorro Libre + Aporte mensual planeado -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label class="text-[10px] font-bold text-white uppercase ml-1 flex items-center justify-between">
+                  <span>Asignar hoy</span>
+                  <button type="button" onclick="setMeAsignarMaxLibre()" class="text-[9px] font-black text-sky-400 hover:text-sky-300 uppercase">Máx</button>
+                </label>
+                <div class="relative">
+                  <span id="me-asig-simbolo" class="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-400 mono text-[10px]">U$S</span>
+                  <input type="number" id="me-asignar-inicial" placeholder="0" step="any" min="0" oninput="meRecalcularPreview()"
+                         class="w-full h-11 pl-10 pr-2.5 bg-slate-900 border border-slate-700/80 rounded-xl outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60 text-sm font-black text-white mono">
+                </div>
+              </div>
+              <div class="space-y-1">
+                <label class="text-[10px] font-bold text-white uppercase ml-1 flex items-center justify-between">
+                  <span>Aporte/mes</span>
+                  <span class="text-[8.5px] text-slate-500 normal-case font-normal">(opc.)</span>
+                </label>
+                <div class="relative">
+                  <span id="me-ap-simbolo" class="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-400 mono text-[10px]">U$S</span>
+                  <input type="number" id="me-aporte-mensual" placeholder="Auto" step="any" min="0" oninput="meRecalcularPreview()"
+                         class="w-full h-11 pl-10 pr-2.5 bg-slate-900 border border-slate-700/80 rounded-xl outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60 text-sm font-black text-white mono">
+                </div>
+              </div>
+            </div>
+            <p id="me-libre-form-hint" class="text-[9.5px] text-slate-400 mono px-1 -mt-1">Ahorro libre disponible: U$S 0.00</p>
+
+            <!-- Notas -->
+            <div class="space-y-1">
+              <label class="text-[10px] font-bold text-white uppercase ml-1">Notas / Referencia <span class="text-slate-500 normal-case font-normal">(opcional)</span></label>
+              <input type="text" id="me-notas" placeholder="Ej: Presupuesto, link, detalles..."
+                     class="w-full h-10 px-3.5 bg-slate-900 border border-slate-700/80 rounded-xl outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60 text-xs text-white">
+            </div>
+
+            <!-- Preview automático -->
+            <div id="me-preview" class="hidden rounded-xl border border-sky-500/30 bg-sky-950/20 p-3.5 space-y-1.5">
+              <p class="text-[9px] font-black text-sky-300 uppercase tracking-widest">Cálculo automático</p>
+              <div class="flex justify-between items-center text-[11px]">
+                <span class="text-slate-400">Tiempo restante</span>
+                <span id="me-prev-tiempo" class="mono font-bold text-white">—</span>
+              </div>
+              <div class="flex justify-between items-center text-[11px]">
+                <span class="text-slate-400">Ahorro mensual necesario</span>
+                <span id="me-prev-mensual" class="mono font-black text-sky-300">—</span>
+              </div>
+              <div id="me-prev-sueldo-row" class="hidden flex justify-between items-center text-[11px]">
+                <span class="text-slate-400">Peso sobre último sueldo</span>
+                <span id="me-prev-sueldo" class="mono font-bold text-amber-300">—</span>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-guardar-meta"
+                    class="w-full bg-sky-600 hover:bg-sky-500 text-white font-black py-3.5 rounded-xl border border-white/20 active:scale-95 transition-all flex items-center justify-center gap-2 text-xs uppercase tracking-widest">
+              <i class="fas fa-bullseye"></i><span>Crear Meta</span>
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Columna Derecha: KPIs + Filtros + Tarjetas + Gráfico -->
+      <div class="lg:col-span-8 space-y-5">
+
+        <!-- 4 Tarjetas KPI -->
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="group bg-black p-4 sm:p-5 rounded-2xl border border-slate-700/60 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between">
+            <div class="absolute inset-0 bg-gradient-to-br from-sky-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl pointer-events-none"></div>
+            <div class="relative z-10">
+              <div class="flex items-center gap-2 mb-3">
+                <div class="w-7 h-7 rounded-lg bg-sky-900/50 flex items-center justify-center">
+                  <i class="fas fa-flag-checkered text-sky-400 text-xs"></i>
+                </div>
+                <span class="text-[9.5px] font-black text-white uppercase tracking-[0.16em]">Objetivo Activo</span>
+              </div>
+              <h4 id="me-kpi-obj-usd" class="text-2xl sm:text-3xl font-black text-white mono tracking-tighter leading-tight">U$S 0</h4>
+              <p id="me-kpi-obj-ars" class="text-[10px] text-slate-400 font-bold mono mt-1">$0 ARS</p>
+            </div>
+            <p id="me-kpi-obj-count" class="relative z-10 text-[9.5px] font-bold text-sky-400 mt-2.5 pt-2 border-t border-slate-800/80">0 metas activas</p>
+          </div>
+
+          <div class="group bg-black p-4 sm:p-5 rounded-2xl border border-slate-700/60 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between">
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl pointer-events-none"></div>
+            <div class="relative z-10">
+              <div class="flex items-center justify-between gap-1 mb-3">
+                <div class="flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-lg bg-emerald-900/50 flex items-center justify-center">
+                    <i class="fas fa-chart-pie text-emerald-400 text-xs"></i>
+                  </div>
+                  <span class="text-[9.5px] font-black text-white uppercase tracking-[0.16em]">Progreso Global</span>
+                </div>
+                <span id="me-kpi-prog-pct" class="text-[10px] font-black mono text-emerald-300">0%</span>
+              </div>
+              <h4 id="me-kpi-asig-usd" class="text-2xl sm:text-3xl font-black text-emerald-300 mono tracking-tighter leading-tight">U$S 0</h4>
+              <p id="me-kpi-falt-usd" class="text-[10px] text-slate-400 font-bold mono mt-1">Faltan U$S 0</p>
+            </div>
+            <div class="relative z-10 mt-2.5 pt-2 border-t border-slate-800/80">
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="me-kpi-prog-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 rounded-full transition-all duration-500" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="group bg-black p-4 sm:p-5 rounded-2xl border border-slate-700/60 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between">
+            <div class="absolute inset-0 bg-gradient-to-br from-amber-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl pointer-events-none"></div>
+            <div class="relative z-10">
+              <div class="flex items-center gap-2 mb-3">
+                <div class="w-7 h-7 rounded-lg bg-amber-900/50 flex items-center justify-center">
+                  <i class="fas fa-calendar-check text-amber-400 text-xs"></i>
+                </div>
+                <span class="text-[9.5px] font-black text-white uppercase tracking-[0.16em]">Ahorro / Mes</span>
+              </div>
+              <h4 id="me-kpi-mes-usd" class="text-2xl sm:text-3xl font-black text-amber-300 mono tracking-tighter leading-tight">U$S 0</h4>
+              <p id="me-kpi-mes-ars" class="text-[10px] text-slate-400 font-bold mono mt-1">$0 / mes</p>
+            </div>
+            <p id="me-kpi-mes-sueldo" class="relative z-10 text-[9.5px] font-bold text-amber-400/90 mt-2.5 pt-2 border-t border-slate-800/80 truncate">Para cumplir todas a fecha</p>
+          </div>
+
+          <div class="group bg-black p-4 sm:p-5 rounded-2xl border border-slate-700/60 relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between">
+            <div class="absolute inset-0 bg-gradient-to-br from-indigo-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl pointer-events-none"></div>
+            <div class="relative z-10">
+              <div class="flex items-center gap-2 mb-3">
+                <div class="w-7 h-7 rounded-lg bg-indigo-900/50 flex items-center justify-center">
+                  <i class="fas fa-hourglass-half text-indigo-400 text-xs"></i>
+                </div>
+                <span class="text-[9.5px] font-black text-white uppercase tracking-[0.16em]">Próxima Meta</span>
+              </div>
+              <h4 id="me-kpi-prox-nombre" class="text-base sm:text-lg font-black text-white leading-snug truncate">—</h4>
+              <p id="me-kpi-prox-fecha" class="text-[10px] text-indigo-300 font-bold mono mt-1">Sin metas activas</p>
+            </div>
+            <p id="me-kpi-prox-falta" class="relative z-10 text-[9.5px] font-bold text-slate-400 mono mt-2.5 pt-2 border-t border-slate-800/80 truncate">—</p>
+          </div>
+        </div>
+
+        <!-- Barra de Filtros y Orden -->
+        <div class="bg-black p-3.5 sm:p-4 rounded-2xl border border-slate-700/60 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" id="me-tab-activa" onclick="setMeFiltroEstado('activa')" class="h-8 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider bg-sky-600/25 text-sky-300 border border-sky-500/40 transition-all">Activas</button>
+            <button type="button" id="me-tab-pausada" onclick="setMeFiltroEstado('pausada')" class="h-8 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider text-slate-400 hover:text-white border border-transparent transition-all">Pausadas</button>
+            <button type="button" id="me-tab-completada" onclick="setMeFiltroEstado('completada')" class="h-8 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider text-slate-400 hover:text-emerald-300 border border-transparent transition-all">Completadas</button>
+            <button type="button" id="me-tab-todas" onclick="setMeFiltroEstado('todas')" class="h-8 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider text-slate-400 hover:text-white border border-transparent transition-all">Todas</button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="me-filtro-prioridad" onchange="renderMetas()" class="h-8 px-2.5 bg-slate-900 border border-slate-700/80 rounded-xl text-[10px] font-bold text-slate-200 outline-none">
+              <option value="todas">Prioridad: Todas</option>
+              <option value="Alta">Solo Alta</option>
+              <option value="Media">Solo Media</option>
+              <option value="Baja">Solo Baja</option>
+            </select>
+            <select id="me-orden" onchange="renderMetas()" class="h-8 px-2.5 bg-slate-900 border border-slate-700/80 rounded-xl text-[10px] font-bold text-slate-200 outline-none">
+              <option value="fecha">Orden: Fecha más próxima</option>
+              <option value="prioridad">Orden: Prioridad</option>
+              <option value="progreso">Orden: Mayor progreso %</option>
+              <option value="monto">Orden: Mayor monto</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Lista de Tarjetas de Metas -->
+        <div id="metas-lista" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Generado dinámicamente por JS -->
+        </div>
+
+        <!-- Gráfico Progreso de Metas Activas -->
+        <div id="metas-chart-container" class="hidden bg-black p-5 sm:p-6 rounded-2xl border border-slate-700/60">
+          <div class="flex items-center justify-between gap-2 mb-4 flex-wrap">
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-xl bg-sky-900/50 flex items-center justify-center">
+                <i class="fas fa-chart-bar text-sky-400 text-xs"></i>
+              </div>
+              <h4 class="text-[10px] font-black text-white uppercase tracking-[0.2em]">Progreso de Metas Activas (USD)</h4>
+            </div>
+            <div class="flex items-center gap-3 text-[10px] font-bold">
+              <span class="flex items-center gap-1.5 text-sky-300"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400 inline-block"></span>Asignado</span>
+              <span class="flex items-center gap-1.5 text-slate-400"><span class="w-2.5 h-2.5 rounded-sm bg-slate-700 inline-block"></span>Faltante</span>
+            </div>
+          </div>
+          <div class="relative w-full" id="metas-chart-wrapper" style="height:220px">
+            <canvas id="chartMetas"></canvas>
+          </div>
+        </div>
+
       </div>
     </div>
   </main>
@@ -6200,6 +6653,13 @@
         <input type="text" id="op-edit-descripcion" list="op-edit-descripcion-list" placeholder="Ej: Balanz, IOL, Binance" class="w-full h-11 px-4 bg-slate-800 border border-slate-700 rounded-lg outline-none text-sm text-white">
         <datalist id="op-edit-descripcion-list"></datalist>
       </div>
+      <div class="space-y-1.5">
+        <label class="text-[10px] font-bold text-white uppercase ml-1">Destino del capital</label>
+        <select id="op-edit-destino" class="w-full h-11 px-4 bg-slate-800 border border-slate-700 rounded-lg outline-none font-bold text-sm text-white">
+          <option value="inversion">📈 Inversión (Largo plazo)</option>
+          <option value="ahorro">🎯 Ahorro (Para Metas)</option>
+        </select>
+      </div>
       <div class="p-3 bg-slate-900 border border-slate-700/80 rounded-lg flex items-center justify-between">
         <div class="flex items-center gap-2">
           <input type="checkbox" id="op-edit-moneda-usd" onchange="onOpEditMonedaChange()"
@@ -6569,6 +7029,7 @@ const HEADER_MAP = {
   ahorros:  { titulo: 'Inversiones', icono: 'fa-piggy-bank'     },
   deudas:   { titulo: 'Deudas',    icono: 'fa-hand-holding-dollar' },
   sueldos:  { titulo: 'Sueldos',   icono: 'fa-money-bill-wave'},
+  metas:    { titulo: 'Metas',     icono: 'fa-bullseye'      },
   tenis:    { titulo: 'Tenis',    icono: 'fa-table-tennis'  },
   partidos: { titulo: 'Partidos', icono: 'fa-futbol' },
   calendario:{ titulo: 'Calendario', icono: 'fa-calendar-alt' },
@@ -6585,6 +7046,7 @@ const MODULE_ACCENT = {
   ahorros:   { nav: 'border-violet-500 text-violet-400 bg-violet-600/10', icon: 'text-violet-400' },
   deudas:    { nav: 'border-rose-500 text-rose-400 bg-rose-600/10',       icon: 'text-rose-400'   },
   sueldos:   { nav: 'border-yellow-500 text-yellow-400 bg-yellow-600/10', icon: 'text-yellow-400' },
+  metas:     { nav: 'border-sky-500 text-sky-400 bg-sky-600/10',          icon: 'text-sky-400'    },
   tenis:     { nav: 'border-emerald-500 text-emerald-400 bg-emerald-600/10', icon: 'text-emerald-400' },
   partidos:  { nav: 'border-indigo-500 text-indigo-400 bg-indigo-600/10', icon: 'text-indigo-400' },
   calendario:{ nav: 'border-pink-500 text-pink-400 bg-pink-600/10',      icon: 'text-pink-400'   },
@@ -6684,7 +7146,7 @@ document.addEventListener('click', function(e) {
 });
 
 function showSection(nombre) {
-  ['inicio', 'actividad', 'finanzas', 'ahorros', 'deudas', 'sueldos', 'tenis', 'partidos', 'calendario', 'listas', 'domotica'].forEach(s => {
+  ['inicio', 'actividad', 'finanzas', 'ahorros', 'deudas', 'sueldos', 'metas', 'tenis', 'partidos', 'calendario', 'listas', 'domotica'].forEach(s => {
     const sec = document.getElementById('section-' + s);
     if (sec) {
       sec.classList.add('hidden');
@@ -6718,7 +7180,7 @@ function showSection(nombre) {
   // Mostrar/ocultar botón exportar y fuente
   const btnExport = document.getElementById('btn-export-csv');
   const btnFuente = document.getElementById('btn-fuente');
-  if (['finanzas', 'ahorros', 'deudas', 'sueldos', 'actividad', 'tenis', 'partidos'].includes(nombre)) {
+  if (['finanzas', 'ahorros', 'deudas', 'sueldos', 'metas', 'actividad', 'tenis', 'partidos'].includes(nombre)) {
     if (btnExport) { btnExport.classList.remove('hidden'); btnExport.classList.add('flex'); }
     if (btnFuente) { btnFuente.classList.remove('hidden'); btnFuente.classList.add('flex'); }
   } else {
@@ -6735,6 +7197,7 @@ function showSection(nombre) {
   if (nombre === 'ahorros') iniciarAhorros();
   if (nombre === 'deudas' && typeof iniciarDeudas === 'function') iniciarDeudas();
   if (nombre === 'sueldos') iniciarSueldos();
+  if (nombre === 'metas' && typeof iniciarMetas === 'function') iniciarMetas();
   if (nombre === 'tenis')   iniciarTenis();
   if (nombre === 'partidos') iniciarPartidos();
   if (nombre === 'calendario') iniciarCalendario(true);
@@ -6983,6 +7446,11 @@ function exportarCSV() {
 
   if (seccionActiva === 'deudas') {
     if (typeof exportarDeudasCSV === 'function') exportarDeudasCSV();
+    return;
+  }
+
+  if (seccionActiva === 'metas') {
+    if (typeof exportarMetasCSV === 'function') exportarMetasCSV();
     return;
   }
 
@@ -11743,6 +12211,190 @@ function actualizarDatalistActivos() {
   });
 }
 
+// ─── CLASIFICACIÓN DE DESTINO: INVERSIÓN VS AHORRO (LOCALSTORAGE) ───────────
+const AH_DESTINO_OPS_STORAGE = 'gp_ahorros_destino_ops_v1';
+let ahFiltroDestino = 'todos'; // 'todos' | 'inversion' | 'ahorro'
+
+function _leerMapaDestinoOps() {
+  try {
+    const raw = localStorage.getItem(AH_DESTINO_OPS_STORAGE);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return (parsed && typeof parsed === 'object') ? parsed : {};
+  } catch (e) { return {}; }
+}
+
+function _guardarMapaDestinoOps(mapa) {
+  try { localStorage.setItem(AH_DESTINO_OPS_STORAGE, JSON.stringify(mapa || {})); } catch (e) {}
+}
+
+function getOpDestinoSig(op) {
+  if (!op) return '';
+  const opTipo = String(op.operacion || 'Compra').trim().toUpperCase();
+  const tipo = String(op.tipo || '').trim().toUpperCase();
+  const ticker = String(op.ticker || '').trim().toUpperCase();
+  const plat = String(op.plataforma || op.descripcion || '').trim().toUpperCase();
+  const cant = Number(parseFloat(op.cantidad) || 0).toFixed(6);
+  const precio = Number(parseFloat(op.precio) || 0).toFixed(2);
+  let fechaDia = '';
+  if (op.fecha) {
+    const d = new Date(op.fecha);
+    if (!isNaN(d.getTime())) fechaDia = d.toISOString().slice(0, 10);
+    else fechaDia = String(op.fecha).slice(0, 10);
+  }
+  return `${fechaDia}||${opTipo}||${tipo}||${ticker}||${plat}||${cant}||${precio}`;
+}
+
+function getDestinoOperacion(op) {
+  if (!op) return 'inversion';
+  if (op._destino === 'ahorro' || op._destino === 'inversion') return op._destino;
+  const mapa = _leerMapaDestinoOps();
+  const sig = getOpDestinoSig(op);
+  if (sig && mapa[sig]) return mapa[sig] === 'ahorro' ? 'ahorro' : 'inversion';
+  return 'inversion';
+}
+
+function setDestinoOperacion(op, destino) {
+  if (!op) return;
+  const d = destino === 'ahorro' ? 'ahorro' : 'inversion';
+  op._destino = d;
+  const mapa = _leerMapaDestinoOps();
+  const sig = getOpDestinoSig(op);
+  if (sig) {
+    mapa[sig] = d;
+    _guardarMapaDestinoOps(mapa);
+  }
+}
+
+function setAhCompraDestino(destino) {
+  const d = destino === 'ahorro' ? 'ahorro' : 'inversion';
+  const hidden = document.getElementById('ah-destino');
+  if (hidden) hidden.value = d;
+  const btnInv = document.getElementById('btn-ah-dest-inversion');
+  const btnAho = document.getElementById('btn-ah-dest-ahorro');
+  const hint = document.getElementById('ah-destino-hint');
+  const btnSubmit = document.getElementById('btn-guardar-ahorro');
+
+  if (btnInv && btnAho) {
+    if (d === 'ahorro') {
+      btnAho.className = 'h-9 rounded-lg text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 bg-sky-600/25 text-sky-300 border border-sky-500/50 transition-all';
+      btnInv.className = 'h-9 rounded-lg text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 text-slate-400 border border-transparent hover:text-violet-300 hover:bg-slate-800/70 transition-all';
+    } else {
+      btnInv.className = 'h-9 rounded-lg text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 bg-violet-600/25 text-violet-300 border border-violet-500/50 transition-all';
+      btnAho.className = 'h-9 rounded-lg text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 text-slate-400 border border-transparent hover:text-sky-300 hover:bg-slate-800/70 transition-all';
+    }
+  }
+  if (hint) {
+    hint.textContent = d === 'ahorro' ? 'Disponible para tus Metas' : 'Largo plazo (no se toca)';
+    hint.className = d === 'ahorro' ? 'text-[9px] text-sky-400 font-bold' : 'text-[9px] text-violet-400 font-bold';
+  }
+  if (btnSubmit) {
+    const span = btnSubmit.querySelector('span');
+    if (span) span.textContent = d === 'ahorro' ? 'Registrar Ahorro' : 'Registrar Inversión';
+    btnSubmit.className = d === 'ahorro'
+      ? 'w-full bg-sky-600 hover:opacity-90 text-white font-black py-3 rounded-xl border border-white/20 active:scale-95 transition-all flex items-center justify-center gap-2 text-xs uppercase tracking-widest mt-1'
+      : 'w-full bg-green-600 hover:opacity-90 text-white font-black py-3 rounded-xl border border-white/20 active:scale-95 transition-all flex items-center justify-center gap-2 text-xs uppercase tracking-widest mt-1';
+  }
+}
+
+function setAhFiltroDestino(filtro) {
+  ahFiltroDestino = ['todos', 'inversion', 'ahorro'].includes(filtro) ? filtro : 'todos';
+  ahorrosPaginaActual = 1;
+  const estilos = {
+    todos:     { active: 'h-7 px-2.5 rounded-lg text-[9px] font-black uppercase tracking-wider bg-slate-700 text-white transition-all', idle: 'h-7 px-2.5 rounded-lg text-[9px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all' },
+    inversion: { active: 'h-7 px-2.5 rounded-lg text-[9px] font-black uppercase tracking-wider bg-violet-600/35 text-violet-200 border border-violet-500/40 transition-all', idle: 'h-7 px-2.5 rounded-lg text-[9px] font-black uppercase tracking-wider text-slate-400 hover:text-violet-300 transition-all' },
+    ahorro:    { active: 'h-7 px-2.5 rounded-lg text-[9px] font-black uppercase tracking-wider bg-sky-600/35 text-sky-200 border border-sky-500/40 transition-all', idle: 'h-7 px-2.5 rounded-lg text-[9px] font-black uppercase tracking-wider text-slate-400 hover:text-sky-300 transition-all' }
+  };
+  ['todos', 'inversion', 'ahorro'].forEach(k => {
+    const b = document.getElementById('btn-ah-filtro-' + k);
+    if (b) b.className = ahFiltroDestino === k ? estilos[k].active : estilos[k].idle;
+  });
+  renderTablaAhorros();
+}
+
+function toggleDestinoPosicion(encodedBaseKey, destinoActual) {
+  const baseKey = decodeURIComponent(encodedBaseKey || '');
+  if (!baseKey) return;
+  const nuevoDestino = destinoActual === 'ahorro' ? 'inversion' : 'ahorro';
+  const mapa = _leerMapaDestinoOps();
+  let modificadas = 0;
+
+  (operacionesData || []).forEach(op => {
+    const plat = (op.plataforma || op.descripcion || '').trim();
+    const esDolar = isDolarActivo(op);
+    const opMoneda = op.moneda || (esDolar ? 'USD' : 'ARS');
+    const opBaseKey = `${op.tipo}||${(op.ticker||'').toUpperCase()}||${plat}||${opMoneda}`;
+    if (opBaseKey === baseKey && getDestinoOperacion(op) === destinoActual) {
+      op._destino = nuevoDestino;
+      const sig = getOpDestinoSig(op);
+      if (sig) mapa[sig] = nuevoDestino;
+      modificadas++;
+    }
+  });
+
+  _guardarMapaDestinoOps(mapa);
+  renderTablaAhorros();
+  renderTablaOperaciones();
+  poblarSelectorVenta();
+  poblarSelectorCompraExistente();
+  if (typeof renderMetas === 'function') renderMetas();
+  showToast(
+    nuevoDestino === 'ahorro'
+      ? `Movido a Ahorro para Metas (${modificadas} op.) ✓`
+      : `Movido a Capital de Inversión (${modificadas} op.) ✓`,
+    'ok'
+  );
+}
+
+function getResumenCarteraSeparado() {
+  const posiciones = calcularPosicionesNetas();
+  const usdRate = (typeof cotizaciones !== 'undefined' && (cotizaciones.USD_MEP || cotizaciones.USD)) || 1;
+  let totalARS = 0, totalUSD = 0;
+  let inversionARS = 0, inversionUSD = 0, inversionCount = 0;
+  let ahorroARS = 0, ahorroUSD = 0, ahorroCount = 0;
+  const posicionesAhorro = [];
+  const posicionesInversion = [];
+
+  posiciones.forEach(a => {
+    const esDolar = isDolarActivo(a);
+    const activoProxy = {
+      tipo: a.tipo, ticker: a.ticker, descripcion: a.descripcion, plataforma: a.plataforma,
+      cantidad: a.cantidad, precioManual: a.precioRef, precioPromCompra: a.precioPromCompra,
+      costoTotalARS: a.costoTotalARS, costoTotalUSD: a.costoTotalUSD,
+      moneda: a.moneda || (esDolar ? 'USD' : 'ARS')
+    };
+    const precioARS = getPrecioARS(activoProxy);
+    const precioUSD = esDolar ? 1 : getPrecioUSD(activoProxy);
+    const valorARS  = precioARS != null ? a.cantidad * precioARS : (esDolar ? a.cantidad * usdRate : 0);
+    const valorUSD  = esDolar ? a.cantidad : (precioUSD != null ? a.cantidad * precioUSD : (usdRate > 0 ? valorARS / usdRate : 0));
+    const item = { ...a, precioARS, precioUSD, valorARS, valorUSD, esDolar };
+
+    totalARS += valorARS;
+    totalUSD += valorUSD;
+    if (a.destino === 'ahorro') {
+      ahorroARS += valorARS;
+      ahorroUSD += valorUSD;
+      ahorroCount++;
+      posicionesAhorro.push(item);
+    } else {
+      inversionARS += valorARS;
+      inversionUSD += valorUSD;
+      inversionCount++;
+      posicionesInversion.push(item);
+    }
+  });
+
+  posicionesAhorro.sort((a, b) => (b.valorUSD || 0) - (a.valorUSD || 0));
+  posicionesInversion.sort((a, b) => (b.valorUSD || 0) - (a.valorUSD || 0));
+
+  return {
+    totalARS, totalUSD,
+    inversionARS, inversionUSD, inversionCount,
+    ahorroARS, ahorroUSD, ahorroCount,
+    posicionesAhorro, posicionesInversion,
+    usdRate
+  };
+}
+
 function calcularPosicionesNetas() {
   const mapa = {};
   const usdRate = (typeof cotizaciones !== 'undefined' && (cotizaciones.USD_MEP || cotizaciones.USD)) || 1;
@@ -11755,7 +12407,9 @@ function calcularPosicionesNetas() {
     const plat = (op.plataforma || op.descripcion || '').trim();
     const esDolar = isDolarActivo(op);
     const opMoneda = op.moneda || (esDolar ? 'USD' : 'ARS');
-    const key = `${op.tipo}||${(op.ticker||'').toUpperCase()}||${plat}||${opMoneda}`;
+    const opDestino = getDestinoOperacion(op);
+    const baseKey = `${op.tipo}||${(op.ticker||'').toUpperCase()}||${plat}||${opMoneda}`;
+    const key = `${baseKey}||${opDestino}`;
 
     if (!mapa[key]) {
       mapa[key] = {
@@ -11764,6 +12418,9 @@ function calcularPosicionesNetas() {
         descripcion: plat,
         plataforma: plat,
         moneda: opMoneda,
+        destino: opDestino,
+        basePosKey: baseKey,
+        posKey: key,
         cantidad: 0,
         precioRef: 0,
         precioPromCompra: 0,
@@ -12671,7 +13328,9 @@ function renderTablaAhorros() {
     if (badgeContainer) badgeContainer.classList.add('hidden');
 
     renderComposicionCarteraAhorros([], 0, 0);
+    actualizarTarjetasSplitInversionAhorro([], 0, 0);
     poblarSelectorCompraExistente();
+    if (typeof renderMetasResumenEnVivo === 'function') renderMetasResumenEnVivo();
     return;
   }
 
@@ -12726,17 +13385,31 @@ function renderTablaAhorros() {
   // Ordenar de mayor a menor valor en dólares (USD)
   enriquecidas.sort((a, b) => (b.valorUSD || 0) - (a.valorUSD || 0));
 
-  const totalPags = Math.ceil(enriquecidas.length / AHORROS_POR_PAG) || 1;
+  // Actualizar tarjetas de desglose Inversión vs Ahorro (siempre sobre el total real)
+  actualizarTarjetasSplitInversionAhorro(enriquecidas, totalARS, totalUSD);
+
+  // Filtrar tabla según pestaña (Todos / Inversión / Ahorro)
+  const listaFiltrada = ahFiltroDestino === 'todos'
+    ? enriquecidas
+    : enriquecidas.filter(a => (a.destino || 'inversion') === ahFiltroDestino);
+
+  const totalPags = Math.ceil(listaFiltrada.length / AHORROS_POR_PAG) || 1;
   if (ahorrosPaginaActual > totalPags) ahorrosPaginaActual = totalPags;
   if (ahorrosPaginaActual < 1) ahorrosPaginaActual = 1;
 
-  if (pagInfo) pagInfo.textContent = `${ahorrosPaginaActual} / ${totalPags}`;
+  if (pagInfo) pagInfo.textContent = listaFiltrada.length ? `${ahorrosPaginaActual} / ${totalPags}` : '0 / 0';
   if (btnPrev) btnPrev.disabled = ahorrosPaginaActual <= 1;
-  if (btnNext) btnNext.disabled = ahorrosPaginaActual >= totalPags;
+  if (btnNext) btnNext.disabled = ahorrosPaginaActual >= totalPags || !listaFiltrada.length;
 
   const inicio = (ahorrosPaginaActual - 1) * AHORROS_POR_PAG;
-  const slice = enriquecidas.slice(inicio, inicio + AHORROS_POR_PAG);
+  const slice = listaFiltrada.slice(inicio, inicio + AHORROS_POR_PAG);
 
+  if (!slice.length) {
+    const emptyMsg = ahFiltroDestino === 'ahorro'
+      ? 'Todavía no tenés activos marcados como Ahorro para Metas.<br><span class="text-[11px] text-slate-500">Podés marcar "Ahorro (Metas)" al comprar o hacer clic en el badge de cualquier activo en "Todos".</span>'
+      : 'Sin activos en esta vista';
+    tbody.innerHTML = `<tr><td colspan="9" class="text-center py-10 text-slate-400 text-xs">${emptyMsg}</td></tr>`;
+  } else {
   tbody.innerHTML = slice.map((a, i) => {
     const globalIdx = inicio + i;
     const { precioARS, precioUSD, valorARS, valorUSD, esDolar } = a;
@@ -12867,10 +13540,25 @@ function renderTablaAhorros() {
         </button>`;
     }
 
+    const esAhorroDest = (a.destino || 'inversion') === 'ahorro';
+    const safeBaseKey = encodeURIComponent(a.basePosKey || `${a.tipo}||${(a.ticker||'').toUpperCase()}||${(a.plataforma||a.descripcion||'').trim()}||${a.moneda || (esDolar ? 'USD' : 'ARS')}`);
+    const destBadgeBtn = esAhorroDest
+      ? `<button type="button" onclick="toggleDestinoPosicion('${safeBaseKey}', 'ahorro')" title="Destino: Ahorro (para Metas). Hacé clic para mover a Inversión"
+                 class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-[8.5px] font-black uppercase tracking-wider transition-colors">
+           <i class="fas fa-bullseye text-[7.5px]"></i>Ahorro
+         </button>`
+      : `<button type="button" onclick="toggleDestinoPosicion('${safeBaseKey}', 'inversion')" title="Destino: Inversión (largo plazo). Hacé clic para mover a Ahorro (Metas)"
+                 class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/30 text-[8.5px] font-black uppercase tracking-wider transition-colors">
+           <i class="fas fa-chart-line text-[7.5px]"></i>Inversión
+         </button>`;
+
     return `
       <tr class="table-row border-b border-slate-800 fade-row ${flashCls}" style="animation-delay:${i*0.03}s">
         <td class="px-2.5 py-2.5 text-xs whitespace-nowrap">
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border ${pillCls} text-[10px] font-bold">${tipoIcon[a.tipo]||'💎'} ${a.tipo}</span>
+          <div class="flex flex-col items-start">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border ${pillCls} text-[10px] font-bold">${tipoIcon[a.tipo]||'💎'} ${a.tipo}</span>
+            ${destBadgeBtn}
+          </div>
         </td>
         <td class="px-2.5 py-2.5 text-xs">
           <div class="flex items-center justify-between gap-1.5">
@@ -12909,6 +13597,7 @@ function renderTablaAhorros() {
         <td class="px-2.5 py-2.5 text-xs text-right whitespace-nowrap">${rendUSDHtml}</td>
       </tr>`;
   }).join('');
+  }
 
   renderComposicionCarteraAhorros(enriquecidas, totalARS, totalUSD);
 
@@ -13102,6 +13791,52 @@ function renderTablaAhorros() {
   }
 
   poblarSelectorCompraExistente();
+  if (typeof renderMetasResumenEnVivo === 'function') renderMetasResumenEnVivo();
+}
+
+function actualizarTarjetasSplitInversionAhorro(enriquecidas, totalARS, totalUSD) {
+  let invARS = 0, invUSD = 0, invCount = 0;
+  let ahoARS = 0, ahoUSD = 0, ahoCount = 0;
+  (enriquecidas || []).forEach(a => {
+    const vA = a.valorARS || 0;
+    const vU = a.valorUSD || 0;
+    if ((a.destino || 'inversion') === 'ahorro') {
+      ahoARS += vA; ahoUSD += vU; ahoCount++;
+    } else {
+      invARS += vA; invUSD += vU; invCount++;
+    }
+  });
+  const baseTotal = totalUSD > 0 ? totalUSD : (totalARS > 0 ? totalARS : 0);
+  const invPct = baseTotal > 0 ? ((totalUSD > 0 ? invUSD : invARS) / baseTotal) * 100 : 0;
+  const ahoPct = baseTotal > 0 ? ((totalUSD > 0 ? ahoUSD : ahoARS) / baseTotal) * 100 : 0;
+
+  const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setTxt('ah-split-inv-ars', '$' + Math.round(invARS).toLocaleString('es-AR'));
+  setTxt('ah-split-inv-usd', 'U$S ' + invUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  setTxt('ah-split-inv-pct', invPct.toFixed(1) + '%');
+  setTxt('ah-split-inv-count', `${invCount} act.`);
+  const invBar = document.getElementById('ah-split-inv-bar');
+  if (invBar) invBar.style.width = `${Math.min(100, invPct)}%`;
+
+  setTxt('ah-split-aho-ars', '$' + Math.round(ahoARS).toLocaleString('es-AR'));
+  setTxt('ah-split-aho-usd', 'U$S ' + ahoUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  setTxt('ah-split-aho-pct', ahoPct.toFixed(1) + '%');
+  setTxt('ah-split-aho-count', `${ahoCount} activo${ahoCount !== 1 ? 's' : ''} marcado${ahoCount !== 1 ? 's' : ''} como Ahorro`);
+  const ahoBar = document.getElementById('ah-split-aho-bar');
+  if (ahoBar) ahoBar.style.width = `${Math.min(100, ahoPct)}%`;
+
+  const elMetasInfo = document.getElementById('ah-split-aho-metas-info');
+  if (elMetasInfo) {
+    if (typeof calcularAsignadoMetasUSD === 'function') {
+      const asigUSD = calcularAsignadoMetasUSD();
+      const libreUSD = ahoUSD - asigUSD;
+      const cls = libreUSD < -0.01 ? 'mono text-rose-400 font-black' : 'mono text-sky-300/90';
+      elMetasInfo.className = cls;
+      elMetasInfo.textContent = `Asignado: U$S ${asigUSD.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} · Libre: U$S ${libreUSD.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+    } else {
+      elMetasInfo.textContent = `Disponible para metas: U$S ${ahoUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+  }
 }
 
 function mostrarModalFallidos(items) {
@@ -13737,7 +14472,8 @@ function poblarSelectorCompraExistente() {
     if (isDivisaActivo(a)) tickerLabel = (a.ticker || 'USD').toUpperCase();
     else if (isCriptoActivo(a)) tickerLabel = (a.ticker || 'BTC').toUpperCase();
     
-    const label = `${tickerLabel || a.tipo} (${a.tipo})${monStr}${platStr} · Cant: ${a.cantidad.toLocaleString('es-AR', { maximumFractionDigits: 4 })}`;
+    const destTag = a.destino === 'ahorro' ? ' [🎯 Ahorro]' : ' [📈 Inv.]';
+    const label = `${tickerLabel || a.tipo} (${a.tipo})${monStr}${destTag}${platStr} · Cant: ${a.cantidad.toLocaleString('es-AR', { maximumFractionDigits: 4 })}`;
     const opt   = new Option(label, i);
     sel.appendChild(opt);
   });
@@ -13789,6 +14525,9 @@ function onCompraActivoExistenteChange() {
   if (chkUsd) {
     chkUsd.checked = (a.moneda === 'USD');
     onMonedaCotizacionChange();
+  }
+  if (typeof setAhCompraDestino === 'function') {
+    setAhCompraDestino(a.destino || 'inversion');
   }
 
   // Si tiene precio de referencia en USD o ARS:
@@ -13866,6 +14605,8 @@ document.getElementById('ahorrosForm').addEventListener('submit', async e => {
 
   const totalUSD = esDolar ? cant : (cant * precioUSD);
 
+  const destinoSel = document.getElementById('ah-destino')?.value === 'ahorro' ? 'ahorro' : 'inversion';
+
   // Columna G: Precio en ARS (op.precio)
   // Columna H: Precio en USD guardado de forma fija (op.precioCompra)
   const opCompra = {
@@ -13882,12 +14623,14 @@ document.getElementById('ahorrosForm').addEventListener('submit', async e => {
     totalARS,
     totalUSD,
     pnl: 0,
-    moneda: esUSD ? 'USD' : 'ARS'
+    moneda: esUSD ? 'USD' : 'ARS',
+    _destino: destinoSel
   };
 
   try {
     await fetch(scriptURL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ accion: 'registrarOperacion', ...opCompra }) });
     opCompra._rawIdx = Date.now();
+    setDestinoOperacion(opCompra, destinoSel);
     operacionesData.unshift(opCompra);
     ordenarOperacionesDesc();
     opsPaginaActual = 1;
@@ -13896,8 +14639,9 @@ document.getElementById('ahorrosForm').addEventListener('submit', async e => {
     renderTablaOperaciones();
     renderPnlTotal();
     actualizarDatalistActivos();
-    showToast('Inversión registrada ✓', 'ok');
+    showToast(destinoSel === 'ahorro' ? 'Ahorro para metas registrado ✓' : 'Inversión registrada ✓', 'ok');
     document.getElementById('ahorrosForm').reset();
+    setAhCompraDestino('inversion');
     const chkUsd = document.getElementById('ah-moneda-usd');
     if (chkUsd) { chkUsd.checked = false; onMonedaCotizacionChange(); }
     aplicarColorTipoCompraAhorro('');
@@ -13944,7 +14688,8 @@ function poblarSelectorVenta() {
     if (isDivisaActivo(a)) nom = 'Dólar (USD)';
     else if (isCriptoActivo(a)) nom = (a.ticker || 'BTC').toUpperCase();
     else if (a.ticker) nom = `${a.tipo} (${a.ticker.toUpperCase()})`;
-    const label = `${nom}${monStr}${platStr} (${a.cantidad.toLocaleString('es-AR', {maximumFractionDigits:8})})`;
+    const destTag = a.destino === 'ahorro' ? ' [🎯 Ahorro]' : ' [📈 Inv.]';
+    const label = `${nom}${monStr}${destTag}${platStr} (${a.cantidad.toLocaleString('es-AR', {maximumFractionDigits:8})})`;
     const opt   = new Option(label, i);
     sel.appendChild(opt);
   });
@@ -14041,6 +14786,7 @@ document.getElementById('ventaForm').addEventListener('submit', async e => {
   btn.disabled   = true;
   btn.innerHTML  = '<i class="fas fa-circle-notch fa-spin"></i><span>Registrando...</span>';
 
+  const ventaDestino = activo.destino || 'inversion';
   const nuevaOp = {
     fecha:        new Date().toISOString(),
     operacion:    'Venta',
@@ -14055,12 +14801,14 @@ document.getElementById('ventaForm').addEventListener('submit', async e => {
     totalARS,
     totalUSD,
     pnl,
-    moneda:       esUSD ? 'USD' : 'ARS'
+    moneda:       esUSD ? 'USD' : 'ARS',
+    _destino:     ventaDestino
   };
 
   try {
     await fetch(scriptURL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ accion: 'registrarOperacion', ...nuevaOp }) });
     nuevaOp._rawIdx = Date.now();
+    setDestinoOperacion(nuevaOp, ventaDestino);
     operacionesData.unshift(nuevaOp);
     ordenarOperacionesDesc();
     opsPaginaActual = 1;
@@ -14273,9 +15021,13 @@ function renderTablaOperaciones() {
     const hasPnl     = esVenta && op.pnl !== 0;
     const pnlPos     = op.pnl >= 0;
     const fechaStr   = op.fecha ? new Date(op.fecha).toLocaleDateString('es-AR', { day:'2-digit', month:'2-digit', year:'2-digit' }) : '—';
+    const opDest = getDestinoOperacion(op);
+    const destPillOp = opDest === 'ahorro'
+      ? '<span class="mt-0.5 inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[8.5px] font-black uppercase">🎯 Ahorro</span>'
+      : '<span class="mt-0.5 inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-violet-500/15 text-violet-300 border border-violet-500/25 text-[8.5px] font-black uppercase">📈 Inv.</span>';
     const opBadge    = esVenta
-      ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">▲ Venta</span>'
-      : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px] font-bold">▼ Compra</span>';
+      ? `<div class="flex flex-col items-start"><span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">▲ Venta</span>${destPillOp}</div>`
+      : `<div class="flex flex-col items-start"><span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px] font-bold">▼ Compra</span>${destPillOp}</div>`;
     const pctOp      = (hasPnl && op.precioCompra > 0) ? (((op.precio - op.precioCompra) / op.precioCompra) * 100) : null;
     const pnlCell    = hasPnl
       ? `<div class="flex flex-col items-end">
@@ -14440,6 +15192,10 @@ function abrirModalEditarOperacion(idx) {
     chkUsd.checked = (op.moneda === 'USD');
     onOpEditMonedaChange();
   }
+  const selDest = document.getElementById('op-edit-destino');
+  if (selDest) {
+    selDest.value = getDestinoOperacion(op);
+  }
 
   document.getElementById('modal-editar-op').classList.remove('hidden');
 }
@@ -14478,13 +15234,17 @@ async function guardarEdicionOperacion() {
   const dOficial = cotizaciones.USD || cotizaciones.USD_MEP || 1;
   const precioUSDCalc = operacion === 'Compra' ? (esUSD ? precio : (dOficial > 0 ? Number((precio / dOficial).toFixed(4)) : precioComp)) : (precioComp || 0);
 
+  const destinoNuevo = document.getElementById('op-edit-destino')?.value === 'ahorro' ? 'ahorro' : 'inversion';
   const totalUSDCalc = isDolarActivo(anterior) ? cantidad : (cantidad * precioUSDCalc);
 
-  operacionesData[pendingEditOpIdx] = {
+  const opActualizada = {
     ...anterior, fecha: fechaISO, operacion, descripcion, plataforma: descripcion,
     cantidad, precio, precioCompra: (precioComp > 0 && Math.abs(precioComp - precio) > 0.01) ? precioComp : precioUSDCalc,
-    precioUSD: precioUSDCalc, totalARS, totalUSD: totalUSDCalc, pnl, moneda: esUSD ? 'USD' : 'ARS'
+    precioUSD: precioUSDCalc, totalARS, totalUSD: totalUSDCalc, pnl, moneda: esUSD ? 'USD' : 'ARS',
+    _destino: destinoNuevo
   };
+  operacionesData[pendingEditOpIdx] = opActualizada;
+  setDestinoOperacion(opActualizada, destinoNuevo);
 
   cerrarModalEditarOp();
   ordenarOperacionesDesc();
@@ -28571,6 +29331,1172 @@ function renderModalPrevisionDeudas(modeloParam = null, focoMesYM = null) {
   }).join('');
 }
 
+// ═══════════════════════════════════════════════════════════════════════════════
+// ─── MÓDULO METAS (LOCALSTORAGE + VÍNCULO EN VIVO CON FONDO DE AHORRO) ───────
+// ═══════════════════════════════════════════════════════════════════════════════
+const METAS_STORAGE_KEY = 'gp_metas_v1';
+let metasData = [];
+let metasIniciado = false;
+let meFiltroEstado = 'activa'; // 'activa' | 'pausada' | 'completada' | 'todas'
+let chartMetasInst = null;
+
+const METAS_CAT_ICON = {
+  'Viaje': '✈️',
+  'Vehículo': '🚗',
+  'Hogar': '🏠',
+  'Tecnología': '💻',
+  'Fondo de Emergencia': '🛡️',
+  'Educación': '🎓',
+  'Salud': '❤️',
+  'Experiencias': '🎟️',
+  'Otro': '🎯'
+};
+
+function _cargarMetasStorage() {
+  try {
+    const raw = localStorage.getItem(METAS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    metasData = Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    metasData = [];
+  }
+  return metasData;
+}
+
+function _guardarMetasStorage() {
+  try {
+    localStorage.setItem(METAS_STORAGE_KEY, JSON.stringify(metasData || []));
+  } catch (e) {}
+}
+
+function _metasGetTC() {
+  const tc = (typeof cotizaciones !== 'undefined' && (cotizaciones.USD_MEP || cotizaciones.USD || cotizaciones.USD_BLUE)) || 0;
+  return tc > 0 ? tc : 1200;
+}
+
+function _metasTieneTCReal() {
+  return typeof cotizaciones !== 'undefined' && ((cotizaciones.USD_MEP || 0) > 0 || (cotizaciones.USD || 0) > 0);
+}
+
+function _metaToUSD(monto, moneda) {
+  const v = parseFloat(monto) || 0;
+  if (moneda === 'ARS') {
+    const tc = _metasGetTC();
+    return tc > 0 ? v / tc : 0;
+  }
+  return v;
+}
+
+function _metaToARS(monto, moneda) {
+  const v = parseFloat(monto) || 0;
+  if (moneda === 'USD') {
+    return v * _metasGetTC();
+  }
+  return v;
+}
+
+function _fmtMetaMoneda(monto, moneda, decUSD = 0) {
+  const v = parseFloat(monto) || 0;
+  if (moneda === 'ARS') return '$' + Math.round(v).toLocaleString('es-AR');
+  return 'U$S ' + v.toLocaleString('en-US', { minimumFractionDigits: decUSD, maximumFractionDigits: decUSD });
+}
+
+function _metasUltimoSueldoNetoARS() {
+  try {
+    let arr = (typeof sueldosData !== 'undefined' && Array.isArray(sueldosData) && sueldosData.length)
+      ? sueldosData
+      : (typeof leerCacheModulo === 'function' ? (leerCacheModulo('sueldos') || []) : []);
+    if (!Array.isArray(arr) || !arr.length) return 0;
+    const noSac = arr.filter(s => !s.esSac && (parseFloat(s.neto) || 0) > 0);
+    const ref = noSac[0] || arr[0];
+    return parseFloat(ref?.neto) || 0;
+  } catch (e) { return 0; }
+}
+
+function calcularAsignadoMetasUSD() {
+  if (!metasData.length) _cargarMetasStorage();
+  return (metasData || []).reduce((acc, m) => {
+    if (m.estado === 'completada') return acc;
+    return acc + _metaToUSD(m.asignado || 0, m.moneda || 'USD');
+  }, 0);
+}
+
+function _metasResumenFondo() {
+  const cartera = typeof getResumenCarteraSeparado === 'function'
+    ? getResumenCarteraSeparado()
+    : { ahorroUSD: 0, ahorroARS: 0, ahorroCount: 0, posicionesAhorro: [], inversionUSD: 0, inversionARS: 0, usdRate: _metasGetTC() };
+
+  const tc = _metasGetTC();
+  const asignadoUSD = calcularAsignadoMetasUSD();
+  const asignadoARS = asignadoUSD * tc;
+  const libreUSD = (cartera.ahorroUSD || 0) - asignadoUSD;
+  const libreARS = libreUSD * tc;
+
+  return {
+    fondoAhorroUSD: cartera.ahorroUSD || 0,
+    fondoAhorroARS: cartera.ahorroARS || 0,
+    ahorroCount: cartera.ahorroCount || 0,
+    posicionesAhorro: cartera.posicionesAhorro || [],
+    inversionUSD: cartera.inversionUSD || 0,
+    inversionARS: cartera.inversionARS || 0,
+    asignadoUSD,
+    asignadoARS,
+    libreUSD,
+    libreARS,
+    tc
+  };
+}
+
+function _calcMetricasMeta(meta) {
+  const obj = Math.max(0, parseFloat(meta.montoObjetivo) || 0);
+  const asig = Math.max(0, parseFloat(meta.asignado) || 0);
+  const moneda = meta.moneda || 'USD';
+  const faltante = Math.max(0, obj - asig);
+  const pct = obj > 0 ? Math.min(100, (asig / obj) * 100) : 0;
+
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  let targetDate = null;
+  if (meta.fechaObjetivo) {
+    const parts = String(meta.fechaObjetivo).split('-');
+    if (parts.length === 3) {
+      targetDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    }
+  }
+
+  let diasRestantes = 0;
+  let mesesRestantes = 0;
+  if (targetDate && !isNaN(targetDate.getTime())) {
+    diasRestantes = Math.ceil((targetDate.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24));
+    mesesRestantes = Math.max(0, diasRestantes / 30.4375);
+  }
+
+  const mensualNecesario = faltante <= 0.01
+    ? 0
+    : (mesesRestantes >= 1 ? (faltante / mesesRestantes) : faltante);
+
+  const aportePlan = Math.max(0, parseFloat(meta.aporteMensual) || 0);
+  let fechaEstimadaStr = null;
+  let estadoViab = { texto: 'En curso', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/30', icon: 'fa-clock' };
+
+  if (meta.estado === 'completada') {
+    estadoViab = { texto: 'Completada', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', icon: 'fa-trophy' };
+  } else if (meta.estado === 'pausada') {
+    estadoViab = { texto: 'Pausada', cls: 'bg-slate-700/60 text-slate-300 border-slate-600', icon: 'fa-pause' };
+  } else if (faltante <= 0.01) {
+    estadoViab = { texto: '¡Lista para cumplir!', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', icon: 'fa-circle-check' };
+  } else if (diasRestantes < 0) {
+    estadoViab = { texto: 'Fecha vencida', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40', icon: 'fa-triangle-exclamation' };
+  } else if (aportePlan > 0) {
+    const mesesEst = Math.ceil(faltante / aportePlan);
+    const fEst = new Date(hoy.getFullYear(), hoy.getMonth() + mesesEst, 1);
+    fechaEstimadaStr = fEst.toLocaleDateString('es-AR', { month: 'short', year: 'numeric' });
+    if (aportePlan >= mensualNecesario * 0.98) {
+      estadoViab = { texto: 'A tiempo', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35', icon: 'fa-check' };
+    } else if (aportePlan >= mensualNecesario * 0.72) {
+      estadoViab = { texto: 'Ajustada', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35', icon: 'fa-gauge' };
+    } else {
+      estadoViab = { texto: 'Atrasada', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/35', icon: 'fa-bolt' };
+    }
+  } else if (diasRestantes <= 60 && pct < 75) {
+    estadoViab = { texto: 'Próxima', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35', icon: 'fa-hourglass-half' };
+  }
+
+  let cuentaRegresiva = 'Sin fecha';
+  if (targetDate && !isNaN(targetDate.getTime())) {
+    if (diasRestantes < 0) {
+      cuentaRegresiva = `Venció hace ${Math.abs(diasRestantes)} d`;
+    } else if (diasRestantes === 0) {
+      cuentaRegresiva = 'Vence hoy';
+    } else if (diasRestantes < 45) {
+      cuentaRegresiva = `Faltan ${diasRestantes} días`;
+    } else {
+      const mEnt = Math.floor(diasRestantes / 30.4375);
+      const aEnt = Math.floor(mEnt / 12);
+      const mRest = mEnt % 12;
+      cuentaRegresiva = aEnt > 0
+        ? `Faltan ${aEnt}a ${mRest > 0 ? mRest + 'm' : ''}`.trim()
+        : `Faltan ${mEnt} meses`;
+    }
+  }
+
+  const fechaLabel = targetDate && !isNaN(targetDate.getTime())
+    ? targetDate.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' })
+    : '—';
+
+  return {
+    obj, asig, faltante, pct, moneda,
+    objUSD: _metaToUSD(obj, moneda),
+    objARS: _metaToARS(obj, moneda),
+    asigUSD: _metaToUSD(asig, moneda),
+    asigARS: _metaToARS(asig, moneda),
+    faltUSD: _metaToUSD(faltante, moneda),
+    faltARS: _metaToARS(faltante, moneda),
+    mensualNecesario,
+    mensualUSD: _metaToUSD(mensualNecesario, moneda),
+    mensualARS: _metaToARS(mensualNecesario, moneda),
+    diasRestantes, mesesRestantes,
+    cuentaRegresiva, fechaLabel,
+    fechaEstimadaStr, estadoViab
+  };
+}
+
+async function iniciarMetas() {
+  _cargarMetasStorage();
+  if (!metasIniciado) {
+    metasIniciado = true;
+    const inpFecha = document.getElementById('me-fecha');
+    if (inpFecha && !inpFecha.value) {
+      setMeFechaRapida(12);
+    }
+    const form = document.getElementById('metasForm');
+    if (form && !form._metasBound) {
+      form._metasBound = true;
+      form.addEventListener('submit', onMetasFormSubmit);
+    }
+  }
+
+  // Asegurar que las posiciones de Inversiones y cotizaciones estén cargadas para el vínculo con Ahorro
+  if (typeof iniciarAhorros === 'function' && (!ahorrosIniciado || !operacionesData.length)) {
+    iniciarAhorros();
+  }
+
+  renderMetas();
+}
+
+function renderMetasResumenEnVivo() {
+  // Llamado desde renderTablaAhorros cuando llegan cotizaciones o cambian activos
+  if (metasIniciado || document.getElementById('section-metas')?.classList.contains('section-active')) {
+    renderMetas();
+  }
+}
+
+function setMePrioridad(prio) {
+  const val = ['Alta', 'Media', 'Baja'].includes(prio) ? prio : 'Media';
+  const hidden = document.getElementById('me-prioridad');
+  if (hidden) hidden.value = val;
+  const estilos = {
+    Alta:  'rounded-lg text-[10px] font-black uppercase bg-rose-500/20 text-rose-300 border border-rose-500/40 transition-all',
+    Media: 'rounded-lg text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40 transition-all',
+    Baja:  'rounded-lg text-[10px] font-black uppercase bg-slate-700/70 text-slate-200 border border-slate-500/40 transition-all'
+  };
+  const idle = 'rounded-lg text-[10px] font-black uppercase text-slate-400 hover:text-white border border-transparent transition-all';
+  ['Alta', 'Media', 'Baja'].forEach(p => {
+    const b = document.getElementById('btn-me-prio-' + p);
+    if (b) b.className = p === val ? estilos[p] : idle;
+  });
+}
+
+function setMeMoneda(moneda) {
+  const m = moneda === 'ARS' ? 'ARS' : 'USD';
+  const hidden = document.getElementById('me-moneda');
+  if (hidden) hidden.value = m;
+  const btnUsd = document.getElementById('btn-me-mon-USD');
+  const btnArs = document.getElementById('btn-me-mon-ARS');
+  const activeCls = 'px-2.5 rounded-lg text-[10px] font-black mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all';
+  const idleCls   = 'px-2.5 rounded-lg text-[10px] font-black mono text-slate-400 hover:text-white border border-transparent transition-all';
+  if (btnUsd) btnUsd.className = m === 'USD' ? activeCls : idleCls;
+  if (btnArs) btnArs.className = m === 'ARS' ? activeCls : idleCls;
+
+  const sim = m === 'USD' ? 'U$S' : '$';
+  ['me-monto-simbolo', 'me-asig-simbolo', 'me-ap-simbolo'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = sim;
+  });
+  meRecalcularPreview();
+}
+
+function setMeFechaRapida(meses) {
+  const d = new Date();
+  d.setMonth(d.getMonth() + meses);
+  const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const inp = document.getElementById('me-fecha');
+  if (inp) inp.value = iso;
+  meRecalcularPreview();
+}
+
+function setMeAsignarMaxLibre() {
+  const moneda = document.getElementById('me-moneda')?.value || 'USD';
+  const obj = parseFloat(document.getElementById('me-monto')?.value) || 0;
+  const fondo = _metasResumenFondo();
+  const libreMon = Math.max(0, moneda === 'ARS' ? fondo.libreARS : fondo.libreUSD);
+  const sugerido = obj > 0 ? Math.min(obj, libreMon) : libreMon;
+  const inp = document.getElementById('me-asignar-inicial');
+  if (inp) {
+    inp.value = moneda === 'ARS' ? Math.round(sugerido) : Number(sugerido.toFixed(2));
+  }
+  meRecalcularPreview();
+}
+
+function meRecalcularPreview() {
+  const monto = parseFloat(document.getElementById('me-monto')?.value) || 0;
+  const moneda = document.getElementById('me-moneda')?.value || 'USD';
+  const fecha = document.getElementById('me-fecha')?.value || '';
+  const asigIni = Math.max(0, parseFloat(document.getElementById('me-asignar-inicial')?.value) || 0);
+  const eqHint = document.getElementById('me-monto-eq-hint');
+  const libreHint = document.getElementById('me-libre-form-hint');
+  const preview = document.getElementById('me-preview');
+
+  const fondo = _metasResumenFondo();
+  if (libreHint) {
+    const libreMon = moneda === 'ARS' ? fondo.libreARS : fondo.libreUSD;
+    const libreTxt = _fmtMetaMoneda(Math.max(0, libreMon), moneda, moneda === 'USD' ? 2 : 0);
+    libreHint.textContent = `Ahorro libre disponible: ${libreTxt}`;
+    libreHint.className = libreMon < 0 ? 'text-[9.5px] text-rose-400 font-bold mono px-1 -mt-1' : 'text-[9.5px] text-sky-400/90 mono px-1 -mt-1';
+  }
+
+  if (eqHint) {
+    if (monto > 0) {
+      eqHint.textContent = moneda === 'USD'
+        ? `≈ $${Math.round(_metaToARS(monto, 'USD')).toLocaleString('es-AR')} ARS`
+        : `≈ U$S ${_metaToUSD(monto, 'ARS').toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+    } else {
+      eqHint.textContent = moneda === 'USD' ? '≈ $0 ARS' : '≈ U$S 0';
+    }
+  }
+
+  if (!preview) return;
+  if (!monto || monto <= 0 || !fecha) {
+    preview.classList.add('hidden');
+    return;
+  }
+
+  const mCalc = _calcMetricasMeta({ montoObjetivo: monto, asignado: asigIni, moneda, fechaObjetivo: fecha, estado: 'activa' });
+  preview.classList.remove('hidden');
+  document.getElementById('me-prev-tiempo').textContent = mCalc.cuentaRegresiva;
+  document.getElementById('me-prev-mensual').textContent = mCalc.mensualNecesario > 0
+    ? `${_fmtMetaMoneda(mCalc.mensualNecesario, moneda, moneda === 'USD' ? 0 : 0)} / mes`
+    : '¡Cubierta 100%!';
+
+  const sueldoNetoARS = _metasUltimoSueldoNetoARS();
+  const rowSueldo = document.getElementById('me-prev-sueldo-row');
+  const elSueldo = document.getElementById('me-prev-sueldo');
+  if (rowSueldo && elSueldo && sueldoNetoARS > 0 && mCalc.mensualARS > 0) {
+    const pctSueldo = (mCalc.mensualARS / sueldoNetoARS) * 100;
+    rowSueldo.classList.remove('hidden');
+    elSueldo.textContent = `${pctSueldo.toFixed(1)}% de tu neto`;
+    elSueldo.className = `mono font-black ${pctSueldo > 50 ? 'text-rose-400' : (pctSueldo > 25 ? 'text-amber-300' : 'text-emerald-300')}`;
+  } else if (rowSueldo) {
+    rowSueldo.classList.add('hidden');
+  }
+}
+
+function onMetasFormSubmit(e) {
+  e.preventDefault();
+  const nombre = (document.getElementById('me-nombre')?.value || '').trim();
+  const categoria = document.getElementById('me-categoria')?.value || 'Otro';
+  const prioridad = document.getElementById('me-prioridad')?.value || 'Media';
+  const monto = parseFloat(document.getElementById('me-monto')?.value) || 0;
+  const moneda = document.getElementById('me-moneda')?.value === 'ARS' ? 'ARS' : 'USD';
+  const fecha = document.getElementById('me-fecha')?.value || '';
+  const asigIni = Math.max(0, parseFloat(document.getElementById('me-asignar-inicial')?.value) || 0);
+  const aportePlan = Math.max(0, parseFloat(document.getElementById('me-aporte-mensual')?.value) || 0);
+  const notas = (document.getElementById('me-notas')?.value || '').trim();
+
+  if (!nombre) return showToast('Ingresá el nombre de la meta', 'error');
+  if (!monto || monto <= 0) return showToast('Ingresá un monto objetivo válido', 'error');
+  if (!fecha) return showToast('Elegí una fecha objetivo', 'error');
+
+  if (asigIni > 0) {
+    const fondo = _metasResumenFondo();
+    const asigUSD = _metaToUSD(asigIni, moneda);
+    if (asigUSD > fondo.libreUSD + 0.05) {
+      return showToast(
+        fondo.fondoAhorroUSD <= 0.01
+          ? 'No tenés activos marcados como Ahorro en Inversiones todavía'
+          : `Solo tenés ${_fmtMetaMoneda(Math.max(0, moneda === 'ARS' ? fondo.libreARS : fondo.libreUSD), moneda, moneda === 'USD' ? 2 : 0)} de Ahorro libre`,
+        'error'
+      );
+    }
+  }
+
+  const nowIso = new Date().toISOString();
+  const nuevaMeta = {
+    id: 'meta_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    nombre,
+    categoria,
+    prioridad,
+    montoObjetivo: monto,
+    moneda,
+    fechaObjetivo: fecha,
+    aporteMensual: aportePlan,
+    asignado: Math.min(monto, asigIni),
+    notas,
+    estado: 'activa',
+    creadaEn: nowIso,
+    completadaEn: null,
+    historial: asigIni > 0
+      ? [{ fecha: nowIso, tipo: 'asignar', monto: Math.min(monto, asigIni), nota: 'Asignación inicial desde Ahorro' }]
+      : []
+  };
+
+  metasData.unshift(nuevaMeta);
+  _guardarMetasStorage();
+
+  document.getElementById('metasForm').reset();
+  setMePrioridad('Media');
+  setMeMoneda('USD');
+  setMeFechaRapida(12);
+  document.getElementById('me-preview')?.classList.add('hidden');
+
+  if (meFiltroEstado === 'completada' || meFiltroEstado === 'pausada') {
+    setMeFiltroEstado('activa');
+  } else {
+    renderMetas();
+  }
+  if (typeof renderTablaAhorros === 'function') renderTablaAhorros();
+  showToast('Meta creada ✓', 'ok');
+}
+
+function setMeFiltroEstado(estado) {
+  meFiltroEstado = ['activa', 'pausada', 'completada', 'todas'].includes(estado) ? estado : 'activa';
+  const estilos = {
+    activa:     'h-8 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider bg-sky-600/25 text-sky-300 border border-sky-500/40 transition-all',
+    pausada:    'h-8 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 transition-all',
+    completada: 'h-8 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all',
+    todas:      'h-8 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider bg-slate-700 text-white border border-slate-500/40 transition-all'
+  };
+  const idle = 'h-8 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider text-slate-400 hover:text-white border border-transparent transition-all';
+  ['activa', 'pausada', 'completada', 'todas'].forEach(k => {
+    const b = document.getElementById('me-tab-' + k);
+    if (b) b.className = k === meFiltroEstado ? estilos[k] : idle;
+  });
+  renderMetas();
+}
+
+function toggleListaActivosAhorroMetas() {
+  const panel = document.getElementById('me-activos-ahorro-panel');
+  const chev = document.getElementById('me-activos-chevron');
+  if (!panel) return;
+  const hidden = panel.classList.toggle('hidden');
+  if (chev) chev.style.transform = hidden ? '' : 'rotate(180deg)';
+}
+
+function irAInversionesFiltroAhorro() {
+  showSection('ahorros');
+  if (typeof setAhFiltroDestino === 'function') setAhFiltroDestino('ahorro');
+  if (typeof setAhCompraDestino === 'function') setAhCompraDestino('ahorro');
+}
+
+function renderMetas() {
+  _cargarMetasStorage();
+  const fondo = _metasResumenFondo();
+
+  // 1. Actualizar Banner Puente Fondo de Ahorro
+  const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setTxt('me-fondo-activos-badge', `${fondo.ahorroCount} activo${fondo.ahorroCount !== 1 ? 's' : ''} de ahorro`);
+  const invPill = document.getElementById('me-fondo-inv-intocable-pill');
+  if (invPill) {
+    invPill.innerHTML = `<i class="fas fa-shield-halved text-[8px] mr-1"></i>Inversión separada: U$S ${Math.round(fondo.inversionUSD).toLocaleString('en-US')}`;
+  }
+
+  setTxt('me-fondo-total-usd', 'U$S ' + fondo.fondoAhorroUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  setTxt('me-fondo-total-ars', '$' + Math.round(fondo.fondoAhorroARS).toLocaleString('es-AR'));
+
+  setTxt('me-fondo-asig-usd', 'U$S ' + fondo.asignadoUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const pctFondoUsado = fondo.fondoAhorroUSD > 0 ? Math.min(999, (fondo.asignadoUSD / fondo.fondoAhorroUSD) * 100) : 0;
+  setTxt('me-fondo-asig-pct', `${pctFondoUsado.toFixed(0)}% del fondo`);
+
+  const libreBox = document.getElementById('me-fondo-libre-box');
+  const libreUsdEl = document.getElementById('me-fondo-libre-usd');
+  const libreArsEl = document.getElementById('me-fondo-libre-ars');
+  const esDeficit = fondo.libreUSD < -0.05;
+  if (libreBox) {
+    libreBox.className = esDeficit
+      ? 'bg-rose-950/30 border border-rose-500/50 rounded-xl px-3 py-2'
+      : 'bg-slate-900/80 border border-emerald-500/30 rounded-xl px-3 py-2';
+  }
+  if (libreUsdEl) {
+    libreUsdEl.className = `text-sm sm:text-base font-black mono leading-tight mt-0.5 ${esDeficit ? 'text-rose-300' : 'text-emerald-300'}`;
+    libreUsdEl.textContent = (esDeficit ? '-' : '') + 'U$S ' + Math.abs(fondo.libreUSD).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  if (libreArsEl) {
+    libreArsEl.className = `text-[9.5px] font-bold mono ${esDeficit ? 'text-rose-400' : 'text-emerald-400/80'}`;
+    libreArsEl.textContent = esDeficit
+      ? 'Supera tu Ahorro actual'
+      : '$' + Math.round(Math.max(0, fondo.libreARS)).toLocaleString('es-AR');
+  }
+
+  setTxt('me-tc-live-pill', _metasTieneTCReal() ? `TC ref: $${Math.round(fondo.tc).toLocaleString('es-AR')}` : 'TC ref: cargando...');
+
+  // Lista desplegable de activos marcados como Ahorro
+  const listaActivosEl = document.getElementById('me-activos-ahorro-lista');
+  if (listaActivosEl) {
+    if (!fondo.posicionesAhorro.length) {
+      listaActivosEl.innerHTML = `
+        <div class="w-full flex items-center justify-between gap-2 text-xs text-slate-400 py-1">
+          <span>Todavía no marcás ningún activo como <strong class="text-sky-300">Ahorro</strong> en Inversiones.</span>
+          <button type="button" onclick="irAInversionesFiltroAhorro()" class="px-2.5 py-1 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 text-sky-300 text-[10px] font-black uppercase">Ir a Inversiones</button>
+        </div>`;
+    } else {
+      listaActivosEl.innerHTML = fondo.posicionesAhorro.map(p => {
+        const nom = isDolarActivo(p) ? 'Dólar (USD)' : (p.ticker ? p.ticker.toUpperCase() : p.tipo);
+        const plat = (p.plataforma || p.descripcion || '').trim();
+        return `
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-sky-500/30 text-[11px]">
+            <span class="font-black text-white">${nom}</span>
+            ${plat ? `<span class="text-[9.5px] text-slate-400">${plat}</span>` : ''}
+            <span class="font-black mono text-sky-300">U$S ${(p.valorUSD || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            <span class="text-[9.5px] mono text-slate-400">($${Math.round(p.valorARS || 0).toLocaleString('es-AR')})</span>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  // Actualizar hint del form
+  meRecalcularPreview();
+
+  // 2. Calcular KPIs sobre metas activas
+  const activas = metasData.filter(m => m.estado === 'activa');
+  const metricasActivas = activas.map(m => ({ meta: m, calc: _calcMetricasMeta(m) }));
+
+  const totalObjUSD = metricasActivas.reduce((s, x) => s + x.calc.objUSD, 0);
+  const totalObjARS = totalObjUSD * fondo.tc;
+  const totalAsigActUSD = metricasActivas.reduce((s, x) => s + x.calc.asigUSD, 0);
+  const totalFaltActUSD = Math.max(0, totalObjUSD - totalAsigActUSD);
+  const pctGlobal = totalObjUSD > 0 ? Math.min(100, (totalAsigActUSD / totalObjUSD) * 100) : 0;
+  const totalMensualUSD = metricasActivas.reduce((s, x) => s + x.calc.mensualUSD, 0);
+  const totalMensualARS = totalMensualUSD * fondo.tc;
+
+  setTxt('me-kpi-obj-usd', 'U$S ' + Math.round(totalObjUSD).toLocaleString('en-US'));
+  setTxt('me-kpi-obj-ars', '$' + Math.round(totalObjARS).toLocaleString('es-AR') + ' ARS');
+  setTxt('me-kpi-obj-count', `${activas.length} meta${activas.length !== 1 ? 's' : ''} activa${activas.length !== 1 ? 's' : ''}`);
+
+  setTxt('me-kpi-asig-usd', 'U$S ' + Math.round(totalAsigActUSD).toLocaleString('en-US'));
+  setTxt('me-kpi-falt-usd', `Faltan U$S ${Math.round(totalFaltActUSD).toLocaleString('en-US')}`);
+  setTxt('me-kpi-prog-pct', `${pctGlobal.toFixed(1)}%`);
+  const progBar = document.getElementById('me-kpi-prog-bar');
+  if (progBar) progBar.style.width = `${pctGlobal}%`;
+
+  setTxt('me-kpi-mes-usd', 'U$S ' + Math.round(totalMensualUSD).toLocaleString('en-US'));
+  setTxt('me-kpi-mes-ars', '$' + Math.round(totalMensualARS).toLocaleString('es-AR') + ' / mes');
+  const sueldoARS = _metasUltimoSueldoNetoARS();
+  if (sueldoARS > 0 && totalMensualARS > 0) {
+    const pctSueldo = (totalMensualARS / sueldoARS) * 100;
+    setTxt('me-kpi-mes-sueldo', `${pctSueldo.toFixed(1)}% de tu último sueldo neto`);
+  } else {
+    setTxt('me-kpi-mes-sueldo', 'Para cumplir todas a fecha');
+  }
+
+  // Próxima meta por fecha
+  const proxSorted = [...metricasActivas].sort((a, b) => a.calc.diasRestantes - b.calc.diasRestantes);
+  if (proxSorted.length > 0) {
+    const p = proxSorted[0];
+    setTxt('me-kpi-prox-nombre', `${METAS_CAT_ICON[p.meta.categoria] || '🎯'} ${p.meta.nombre}`);
+    setTxt('me-kpi-prox-fecha', `${p.calc.fechaLabel} · ${p.calc.cuentaRegresiva}`);
+    setTxt('me-kpi-prox-falta', p.calc.faltante <= 0.01 ? '¡Cubierta 100%!' : `Falta ${_fmtMetaMoneda(p.calc.faltante, p.calc.moneda)}`);
+  } else {
+    setTxt('me-kpi-prox-nombre', '—');
+    setTxt('me-kpi-prox-fecha', 'Sin metas activas');
+    setTxt('me-kpi-prox-falta', 'Creá tu primera meta');
+  }
+
+  // 3. Filtrar y ordenar lista visible
+  const filtroPrio = document.getElementById('me-filtro-prioridad')?.value || 'todas';
+  const orden = document.getElementById('me-orden')?.value || 'fecha';
+  const prioRank = { Alta: 1, Media: 2, Baja: 3 };
+
+  let filtradas = metasData.filter(m => {
+    if (meFiltroEstado !== 'todas' && m.estado !== meFiltroEstado) return false;
+    if (filtroPrio !== 'todas' && m.prioridad !== filtroPrio) return false;
+    return true;
+  }).map(m => ({ meta: m, calc: _calcMetricasMeta(m) }));
+
+  filtradas.sort((a, b) => {
+    if (orden === 'prioridad') {
+      const dp = (prioRank[a.meta.prioridad] || 2) - (prioRank[b.meta.prioridad] || 2);
+      if (dp !== 0) return dp;
+      return a.calc.diasRestantes - b.calc.diasRestantes;
+    }
+    if (orden === 'progreso') return b.calc.pct - a.calc.pct;
+    if (orden === 'monto') return b.calc.objUSD - a.calc.objUSD;
+    return a.calc.diasRestantes - b.calc.diasRestantes;
+  });
+
+  const contLista = document.getElementById('metas-lista');
+  if (contLista) {
+    if (!filtradas.length) {
+      const vacioTxt = metasData.length === 0
+        ? 'Todavía no cargaste metas financieras.<br><span class="text-xs text-slate-500">Creá una a la izquierda y asignale fondos desde tu Ahorro de Inversiones.</span>'
+        : 'No hay metas que coincidan con el filtro seleccionado.';
+      contLista.innerHTML = `
+        <div class="md:col-span-2 bg-black rounded-2xl border border-slate-700/60 p-10 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-sky-900/40 border border-sky-500/30 flex items-center justify-center mx-auto mb-3">
+            <i class="fas fa-bullseye text-sky-400 text-xl"></i>
+          </div>
+          <p class="text-sm font-bold text-slate-300 leading-relaxed">${vacioTxt}</p>
+        </div>`;
+    } else {
+      contLista.innerHTML = filtradas.map(({ meta: m, calc: c }) => {
+        const iconCat = METAS_CAT_ICON[m.categoria] || '🎯';
+        const prioBadge = m.prioridad === 'Alta'
+          ? '<span class="px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[8.5px] font-black uppercase">Alta</span>'
+          : (m.prioridad === 'Baja'
+              ? '<span class="px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-400 border border-slate-700 text-[8.5px] font-black uppercase">Baja</span>'
+              : '<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[8.5px] font-black uppercase">Media</span>');
+
+        const eqObjTxt = c.moneda === 'USD'
+          ? `≈ $${Math.round(c.objARS).toLocaleString('es-AR')}`
+          : `≈ U$S ${Math.round(c.objUSD).toLocaleString('en-US')}`;
+
+        const barGrad = m.estado === 'completada' || c.pct >= 100
+          ? 'from-emerald-500 to-teal-300'
+          : (m.estado === 'pausada' ? 'from-slate-500 to-slate-400' : 'from-sky-500 to-cyan-300');
+
+        const borderCard = m.estado === 'completada'
+          ? 'border-emerald-500/40'
+          : (c.pct >= 100 ? 'border-emerald-500/50' : (c.diasRestantes < 0 && m.estado === 'activa' ? 'border-rose-500/40' : 'border-slate-700/70'));
+
+        const notasHtml = m.notas
+          ? `<p class="text-[10.5px] text-slate-400 bg-slate-900/60 border border-slate-800 rounded-lg px-2.5 py-1.5 truncate" title="${escapeHtmlMeta(m.notas)}"><i class="fas fa-note-sticky text-sky-400/70 mr-1.5 text-[9px]"></i>${escapeHtmlMeta(m.notas)}</p>`
+          : '';
+
+        const ritmoPlanHtml = (m.estado === 'activa' && m.aporteMensual > 0 && c.faltante > 0.01)
+          ? `<div class="flex items-center justify-between text-[10px] text-slate-400 pt-1">
+               <span>Planificado: <strong class="mono text-slate-200">${_fmtMetaMoneda(m.aporteMensual, c.moneda)}/mes</strong></span>
+               ${c.fechaEstimadaStr ? `<span class="mono text-sky-300 font-bold">Est: ${c.fechaEstimadaStr}</span>` : ''}
+             </div>`
+          : '';
+
+        const accionesHtml = m.estado === 'completada'
+          ? `<div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-800/90">
+               <span class="text-[10px] font-bold text-emerald-400 mono"><i class="fas fa-trophy mr-1"></i>Lograda ${m.completadaEn ? new Date(m.completadaEn).toLocaleDateString('es-AR') : ''}</span>
+               <div class="flex items-center gap-1.5">
+                 <button type="button" onclick="reactivarMeta('${m.id}')" class="h-7 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[9.5px] font-black text-slate-300 uppercase">Reactivar</button>
+                 <button type="button" onclick="eliminarMeta('${m.id}')" class="h-7 w-7 rounded-lg bg-slate-800 hover:bg-rose-900/50 text-slate-400 hover:text-rose-300 flex items-center justify-center transition-colors" title="Eliminar"><i class="fas fa-trash text-[10px]"></i></button>
+               </div>
+             </div>`
+          : `<div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-800/90 flex-wrap">
+               <div class="flex items-center gap-1.5">
+                 <button type="button" onclick="abrirModalAsignarMeta('${m.id}')"
+                         class="h-8 px-3 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-[10px] font-black text-sky-300 hover:text-white uppercase tracking-wider flex items-center gap-1.5 transition-all">
+                   <i class="fas fa-wallet text-[9px]"></i><span>Asignar / Retirar</span>
+                 </button>
+                 <button type="button" onclick="abrirModalCumplirMeta('${m.id}')"
+                         class="h-8 px-2.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/30 border border-emerald-500/35 text-[10px] font-black text-emerald-300 hover:text-white uppercase tracking-wider flex items-center gap-1 transition-all"
+                         title="Marcar meta como cumplida">
+                   <i class="fas fa-check text-[9px]"></i><span>Cumplir</span>
+                 </button>
+               </div>
+               <div class="flex items-center gap-1">
+                 <button type="button" onclick="abrirModalEditarMeta('${m.id}')" class="h-8 w-8 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-400 hover:text-white flex items-center justify-center transition-colors" title="Editar meta"><i class="fas fa-pen text-[10px]"></i></button>
+                 <button type="button" onclick="togglePausarMeta('${m.id}')" class="h-8 w-8 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-400 hover:text-amber-300 flex items-center justify-center transition-colors" title="${m.estado === 'pausada' ? 'Reanudar meta' : 'Pausar meta'}"><i class="fas ${m.estado === 'pausada' ? 'fa-play' : 'fa-pause'} text-[10px]"></i></button>
+                 <button type="button" onclick="eliminarMeta('${m.id}')" class="h-8 w-8 rounded-xl bg-slate-900 hover:bg-rose-950/60 border border-slate-700/80 text-slate-400 hover:text-rose-400 flex items-center justify-center transition-colors" title="Eliminar meta"><i class="fas fa-trash text-[10px]"></i></button>
+               </div>
+             </div>`;
+
+        return `
+          <article class="bg-black rounded-2xl border ${borderCard} p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition-all hover:border-sky-500/50 relative overflow-hidden">
+            <div class="space-y-3">
+              <!-- Cabecera -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-base shrink-0">${iconCat}</div>
+                  <div class="min-w-0">
+                    <h4 class="text-sm font-black text-white leading-tight truncate" title="${escapeHtmlMeta(m.nombre)}">${escapeHtmlMeta(m.nombre)}</h4>
+                    <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                      <span class="text-[9.5px] font-bold text-slate-400">${escapeHtmlMeta(m.categoria || 'Otro')}</span>
+                      ${prioBadge}
+                    </div>
+                  </div>
+                </div>
+                <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[9px] font-black uppercase ${c.estadoViab.cls}">
+                  <i class="fas ${c.estadoViab.icon} text-[8px]"></i>${c.estadoViab.texto}
+                </span>
+              </div>
+
+              <!-- Monto y progreso -->
+              <div>
+                <div class="flex items-baseline justify-between gap-2">
+                  <div>
+                    <span class="text-lg font-black text-white mono">${_fmtMetaMoneda(c.asig, c.moneda)}</span>
+                    <span class="text-[11px] font-bold text-slate-400 mono"> / ${_fmtMetaMoneda(c.obj, c.moneda)}</span>
+                  </div>
+                  <span class="text-sm font-black mono ${c.pct >= 100 ? 'text-emerald-400' : 'text-sky-300'}">${c.pct.toFixed(1)}%</span>
+                </div>
+                <!-- Barra con marcas 25/50/75 -->
+                <div class="mt-2 relative w-full h-2.5 bg-slate-800/90 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r ${barGrad} rounded-full transition-all duration-500" style="width:${c.pct}%"></div>
+                  <span class="absolute top-0 bottom-0 left-1/4 w-px bg-black/50 pointer-events-none"></span>
+                  <span class="absolute top-0 bottom-0 left-1/2 w-px bg-black/50 pointer-events-none"></span>
+                  <span class="absolute top-0 bottom-0 left-3/4 w-px bg-black/50 pointer-events-none"></span>
+                </div>
+                <div class="mt-1.5 flex items-center justify-between text-[10px] font-bold">
+                  <span class="text-slate-400 mono">${eqObjTxt}</span>
+                  <span class="mono ${c.faltante <= 0.01 ? 'text-emerald-400' : 'text-slate-300'}">${c.faltante <= 0.01 ? 'Objetivo alcanzado' : 'Faltan ' + _fmtMetaMoneda(c.faltante, c.moneda)}</span>
+                </div>
+              </div>
+
+              <!-- Métricas de plazo y cuota mensual -->
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div class="bg-slate-900/70 border border-slate-800 rounded-xl px-3 py-2">
+                  <p class="text-[8.5px] font-black text-slate-400 uppercase tracking-wider">Fecha objetivo</p>
+                  <p class="text-xs font-black text-white mono mt-0.5">${c.fechaLabel}</p>
+                  <p class="text-[9.5px] font-bold ${c.diasRestantes < 0 && m.estado === 'activa' ? 'text-rose-400' : 'text-sky-400'}">${c.cuentaRegresiva}</p>
+                </div>
+                <div class="bg-slate-900/70 border border-slate-800 rounded-xl px-3 py-2">
+                  <p class="text-[8.5px] font-black text-slate-400 uppercase tracking-wider">Necesario / mes</p>
+                  <p class="text-xs font-black text-amber-300 mono mt-0.5">${c.mensualNecesario > 0 ? _fmtMetaMoneda(c.mensualNecesario, c.moneda) : '—'}</p>
+                  <p class="text-[9.5px] font-bold text-slate-400 mono">${c.mensualNecesario > 0 ? (c.moneda === 'USD' ? '$' + Math.round(c.mensualARS).toLocaleString('es-AR') : 'U$S ' + Math.round(c.mensualUSD).toLocaleString('en-US')) : 'Sin faltante'}</p>
+                </div>
+              </div>
+
+              ${ritmoPlanHtml}
+              ${notasHtml}
+            </div>
+
+            ${accionesHtml}
+          </article>`;
+      }).join('');
+    }
+  }
+
+  // 4. Renderizar gráfico horizontal de metas activas
+  renderGraficoMetas(metricasActivas);
+}
+
+function escapeHtmlMeta(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function renderGraficoMetas(metricasActivas) {
+  const container = document.getElementById('metas-chart-container');
+  const canvas = document.getElementById('chartMetas');
+  const wrapper = document.getElementById('metas-chart-wrapper');
+  if (!container || !canvas) return;
+
+  if (!metricasActivas || !metricasActivas.length) {
+    container.classList.add('hidden');
+    if (chartMetasInst) { chartMetasInst.destroy(); chartMetasInst = null; }
+    return;
+  }
+
+  container.classList.remove('hidden');
+  if (wrapper) {
+    wrapper.style.height = Math.max(170, Math.min(420, metricasActivas.length * 46 + 50)) + 'px';
+  }
+
+  const labels = metricasActivas.map(x => {
+    const n = x.meta.nombre || 'Meta';
+    return n.length > 22 ? n.slice(0, 21) + '…' : n;
+  });
+  const dataAsig = metricasActivas.map(x => Number(x.calc.asigUSD.toFixed(2)));
+  const dataFalt = metricasActivas.map(x => Number(x.calc.faltUSD.toFixed(2)));
+
+  if (chartMetasInst) { chartMetasInst.destroy(); chartMetasInst = null; }
+  chartMetasInst = new Chart(canvas.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Asignado (USD)',
+          data: dataAsig,
+          backgroundColor: 'rgba(56, 189, 248, 0.85)',
+          borderRadius: 6,
+          barThickness: 18
+        },
+        {
+          label: 'Faltante (USD)',
+          data: dataFalt,
+          backgroundColor: 'rgba(51, 65, 85, 0.75)',
+          borderRadius: 6,
+          barThickness: 18
+        }
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#020617',
+          borderColor: 'rgba(56, 189, 248, 0.4)',
+          borderWidth: 1,
+          callbacks: {
+            label: ctx => ` ${ctx.dataset.label}: U$S ${Math.round(ctx.raw).toLocaleString('en-US')}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          stacked: true,
+          grid: { color: 'rgba(51, 65, 85, 0.35)' },
+          ticks: {
+            color: '#94a3b8',
+            callback: v => 'U$S ' + Number(v).toLocaleString('en-US')
+          }
+        },
+        y: {
+          stacked: true,
+          grid: { display: false },
+          ticks: { color: '#e2e8f0', font: { weight: 'bold', size: 11 } }
+        }
+      }
+    }
+  });
+}
+
+// ─── MODAL ASIGNAR / RETIRAR AHORRO ───────────────────────────────────────────
+function abrirModalAsignarMeta(id) {
+  const meta = metasData.find(m => m.id === id);
+  if (!meta) return;
+  const fondo = _metasResumenFondo();
+  const c = _calcMetricasMeta(meta);
+
+  document.getElementById('modal-me-asig-id').value = id;
+  document.getElementById('modal-me-asig-titulo').textContent = `${METAS_CAT_ICON[meta.categoria] || '🎯'} ${meta.nombre}`;
+  document.getElementById('modal-me-asig-sub').textContent = `Objetivo: ${_fmtMetaMoneda(c.obj, c.moneda)} · Vence: ${c.fechaLabel}`;
+
+  const libreMon = c.moneda === 'ARS' ? fondo.libreARS : fondo.libreUSD;
+  document.getElementById('modal-me-asig-libre').textContent = _fmtMetaMoneda(Math.max(0, libreMon), c.moneda, c.moneda === 'USD' ? 2 : 0);
+  document.getElementById('modal-me-asig-libre-eq').textContent = c.moneda === 'USD'
+    ? `$${Math.round(Math.max(0, fondo.libreARS)).toLocaleString('es-AR')} ARS`
+    : `U$S ${Math.max(0, fondo.libreUSD).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+  document.getElementById('modal-me-asig-falta').textContent = _fmtMetaMoneda(c.faltante, c.moneda, c.moneda === 'USD' ? 2 : 0);
+  document.getElementById('modal-me-asig-actual').textContent = `Asignado: ${_fmtMetaMoneda(c.asig, c.moneda, c.moneda === 'USD' ? 2 : 0)}`;
+  document.getElementById('modal-me-asig-moneda-lbl').textContent = c.moneda;
+  document.getElementById('modal-me-asig-simbolo').textContent = c.moneda === 'USD' ? 'U$S' : '$';
+  document.getElementById('modal-me-asig-monto').value = '';
+  document.getElementById('modal-me-asig-nota').value = '';
+
+  setModalMetaMovTipo('asignar');
+
+  const histEl = document.getElementById('modal-me-asig-historial');
+  if (histEl) {
+    const hist = Array.isArray(meta.historial) ? meta.historial : [];
+    if (!hist.length) {
+      histEl.innerHTML = '<p class="text-[11px] text-slate-500 text-center py-3">Sin asignaciones todavía</p>';
+    } else {
+      histEl.innerHTML = hist.map(h => {
+        const esRet = h.tipo === 'retirar';
+        const fStr = h.fecha ? new Date(h.fecha).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '';
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800 text-[11px]">
+            <div class="min-w-0">
+              <span class="font-bold ${esRet ? 'text-amber-300' : 'text-sky-300'}">${esRet ? 'Devolución a libre' : 'Asignación desde Ahorro'}</span>
+              ${h.nota ? `<p class="text-[10px] text-slate-400 truncate">${escapeHtmlMeta(h.nota)}</p>` : ''}
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-black mono ${esRet ? 'text-amber-300' : 'text-emerald-300'}">${esRet ? '-' : '+'}${_fmtMetaMoneda(h.monto, c.moneda, c.moneda === 'USD' ? 2 : 0)}</span>
+              <span class="block text-[9px] text-slate-500 mono">${fStr}</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  document.getElementById('modal-meta-asignar').classList.remove('hidden');
+}
+
+function cerrarModalAsignarMeta() {
+  document.getElementById('modal-meta-asignar').classList.add('hidden');
+}
+
+function setModalMetaMovTipo(tipo) {
+  const t = tipo === 'retirar' ? 'retirar' : 'asignar';
+  document.getElementById('modal-me-asig-tipo').value = t;
+  const bA = document.getElementById('btn-me-mov-asignar');
+  const bR = document.getElementById('btn-me-mov-retirar');
+  if (bA && bR) {
+    bA.className = t === 'asignar'
+      ? 'h-9 rounded-lg text-[11px] font-black uppercase tracking-wider bg-sky-600/25 text-sky-300 border border-sky-500/50 transition-all'
+      : 'h-9 rounded-lg text-[11px] font-black uppercase tracking-wider text-slate-400 border border-transparent hover:text-sky-300 transition-all';
+    bR.className = t === 'retirar'
+      ? 'h-9 rounded-lg text-[11px] font-black uppercase tracking-wider bg-amber-600/25 text-amber-300 border border-amber-500/50 transition-all'
+      : 'h-9 rounded-lg text-[11px] font-black uppercase tracking-wider text-slate-400 border border-transparent hover:text-amber-300 transition-all';
+  }
+}
+
+function setModalMetaMontoRapido(fraccion) {
+  const id = document.getElementById('modal-me-asig-id')?.value;
+  const tipo = document.getElementById('modal-me-asig-tipo')?.value || 'asignar';
+  const meta = metasData.find(m => m.id === id);
+  if (!meta) return;
+  const fondo = _metasResumenFondo();
+  const c = _calcMetricasMeta(meta);
+  const libreMon = Math.max(0, c.moneda === 'ARS' ? fondo.libreARS : fondo.libreUSD);
+  let val = 0;
+
+  if (tipo === 'retirar') {
+    val = fraccion === 'libre' ? c.asig : c.asig * fraccion;
+  } else {
+    if (fraccion === 'libre') val = Math.min(c.faltante > 0 ? c.faltante : libreMon, libreMon);
+    else val = Math.min(c.faltante * fraccion, libreMon);
+  }
+  const inp = document.getElementById('modal-me-asig-monto');
+  if (inp) inp.value = c.moneda === 'ARS' ? Math.round(val) : Number(val.toFixed(2));
+}
+
+function confirmarMovimientoMeta() {
+  const id = document.getElementById('modal-me-asig-id')?.value;
+  const tipo = document.getElementById('modal-me-asig-tipo')?.value || 'asignar';
+  const monto = parseFloat(document.getElementById('modal-me-asig-monto')?.value) || 0;
+  const nota = (document.getElementById('modal-me-asig-nota')?.value || '').trim();
+  const meta = metasData.find(m => m.id === id);
+  if (!meta) return;
+  if (!monto || monto <= 0) return showToast('Ingresá un monto mayor a 0', 'error');
+
+  const fondo = _metasResumenFondo();
+  const mon = meta.moneda || 'USD';
+
+  if (tipo === 'asignar') {
+    const montoUSD = _metaToUSD(monto, mon);
+    if (montoUSD > fondo.libreUSD + 0.05) {
+      return showToast(
+        fondo.fondoAhorroUSD <= 0.01
+          ? 'No tenés activos marcados como Ahorro en Inversiones'
+          : `Solo tenés ${_fmtMetaMoneda(Math.max(0, mon === 'ARS' ? fondo.libreARS : fondo.libreUSD), mon, mon === 'USD' ? 2 : 0)} de Ahorro libre`,
+        'error'
+      );
+    }
+    meta.asignado = (parseFloat(meta.asignado) || 0) + monto;
+  } else {
+    if (monto > (parseFloat(meta.asignado) || 0) + 0.01) {
+      return showToast('No podés retirar más de lo asignado a esta meta', 'error');
+    }
+    meta.asignado = Math.max(0, (parseFloat(meta.asignado) || 0) - monto);
+  }
+
+  if (!Array.isArray(meta.historial)) meta.historial = [];
+  meta.historial.unshift({ fecha: new Date().toISOString(), tipo, monto, nota });
+  _guardarMetasStorage();
+  cerrarModalAsignarMeta();
+  renderMetas();
+  if (typeof renderTablaAhorros === 'function') renderTablaAhorros();
+  showToast(tipo === 'asignar' ? 'Ahorro asignado a la meta ✓' : 'Monto devuelto a Ahorro libre ✓', 'ok');
+}
+
+function autoDistribuirAhorroLibre() {
+  const fondo = _metasResumenFondo();
+  if (fondo.libreUSD <= 0.05) {
+    return showToast(
+      fondo.fondoAhorroUSD <= 0.01
+        ? 'Marcá primero tus activos de Ahorro en Inversiones'
+        : 'No tenés Ahorro libre sin asignar',
+      'error'
+    );
+  }
+
+  const prioRank = { Alta: 1, Media: 2, Baja: 3 };
+  const candidatas = metasData
+    .filter(m => m.estado === 'activa')
+    .map(m => ({ meta: m, calc: _calcMetricasMeta(m) }))
+    .filter(x => x.calc.faltUSD > 0.05)
+    .sort((a, b) => {
+      const dp = (prioRank[a.meta.prioridad] || 2) - (prioRank[b.meta.prioridad] || 2);
+      if (dp !== 0) return dp;
+      return a.calc.diasRestantes - b.calc.diasRestantes;
+    });
+
+  if (!candidatas.length) {
+    return showToast('Todas tus metas activas ya están cubiertas al 100%', 'ok');
+  }
+
+  let disponibleUSD = fondo.libreUSD;
+  let repartidoUSD = 0;
+  let metasAfectadas = 0;
+  const nowIso = new Date().toISOString();
+
+  for (const item of candidatas) {
+    if (disponibleUSD <= 0.05) break;
+    const tomarUSD = Math.min(disponibleUSD, item.calc.faltUSD);
+    const mon = item.meta.moneda || 'USD';
+    const tomarEnMon = mon === 'ARS' ? Math.round(tomarUSD * fondo.tc) : Number(tomarUSD.toFixed(2));
+    if (tomarEnMon <= 0) continue;
+
+    item.meta.asignado = (parseFloat(item.meta.asignado) || 0) + tomarEnMon;
+    if (!Array.isArray(item.meta.historial)) item.meta.historial = [];
+    item.meta.historial.unshift({ fecha: nowIso, tipo: 'asignar', monto: tomarEnMon, nota: 'Auto-asignación de ahorro libre' });
+    disponibleUSD -= tomarUSD;
+    repartidoUSD += tomarUSD;
+    metasAfectadas++;
+  }
+
+  _guardarMetasStorage();
+  renderMetas();
+  if (typeof renderTablaAhorros === 'function') renderTablaAhorros();
+  showToast(`Asignados U$S ${Math.round(repartidoUSD).toLocaleString('en-US')} en ${metasAfectadas} meta${metasAfectadas !== 1 ? 's' : ''} ✓`, 'ok');
+}
+
+// ─── EDITAR / PAUSAR / CUMPLIR / ELIMINAR META ────────────────────────────────
+function abrirModalEditarMeta(id) {
+  const m = metasData.find(x => x.id === id);
+  if (!m) return;
+  document.getElementById('me-edit-id').value = m.id;
+  document.getElementById('me-edit-nombre').value = m.nombre || '';
+  document.getElementById('me-edit-categoria').value = m.categoria || 'Otro';
+  document.getElementById('me-edit-prioridad').value = m.prioridad || 'Media';
+  document.getElementById('me-edit-monto').value = m.montoObjetivo || '';
+  document.getElementById('me-edit-moneda').value = m.moneda || 'USD';
+  document.getElementById('me-edit-fecha').value = m.fechaObjetivo || '';
+  document.getElementById('me-edit-aporte').value = m.aporteMensual || '';
+  document.getElementById('me-edit-notas').value = m.notas || '';
+  document.getElementById('modal-meta-editar').classList.remove('hidden');
+}
+
+function cerrarModalEditarMeta() {
+  document.getElementById('modal-meta-editar').classList.add('hidden');
+}
+
+function guardarEdicionMeta() {
+  const id = document.getElementById('me-edit-id')?.value;
+  const m = metasData.find(x => x.id === id);
+  if (!m) return;
+
+  const nombre = (document.getElementById('me-edit-nombre')?.value || '').trim();
+  const monto = parseFloat(document.getElementById('me-edit-monto')?.value) || 0;
+  const fecha = document.getElementById('me-edit-fecha')?.value || '';
+  const nuevaMoneda = document.getElementById('me-edit-moneda')?.value === 'ARS' ? 'ARS' : 'USD';
+
+  if (!nombre) return showToast('Ingresá el nombre', 'error');
+  if (!monto || monto <= 0) return showToast('Ingresá un monto válido', 'error');
+  if (!fecha) return showToast('Elegí una fecha objetivo', 'error');
+
+  // Si cambió la moneda de la meta, convertir el monto ya asignado al TC actual
+  if ((m.moneda || 'USD') !== nuevaMoneda && (m.asignado || 0) > 0) {
+    const tc = _metasGetTC();
+    m.asignado = nuevaMoneda === 'ARS'
+      ? Math.round((m.asignado || 0) * tc)
+      : Number(((m.asignado || 0) / tc).toFixed(2));
+  }
+
+  m.nombre = nombre;
+  m.categoria = document.getElementById('me-edit-categoria')?.value || 'Otro';
+  m.prioridad = document.getElementById('me-edit-prioridad')?.value || 'Media';
+  m.montoObjetivo = monto;
+  m.moneda = nuevaMoneda;
+  m.fechaObjetivo = fecha;
+  m.aporteMensual = Math.max(0, parseFloat(document.getElementById('me-edit-aporte')?.value) || 0);
+  m.notas = (document.getElementById('me-edit-notas')?.value || '').trim();
+
+  _guardarMetasStorage();
+  cerrarModalEditarMeta();
+  renderMetas();
+  if (typeof renderTablaAhorros === 'function') renderTablaAhorros();
+  showToast('Meta actualizada ✓', 'ok');
+}
+
+function togglePausarMeta(id) {
+  const m = metasData.find(x => x.id === id);
+  if (!m || m.estado === 'completada') return;
+  m.estado = m.estado === 'pausada' ? 'activa' : 'pausada';
+  _guardarMetasStorage();
+  renderMetas();
+  showToast(m.estado === 'pausada' ? 'Meta pausada' : 'Meta reactivada ✓', 'ok');
+}
+
+function reactivarMeta(id) {
+  const m = metasData.find(x => x.id === id);
+  if (!m) return;
+  m.estado = 'activa';
+  m.completadaEn = null;
+  _guardarMetasStorage();
+  renderMetas();
+  if (typeof renderTablaAhorros === 'function') renderTablaAhorros();
+  showToast('Meta reactivada ✓', 'ok');
+}
+
+function abrirModalCumplirMeta(id) {
+  const m = metasData.find(x => x.id === id);
+  if (!m) return;
+  const c = _calcMetricasMeta(m);
+  document.getElementById('modal-me-cumplir-id').value = id;
+  document.getElementById('modal-me-cumplir-nombre').textContent = `${METAS_CAT_ICON[m.categoria] || '🎯'} ${m.nombre}`;
+  document.getElementById('modal-me-cumplir-obj').textContent = _fmtMetaMoneda(c.obj, c.moneda, c.moneda === 'USD' ? 2 : 0);
+  document.getElementById('modal-me-cumplir-asig').textContent = _fmtMetaMoneda(c.asig, c.moneda, c.moneda === 'USD' ? 2 : 0);
+  document.getElementById('modal-me-cumplir-desc').textContent = c.faltante <= 0.01
+    ? '¡Excelente! Alcanzaste el 100% del objetivo. Al marcarla como cumplida pasará a tu historial de Metas Completadas y liberará su reserva activa.'
+    : `Actualmente tenés asignado el ${c.pct.toFixed(1)}% (${_fmtMetaMoneda(c.asig, c.moneda)}). ¿Querés marcarla igual como cumplida y pasarla al historial?`;
+  const chkVenta = document.getElementById('modal-me-cumplir-ir-venta');
+  if (chkVenta) chkVenta.checked = c.asig > 0;
+  document.getElementById('modal-meta-cumplir').classList.remove('hidden');
+}
+
+function cerrarModalCumplirMeta() {
+  document.getElementById('modal-meta-cumplir').classList.add('hidden');
+}
+
+function confirmarCumplirMeta() {
+  const id = document.getElementById('modal-me-cumplir-id')?.value;
+  const irAVenta = !!document.getElementById('modal-me-cumplir-ir-venta')?.checked;
+  const m = metasData.find(x => x.id === id);
+  if (!m) return;
+
+  m.estado = 'completada';
+  m.completadaEn = new Date().toISOString();
+  _guardarMetasStorage();
+  cerrarModalCumplirMeta();
+  renderMetas();
+  if (typeof renderTablaAhorros === 'function') renderTablaAhorros();
+  showToast(`¡Meta "${m.nombre}" cumplida! 🏆`, 'ok');
+
+  if (irAVenta) {
+    showSection('ahorros');
+    if (typeof setAhFiltroDestino === 'function') setAhFiltroDestino('ahorro');
+    if (typeof switchAhTab === 'function') switchAhTab('venta');
+    // Preseleccionar primer activo de Ahorro en el selector de Venta si existe
+    const sel = document.getElementById('venta-activo');
+    if (sel && Array.isArray(sel._posiciones)) {
+      const idxAhorro = sel._posiciones.findIndex(p => p.destino === 'ahorro');
+      if (idxAhorro !== -1) {
+        sel.value = String(idxAhorro);
+        if (typeof actualizarDisponible === 'function') actualizarDisponible();
+      }
+    }
+  }
+}
+
+function eliminarMeta(id) {
+  const m = metasData.find(x => x.id === id);
+  if (!m) return;
+  const hacerEliminacion = () => {
+    metasData = metasData.filter(x => x.id !== id);
+    _guardarMetasStorage();
+    renderMetas();
+    if (typeof renderTablaAhorros === 'function') renderTablaAhorros();
+    showToast('Meta eliminada', 'ok');
+  };
+  if (typeof pedirConfirmacionGenerica === 'function') {
+    pedirConfirmacionGenerica(
+      '¿Eliminar meta?',
+      `Se eliminará "${m.nombre}". Si tenía ahorro asignado, volverá automáticamente a tu Ahorro Libre.`,
+      hacerEliminacion
+    );
+  } else if (confirm(`¿Eliminar la meta "${m.nombre}"?`)) {
+    hacerEliminacion();
+  }
+}
+
+function exportarMetasCSV() {
+  _cargarMetasStorage();
+  if (!metasData.length) return showToast('No hay metas para exportar', 'error');
+  const cabecera = ['Nombre', 'Categoria', 'Prioridad', 'Estado', 'Moneda', 'Objetivo', 'Asignado', 'Faltante', 'Progreso_Pct', 'Fecha_Objetivo', 'Ahorro_Mensual_Req', 'Notas'];
+  const filas = metasData.map(m => {
+    const c = _calcMetricasMeta(m);
+    return [
+      `"${(m.nombre || '').replace(/"/g, '""')}"`,
+      `"${(m.categoria || '').replace(/"/g, '""')}"`,
+      m.prioridad || 'Media',
+      m.estado || 'activa',
+      c.moneda,
+      c.obj,
+      Number(c.asig.toFixed(2)),
+      Number(c.faltante.toFixed(2)),
+      c.pct.toFixed(1),
+      m.fechaObjetivo || '',
+      Number(c.mensualNecesario.toFixed(2)),
+      `"${(m.notas || '').replace(/"/g, '""')}"`
+    ].join(',');
+  });
+  const csv = [cabecera.join(','), ...filas].join('\n');
+  descargarCSV(csv, `metas_${new Date().toISOString().slice(0, 10)}.csv`);
+  showToast(`${metasData.length} metas exportadas ✓`, 'ok');
+}
+
 </script>
   <!-- Modal Previsión Mes a Mes (Total Adeudado) -->
   <div id="modal-prevision-deudas" onclick="if(event.target===this) cerrarModalPrevisionDeudas()" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[300] items-center justify-center p-4">
@@ -28643,6 +30569,204 @@ function renderModalPrevisionDeudas(modeloParam = null, focoMesYM = null) {
             Cerrar
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Asignar / Retirar Ahorro en Meta -->
+  <div id="modal-meta-asignar" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-[300] flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-black rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border border-sky-500/40 my-auto">
+      <div class="px-5 py-4 border-b border-slate-700/60 flex items-center justify-between shrink-0 bg-slate-900/60">
+        <div class="min-w-0">
+          <h3 id="modal-me-asig-titulo" class="font-black text-white text-sm uppercase tracking-wider truncate">Asignar desde Ahorro</h3>
+          <p id="modal-me-asig-sub" class="text-[10px] text-slate-400 mt-0.5 truncate">—</p>
+        </div>
+        <button type="button" onclick="cerrarModalAsignarMeta()" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-800 hover:bg-slate-700 transition-colors text-slate-400 shrink-0"><i class="fas fa-times text-xs"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        <!-- Estado del fondo de ahorro libre -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-emerald-500/30">
+            <p class="text-[9px] font-black text-emerald-400 uppercase tracking-wider">Ahorro Libre (Inversiones)</p>
+            <p id="modal-me-asig-libre" class="text-base font-black text-emerald-300 mono mt-0.5">U$S 0.00</p>
+            <p id="modal-me-asig-libre-eq" class="text-[9.5px] text-slate-400 mono">$0</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-sky-500/30">
+            <p class="text-[9px] font-black text-sky-400 uppercase tracking-wider">Falta para esta meta</p>
+            <p id="modal-me-asig-falta" class="text-base font-black text-white mono mt-0.5">U$S 0.00</p>
+            <p id="modal-me-asig-actual" class="text-[9.5px] text-sky-300/80 mono">Asignado: U$S 0.00</p>
+          </div>
+        </div>
+
+        <!-- Tipo de movimiento: Asignar / Retirar -->
+        <input type="hidden" id="modal-me-asig-id" value="">
+        <input type="hidden" id="modal-me-asig-tipo" value="asignar">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-900 border border-slate-700/80 rounded-xl">
+          <button type="button" id="btn-me-mov-asignar" onclick="setModalMetaMovTipo('asignar')" class="h-9 rounded-lg text-[11px] font-black uppercase tracking-wider bg-sky-600/25 text-sky-300 border border-sky-500/50 transition-all">
+            <i class="fas fa-plus mr-1"></i>Asignar del Ahorro
+          </button>
+          <button type="button" id="btn-me-mov-retirar" onclick="setModalMetaMovTipo('retirar')" class="h-9 rounded-lg text-[11px] font-black uppercase tracking-wider text-slate-400 border border-transparent hover:text-amber-300 transition-all">
+            <i class="fas fa-minus mr-1"></i>Devolver a Libre
+          </button>
+        </div>
+
+        <!-- Monto + atajos -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[10px] font-bold text-white uppercase ml-1">Monto (<span id="modal-me-asig-moneda-lbl">USD</span>)</label>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="setModalMetaMontoRapido(0.25)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-sky-500/20 text-[9px] font-black text-slate-300 hover:text-sky-300 mono">25%</button>
+              <button type="button" onclick="setModalMetaMontoRapido(0.5)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-sky-500/20 text-[9px] font-black text-slate-300 hover:text-sky-300 mono">50%</button>
+              <button type="button" onclick="setModalMetaMontoRapido(1)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-emerald-500/20 text-[9px] font-black text-emerald-300 mono">Completar</button>
+              <button type="button" onclick="setModalMetaMontoRapido('libre')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-sky-500/20 text-[9px] font-black text-sky-300 mono">Todo libre</button>
+            </div>
+          </div>
+          <div class="relative">
+            <span id="modal-me-asig-simbolo" class="absolute left-3.5 top-1/2 -translate-y-1/2 font-black text-sky-400 mono text-xs">U$S</span>
+            <input type="number" id="modal-me-asig-monto" step="any" min="0" placeholder="0"
+                   class="w-full h-11 pl-12 pr-4 bg-slate-900 border border-slate-700/80 rounded-xl outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60 text-base font-black text-white mono">
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-[10px] font-bold text-white uppercase ml-1">Nota <span class="text-slate-500 normal-case font-normal">(opcional)</span></label>
+          <input type="text" id="modal-me-asig-nota" placeholder="Ej: Ahorro sueldo marzo, compra MEP..."
+                 class="w-full h-10 px-3.5 bg-slate-900 border border-slate-700/80 rounded-xl outline-none focus:ring-2 focus:ring-sky-500/30 text-xs text-white">
+        </div>
+
+        <!-- Historial de movimientos de la meta -->
+        <div class="pt-2 border-t border-slate-800">
+          <p class="text-[9.5px] font-black text-slate-400 uppercase tracking-widest mb-2">Historial de asignaciones</p>
+          <div id="modal-me-asig-historial" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-700/60 flex gap-2.5 justify-end shrink-0">
+        <button type="button" onclick="cerrarModalAsignarMeta()" class="h-10 px-4 bg-slate-800 text-slate-300 rounded-xl text-[11px] font-bold uppercase hover:bg-slate-700 transition-colors">Cerrar</button>
+        <button type="button" onclick="confirmarMovimientoMeta()" class="h-10 px-5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-[11px] font-black uppercase tracking-wider transition-colors flex items-center gap-1.5">
+          <i class="fas fa-check"></i><span>Confirmar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Editar Meta -->
+  <div id="modal-meta-editar" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-[300] flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-black rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border border-slate-700/80 my-auto">
+      <div class="px-5 py-4 border-b border-slate-700/60 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-black text-white text-sm uppercase tracking-wider">Editar Meta</h3>
+          <p class="text-[10px] text-slate-400 mt-0.5">Actualizá los datos de tu objetivo</p>
+        </div>
+        <button type="button" onclick="cerrarModalEditarMeta()" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-800 hover:bg-slate-700 transition-colors text-slate-400"><i class="fas fa-times text-xs"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1 space-y-3.5">
+        <input type="hidden" id="me-edit-id" value="">
+        <div class="space-y-1">
+          <label class="text-[10px] font-bold text-white uppercase ml-1">Nombre</label>
+          <input type="text" id="me-edit-nombre" class="w-full h-11 px-4 bg-slate-900 border border-slate-700 rounded-xl outline-none text-sm font-bold text-white">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-white uppercase ml-1">Categoría</label>
+            <select id="me-edit-categoria" class="w-full h-11 px-3 bg-slate-900 border border-slate-700 rounded-xl outline-none text-xs font-bold text-white">
+              <option value="Viaje">✈️ Viaje</option>
+              <option value="Vehículo">🚗 Vehículo</option>
+              <option value="Hogar">🏠 Hogar / Inmueble</option>
+              <option value="Tecnología">💻 Tecnología</option>
+              <option value="Fondo de Emergencia">🛡️ Fondo Emergencia</option>
+              <option value="Educación">🎓 Educación</option>
+              <option value="Salud">❤️ Salud / Bienestar</option>
+              <option value="Experiencias">🎟️ Experiencias</option>
+              <option value="Otro">🎯 Otro</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-white uppercase ml-1">Prioridad</label>
+            <select id="me-edit-prioridad" class="w-full h-11 px-3 bg-slate-900 border border-slate-700 rounded-xl outline-none text-xs font-bold text-white">
+              <option value="Alta">🔴 Alta</option>
+              <option value="Media">🟡 Media</option>
+              <option value="Baja">⚪ Baja</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-white uppercase ml-1">Monto objetivo</label>
+            <input type="number" id="me-edit-monto" step="any" min="1" class="w-full h-11 px-3.5 bg-slate-900 border border-slate-700 rounded-xl outline-none text-sm font-black text-white mono">
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-white uppercase ml-1">Moneda</label>
+            <select id="me-edit-moneda" class="w-full h-11 px-3 bg-slate-900 border border-slate-700 rounded-xl outline-none text-xs font-black text-white mono">
+              <option value="USD">USD (Dólares)</option>
+              <option value="ARS">ARS (Pesos)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-white uppercase ml-1">Fecha objetivo</label>
+            <input type="date" id="me-edit-fecha" class="w-full h-11 px-3.5 bg-slate-900 border border-slate-700 rounded-xl outline-none text-sm font-bold text-white mono">
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-white uppercase ml-1">Aporte mensual (opc.)</label>
+            <input type="number" id="me-edit-aporte" step="any" min="0" placeholder="Auto" class="w-full h-11 px-3.5 bg-slate-900 border border-slate-700 rounded-xl outline-none text-sm font-bold text-white mono">
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[10px] font-bold text-white uppercase ml-1">Notas / Referencia</label>
+          <input type="text" id="me-edit-notas" class="w-full h-10 px-3.5 bg-slate-900 border border-slate-700 rounded-xl outline-none text-xs text-white">
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-700/60 flex gap-2.5 justify-end shrink-0">
+        <button type="button" onclick="cerrarModalEditarMeta()" class="h-10 px-4 bg-slate-800 text-slate-300 rounded-xl text-[11px] font-bold uppercase hover:bg-slate-700 transition-colors">Cancelar</button>
+        <button type="button" onclick="guardarEdicionMeta()" class="h-10 px-5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-[11px] font-black uppercase tracking-wider transition-colors flex items-center gap-1.5">
+          <i class="fas fa-save"></i><span>Guardar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cumplir Meta / Retirar desde Ahorro -->
+  <div id="modal-meta-cumplir" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-[300] flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-black rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border border-emerald-500/40 my-auto">
+      <div class="px-5 py-4 border-b border-slate-700/60 flex items-center justify-between shrink-0 bg-emerald-950/20">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
+            <i class="fas fa-trophy text-emerald-400 text-sm"></i>
+          </div>
+          <div>
+            <h3 class="font-black text-white text-sm uppercase tracking-wider">Cumplir Meta</h3>
+            <p id="modal-me-cumplir-nombre" class="text-[11px] text-emerald-300 font-bold">—</p>
+          </div>
+        </div>
+        <button type="button" onclick="cerrarModalCumplirMeta()" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-800 hover:bg-slate-700 transition-colors text-slate-400"><i class="fas fa-times text-xs"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <input type="hidden" id="modal-me-cumplir-id" value="">
+        <p id="modal-me-cumplir-desc" class="text-xs text-slate-300 leading-relaxed">—</p>
+        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-700/70 space-y-1.5 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Objetivo</span>
+            <span id="modal-me-cumplir-obj" class="font-black text-white mono">—</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Asignado desde Ahorro</span>
+            <span id="modal-me-cumplir-asig" class="font-black text-sky-300 mono">—</span>
+          </div>
+        </div>
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-sky-950/25 border border-sky-500/30 cursor-pointer select-none">
+          <input type="checkbox" id="modal-me-cumplir-ir-venta" class="mt-0.5 w-4 h-4 rounded accent-sky-500 cursor-pointer">
+          <span class="text-[11px] text-slate-200 leading-snug">
+            <strong class="text-sky-300 block">Abrir Venta en Inversiones al confirmar</strong>
+            Para registrar la venta/retiro del activo de <span class="text-sky-300 font-bold">Ahorro</span> que vas a usar y mantener tu saldo al día.
+          </span>
+        </label>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-700/60 flex gap-2.5 justify-end shrink-0">
+        <button type="button" onclick="cerrarModalCumplirMeta()" class="h-10 px-4 bg-slate-800 text-slate-300 rounded-xl text-[11px] font-bold uppercase hover:bg-slate-700 transition-colors">Cancelar</button>
+        <button type="button" onclick="confirmarCumplirMeta()" class="h-10 px-5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[11px] font-black uppercase tracking-wider transition-colors flex items-center gap-1.5">
+          <i class="fas fa-check-double"></i><span>Marcar Cumplida</span>
+        </button>
       </div>
     </div>
   </div>
