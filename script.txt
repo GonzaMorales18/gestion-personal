@@ -211,12 +211,15 @@ function doPost(e) {
     let sheet = ss.getSheetByName('operaciones');
     if (!sheet) {
       sheet = ss.insertSheet('operaciones');
-      sheet.appendRow(['Fecha','Operacion','Tipo','Ticker','Descripcion','Cantidad','Precio','PrecioCompra','TotalARS','PnL','Moneda']);
+      sheet.appendRow(['Fecha','Operacion','Tipo','Ticker','Descripcion','Cantidad','Precio','PrecioCompra','TotalARS','PnL','Moneda','Destino']);
+    } else if (!String(sheet.getRange(1, 12).getValue() || '').trim()) {
+      sheet.getRange(1, 12).setValue('Destino');
     }
     const nextRow = sheet.getLastRow() + 1;
     const formulaCotizacion = data.ticker 
       ? `=GOOGLEFINANCE(CONCAT("BCBA:";D${nextRow}); "price")`
       : "";
+    const destinoVal = String(data.destino || '').toLowerCase().trim() === 'ahorro' ? 'Ahorro' : 'Inversión';
 
     sheet.appendRow([
       data.fecha        ? new Date(data.fecha) : new Date(),
@@ -229,7 +232,8 @@ function doPost(e) {
       data.precioUSD != null ? data.precioUSD : (data.precioCompra != null ? data.precioCompra : 0),
       data.totalARS     || 0,
       data.pnl          || 0,
-      data.moneda       || 'ARS'
+      data.moneda       || 'ARS',
+      destinoVal
     ]);
     return ok();
   }
@@ -283,8 +287,41 @@ function doPost(e) {
           sheet.getRange(rowNum, 9).setValue(nvo.totalARS    || (nvo.cantidad * nvo.precio));
           sheet.getRange(rowNum, 10).setValue(nvo.pnl != null ? nvo.pnl : rows[i][9]);
           sheet.getRange(rowNum, 11).setValue(nvo.moneda || ant.moneda || 'ARS');
+          if (!String(sheet.getRange(1, 12).getValue() || '').trim()) {
+            sheet.getRange(1, 12).setValue('Destino');
+          }
+          const destRaw = nvo.destino || ant.destino || rows[i][11] || 'Inversión';
+          const destNorm = String(destRaw).toLowerCase().trim() === 'ahorro' ? 'Ahorro' : 'Inversión';
+          sheet.getRange(rowNum, 12).setValue(destNorm);
           
           break;
+        }
+      }
+    }
+    return ok();
+  }
+
+  // ── Operaciones: actualizar destino (Inversión / Ahorro) de una posición ───
+  if (data.accion === 'actualizarDestinoPosicion') {
+    const sheet = ss.getSheetByName('operaciones');
+    if (sheet) {
+      if (!String(sheet.getRange(1, 12).getValue() || '').trim()) {
+        sheet.getRange(1, 12).setValue('Destino');
+      }
+      const rows = sheet.getDataRange().getValues();
+      const targetTipo = String(data.tipo || '').trim();
+      const targetTick = String(data.ticker || '').trim().toUpperCase();
+      const targetDesc = String(data.descripcion || '').trim();
+      const targetDestAnt = String(data.destinoAnterior || 'inversion').toLowerCase().trim() === 'ahorro' ? 'ahorro' : 'inversion';
+      const destNuevo = String(data.destinoNuevo || 'inversion').toLowerCase().trim() === 'ahorro' ? 'Ahorro' : 'Inversión';
+
+      for (let i = 1; i < rows.length; i++) {
+        const mismoTipo = String(rows[i][2] || '').trim() === targetTipo;
+        const mismoTick = String(rows[i][3] || '').trim().toUpperCase() === targetTick;
+        const mismoDesc = String(rows[i][4] || '').trim() === targetDesc;
+        const rowDestNorm = String(rows[i][11] || '').toLowerCase().trim() === 'ahorro' ? 'ahorro' : 'inversion';
+        if (mismoTipo && mismoTick && mismoDesc && rowDestNorm === targetDestAnt) {
+          sheet.getRange(i + 1, 12).setValue(destNuevo);
         }
       }
     }

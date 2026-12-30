@@ -12244,9 +12244,19 @@ function getOpDestinoSig(op) {
   return `${fechaDia}||${opTipo}||${tipo}||${ticker}||${plat}||${cant}||${precio}`;
 }
 
+function normalizarDestinoValor(val) {
+  const s = String(val || '').toLowerCase().trim();
+  return s === 'ahorro' ? 'ahorro' : 'inversion';
+}
+
+function formatearDestinoSheet(val) {
+  return normalizarDestinoValor(val) === 'ahorro' ? 'Ahorro' : 'Inversión';
+}
+
 function getDestinoOperacion(op) {
   if (!op) return 'inversion';
   if (op._destino === 'ahorro' || op._destino === 'inversion') return op._destino;
+  if (op.destino && String(op.destino).trim() !== '') return normalizarDestinoValor(op.destino);
   const mapa = _leerMapaDestinoOps();
   const sig = getOpDestinoSig(op);
   if (sig && mapa[sig]) return mapa[sig] === 'ahorro' ? 'ahorro' : 'inversion';
@@ -12255,8 +12265,9 @@ function getDestinoOperacion(op) {
 
 function setDestinoOperacion(op, destino) {
   if (!op) return;
-  const d = destino === 'ahorro' ? 'ahorro' : 'inversion';
+  const d = normalizarDestinoValor(destino);
   op._destino = d;
+  op.destino = formatearDestinoSheet(d);
   const mapa = _leerMapaDestinoOps();
   const sig = getOpDestinoSig(op);
   if (sig) {
@@ -12311,12 +12322,14 @@ function setAhFiltroDestino(filtro) {
   renderTablaAhorros();
 }
 
-function toggleDestinoPosicion(encodedBaseKey, destinoActual) {
+async function toggleDestinoPosicion(encodedBaseKey, destinoActual) {
   const baseKey = decodeURIComponent(encodedBaseKey || '');
   if (!baseKey) return;
   const nuevoDestino = destinoActual === 'ahorro' ? 'inversion' : 'ahorro';
+  const destinoSheet = formatearDestinoSheet(nuevoDestino);
   const mapa = _leerMapaDestinoOps();
   let modificadas = 0;
+  let refOp = null;
 
   (operacionesData || []).forEach(op => {
     const plat = (op.plataforma || op.descripcion || '').trim();
@@ -12325,6 +12338,8 @@ function toggleDestinoPosicion(encodedBaseKey, destinoActual) {
     const opBaseKey = `${op.tipo}||${(op.ticker||'').toUpperCase()}||${plat}||${opMoneda}`;
     if (opBaseKey === baseKey && getDestinoOperacion(op) === destinoActual) {
       op._destino = nuevoDestino;
+      op.destino = destinoSheet;
+      if (!refOp) refOp = op;
       const sig = getOpDestinoSig(op);
       if (sig) mapa[sig] = nuevoDestino;
       modificadas++;
@@ -12332,6 +12347,7 @@ function toggleDestinoPosicion(encodedBaseKey, destinoActual) {
   });
 
   _guardarMapaDestinoOps(mapa);
+  guardarCacheModulo('operaciones', operacionesData);
   renderTablaAhorros();
   renderTablaOperaciones();
   poblarSelectorVenta();
@@ -12343,6 +12359,25 @@ function toggleDestinoPosicion(encodedBaseKey, destinoActual) {
       : `Movido a Capital de Inversión (${modificadas} op.) ✓`,
     'ok'
   );
+
+  // Persistir el cambio en Google Sheets (columna L: Destino) para sincronizar con el teléfono
+  if (refOp) {
+    try {
+      await fetch(scriptURL, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: JSON.stringify({
+          accion: 'actualizarDestinoPosicion',
+          tipo: refOp.tipo || '',
+          ticker: refOp.ticker || '',
+          descripcion: (refOp.plataforma || refOp.descripcion || '').trim(),
+          moneda: refOp.moneda || 'ARS',
+          destinoAnterior: formatearDestinoSheet(destinoActual),
+          destinoNuevo: destinoSheet
+        })
+      });
+    } catch { /* silencioso */ }
+  }
 }
 
 function getResumenCarteraSeparado() {
@@ -14624,6 +14659,7 @@ document.getElementById('ahorrosForm').addEventListener('submit', async e => {
     totalUSD,
     pnl: 0,
     moneda: esUSD ? 'USD' : 'ARS',
+    destino: formatearDestinoSheet(destinoSel),
     _destino: destinoSel
   };
 
@@ -14633,6 +14669,7 @@ document.getElementById('ahorrosForm').addEventListener('submit', async e => {
     setDestinoOperacion(opCompra, destinoSel);
     operacionesData.unshift(opCompra);
     ordenarOperacionesDesc();
+    guardarCacheModulo('operaciones', operacionesData);
     opsPaginaActual = 1;
     ahorrosPaginaActual = 1;
     depurarFuturasComprasCompradas();
@@ -14802,6 +14839,7 @@ document.getElementById('ventaForm').addEventListener('submit', async e => {
     totalUSD,
     pnl,
     moneda:       esUSD ? 'USD' : 'ARS',
+    destino:      formatearDestinoSheet(ventaDestino),
     _destino:     ventaDestino
   };
 
@@ -14811,6 +14849,7 @@ document.getElementById('ventaForm').addEventListener('submit', async e => {
     setDestinoOperacion(nuevaOp, ventaDestino);
     operacionesData.unshift(nuevaOp);
     ordenarOperacionesDesc();
+    guardarCacheModulo('operaciones', operacionesData);
     opsPaginaActual = 1;
     ahorrosPaginaActual = 1;
     renderTablaOperaciones();
@@ -14914,8 +14953,8 @@ async function cargarOperacionesSheet() {
       }
 
       const totalUSD = esDolar ? cant : (cant * (precioUSD || 0));
-
-      return {
+      const colDestino = (r[11] || '').toString().trim();
+      const opObj = {
         _rawIdx: rawIdx,
         fecha:        r[0] || '',
         operacion:    r[1] || 'Compra',
@@ -14930,8 +14969,14 @@ async function cargarOperacionesSheet() {
         totalARS,
         totalUSD,
         pnl,
-        moneda
+        moneda,
+        destino:      colDestino || ''
       };
+      if (colDestino) {
+        opObj._destino = normalizarDestinoValor(colDestino);
+        opObj.destino = formatearDestinoSheet(opObj._destino);
+      }
+      return opObj;
     });
     ordenarOperacionesDesc();
     guardarCacheModulo('operaciones', operacionesData);
@@ -15235,16 +15280,19 @@ async function guardarEdicionOperacion() {
   const precioUSDCalc = operacion === 'Compra' ? (esUSD ? precio : (dOficial > 0 ? Number((precio / dOficial).toFixed(4)) : precioComp)) : (precioComp || 0);
 
   const destinoNuevo = document.getElementById('op-edit-destino')?.value === 'ahorro' ? 'ahorro' : 'inversion';
+  const destinoNuevoSheet = formatearDestinoSheet(destinoNuevo);
   const totalUSDCalc = isDolarActivo(anterior) ? cantidad : (cantidad * precioUSDCalc);
 
   const opActualizada = {
     ...anterior, fecha: fechaISO, operacion, descripcion, plataforma: descripcion,
     cantidad, precio, precioCompra: (precioComp > 0 && Math.abs(precioComp - precio) > 0.01) ? precioComp : precioUSDCalc,
     precioUSD: precioUSDCalc, totalARS, totalUSD: totalUSDCalc, pnl, moneda: esUSD ? 'USD' : 'ARS',
+    destino: destinoNuevoSheet,
     _destino: destinoNuevo
   };
   operacionesData[pendingEditOpIdx] = opActualizada;
   setDestinoOperacion(opActualizada, destinoNuevo);
+  guardarCacheModulo('operaciones', operacionesData);
 
   cerrarModalEditarOp();
   ordenarOperacionesDesc();
@@ -15259,8 +15307,8 @@ async function guardarEdicionOperacion() {
       method: 'POST', mode: 'no-cors',
       body: JSON.stringify({
         accion: 'editarOperacion',
-        anterior: { fecha: anterior.fecha, operacion: anterior.operacion, tipo: anterior.tipo, ticker: anterior.ticker, descripcion: anterior.descripcion, cantidad: anterior.cantidad, precio: anterior.precio },
-        nuevo:    { fecha: fechaISO, operacion, tipo: anterior.tipo, ticker: anterior.ticker, descripcion, cantidad, precio, precioCompra: precioComp, totalARS, pnl, moneda: esUSD ? 'USD' : 'ARS' }
+        anterior: { fecha: anterior.fecha, operacion: anterior.operacion, tipo: anterior.tipo, ticker: anterior.ticker, descripcion: anterior.descripcion, cantidad: anterior.cantidad, precio: anterior.precio, destino: formatearDestinoSheet(getDestinoOperacion(anterior)) },
+        nuevo:    { fecha: fechaISO, operacion, tipo: anterior.tipo, ticker: anterior.ticker, descripcion, cantidad, precio, precioCompra: precioComp, totalARS, pnl, moneda: esUSD ? 'USD' : 'ARS', destino: destinoNuevoSheet }
       })
     });
   } catch { /* silencioso */ }
