@@ -27,7 +27,7 @@
     min-width: 0;
   }
 
-  /* Proporciones de tarjetas en Finanzas (Inicio): Balance 40% (+20%), Inversiones 30% (-10%), Sueldos 30% (-10%) */
+  /* Proporciones de tarjetas en Finanzas (Inicio): Balance 40% (+20%), Inversiones 30% (-10%), Deudas + Metas 30% (-10%) */
   @media (min-width: 1024px) {
     #grid-inicio-finanzas {
       grid-template-columns: 4fr 3fr 3fr !important;
@@ -1638,52 +1638,73 @@
       </div>
       <!-- /Tarjeta Ahorros -->
 
-      <!-- Tarjeta Sueldos -->
-      <div onclick="showSection('sueldos')"
-           id="card-inicio-sueldos"
-           class="group bg-black rounded-2xl border border-slate-700/60 p-4 xl:p-5 cursor-pointer
-                  transition-all duration-200 hover:-translate-y-1 hover:shadow-xl
-                  relative overflow-hidden">
-        <!-- Fondo decorativo sutil -->
-        <div class="absolute inset-0 bg-gradient-to-br from-yellow-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-2xl pointer-events-none"></div>
+      <!-- Columna Deudas + Metas (reemplaza a Sueldos: mismo ancho, dos tarjetas de medio alto) -->
+      <div id="col-inicio-deudas-metas" class="flex flex-col gap-4 min-w-0">
 
-        <!-- Cabecera de la tarjeta -->
-        <div class="flex items-center justify-between mb-4 relative">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-yellow-900/50 flex items-center justify-center">
-              <i class="fas fa-money-bill-wave text-yellow-500 text-xs"></i>
+        <!-- Tarjeta Deudas (Inicio) -->
+        <div onclick="showSection('deudas')" id="card-inicio-deudas"
+             class="group bg-black rounded-2xl border border-slate-700/60 p-4 min-h-[125px] flex-1 relative overflow-hidden cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between">
+          <div class="absolute inset-0 bg-gradient-to-br from-rose-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-2xl pointer-events-none"></div>
+          <div class="flex items-center justify-between mb-2 relative z-10">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded-lg bg-rose-900/50 flex items-center justify-center shrink-0">
+                <i class="fas fa-hand-holding-dollar text-rose-500 text-[10px]"></i>
+              </div>
+              <span class="text-[9px] font-black text-white uppercase tracking-[0.16em]">Deudas</span>
             </div>
-            <span class="text-[10px] font-black text-white uppercase tracking-[0.2em]">Sueldos</span>
+            <i class="fas fa-arrow-right text-[9px] text-slate-500 group-hover:text-rose-400 transition-colors"></i>
           </div>
-          <div class="flex items-center gap-1 text-slate-500 group-hover:text-yellow-400 transition-colors">
-            <span class="text-[9px] font-bold uppercase tracking-widest hidden sm:block">Ver más</span>
-            <i class="fas fa-arrow-right text-[10px]"></i>
+          <div class="relative z-10">
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="flex items-baseline min-w-0">
+                <h3 id="inicio-deudas-total" class="text-xl font-black mono tracking-tighter text-white truncate">--</h3>
+                <span class="text-[9px] font-bold text-slate-400 ml-1 shrink-0">adeudado</span>
+              </div>
+              <span id="inicio-deudas-pct" class="text-[10px] font-black mono text-rose-300 shrink-0">0%</span>
+            </div>
+            <div class="mt-2 mb-1.5 h-1.5 w-full bg-slate-800/80 rounded-full overflow-hidden">
+              <div id="inicio-deudas-bar" class="h-full bg-rose-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[9px] font-bold tracking-wide text-slate-400">
+              <span id="inicio-deudas-cuotas" class="truncate">— cuotas pagadas</span>
+              <span class="shrink-0">Última: <span id="inicio-deudas-ultima" class="mono text-slate-200">—</span></span>
+            </div>
           </div>
         </div>
 
-        <!-- Sueldo mensual -->
-        <div class="relative">
-          <p class="text-[9px] font-bold text-white uppercase tracking-widest mb-1">Último Sueldo Neto</p>
-          <h3 id="inicio-sueldo-neto" class="text-2xl font-black mono tracking-tighter text-white"><span class="skeleton w-32 h-8">&nbsp;</span></h3>
-          <div id="inicio-sueldo-badge" class="mt-1 inline-flex items-center gap-1">
-            <span id="inicio-sueldo-label" class="text-[9px] font-bold uppercase tracking-widest text-white">—</span>
+        <!-- Tarjeta Metas (Inicio) -->
+        <div onclick="showSection('metas')" id="card-inicio-metas"
+             class="group bg-black rounded-2xl border border-slate-700/60 p-4 min-h-[125px] flex-1 relative overflow-hidden cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between">
+          <div class="absolute inset-0 bg-gradient-to-br from-sky-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-2xl pointer-events-none"></div>
+          <div class="flex items-center justify-between mb-2 relative z-10">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-6 h-6 rounded-lg bg-sky-900/50 flex items-center justify-center shrink-0">
+                <i class="fas fa-bullseye text-sky-500 text-[10px]"></i>
+              </div>
+              <span class="text-[9px] font-black text-white uppercase tracking-[0.16em] shrink-0">Próxima Meta</span>
+            </div>
+            <i class="fas fa-arrow-right text-[9px] text-slate-500 group-hover:text-sky-400 transition-colors"></i>
+          </div>
+          <div class="relative z-10">
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="flex items-baseline min-w-0">
+                <h3 id="inicio-meta-monto" class="text-xl font-black mono tracking-tighter text-white shrink-0">--</h3>
+                <span id="inicio-meta-nombre" class="text-[9px] font-bold text-slate-400 ml-1.5 truncate">Sin metas activas</span>
+              </div>
+              <span id="inicio-meta-pct" class="text-[10px] font-black mono text-sky-300 shrink-0">0%</span>
+            </div>
+            <div class="mt-2 mb-1.5 h-1.5 w-full bg-slate-800/80 rounded-full overflow-hidden">
+              <div id="inicio-meta-bar" class="h-full bg-sky-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[9px] font-bold tracking-wide text-slate-400">
+              <span id="inicio-meta-cumpl" class="truncate">Cumplimiento</span>
+              <span class="shrink-0">Fecha: <span id="inicio-meta-fecha" class="mono text-slate-200">—</span></span>
+            </div>
           </div>
         </div>
 
-        <!-- Divisor -->
-        <div class="my-3.5 border-t border-slate-700/60"></div>
-
-        <!-- Incremento -->
-        <div class="flex items-center justify-between">
-          <p class="text-[9px] font-bold text-white uppercase tracking-widest">Variación mensual</p>
-          <p id="inicio-sueldo-var" class="text-xs font-black mono text-green-400 tracking-tight"><span class="skeleton w-20 h-4">&nbsp;</span></p>
-        </div>
-        <div class="mt-2.5 pt-2 border-t border-slate-800/70 flex items-center justify-between text-[9px] font-bold text-slate-400">
-          <span>Equivalente USD</span>
-          <span id="inicio-sueldo-usd-pill" class="mono text-yellow-300 font-black">U$S —</span>
-        </div>
       </div>
-      <!-- /Tarjeta Sueldos -->
+      <!-- /Columna Deudas + Metas -->
 
         </div>
       </div>
@@ -16925,6 +16946,7 @@ function actualizarPosicionClimaScroll() {
 window.addEventListener('scroll', actualizarPosicionClimaScroll, { passive: true });
 
 function actualizarTarjetaFinanzas() {
+  if (typeof renderInicioDeudasMetas === 'function') renderInicioDeudasMetas();
   if (!datosCargados) return;
   // Calcular balance e ingresos del mes actual desde datosHistoricos
   const ahora  = new Date();
@@ -17523,6 +17545,7 @@ function renderGraficosPartidos(filtrados) {
 
 
 window.onload = () => {
+  setTimeout(() => { if (typeof renderInicioDeudasMetas === 'function') renderInicioDeudasMetas(); }, 0);
   setFechaHoy();
   // FIX #12 — restaurar último módulo visitado
   let seccionInicial = 'inicio';
@@ -28882,6 +28905,7 @@ function calcularModeloDeudas() {
 
 function renderDeudasTodo() {
   const modelo = calcularModeloDeudas();
+  if (typeof renderInicioDeudasMetas === 'function') renderInicioDeudasMetas();
 
   // 1. Controles de la barra superior
   const btnHoy  = document.getElementById('btn-deudas-modo-hoy');
@@ -30055,6 +30079,7 @@ async function iniciarMetas() {
 }
 
 function renderMetasResumenEnVivo() {
+  if (typeof renderInicioDeudasMetas === 'function') renderInicioDeudasMetas();
   if (metasIniciado || document.getElementById('section-metas')?.classList.contains('section-active')) {
     renderMetas();
   }
@@ -30220,6 +30245,65 @@ function irAInversionesFiltroAhorro() {
   showSection('ahorros');
   if (typeof setAhFiltroDestino === 'function') setAhFiltroDestino('ahorro');
   if (typeof setAhCompraDestino === 'function') setAhCompraDestino('ahorro');
+}
+
+// ─── Tarjetas Deudas + Próxima Meta del Panel de Control (Inicio) ───────────
+let _inicioDeudasStorageCargado = false;
+function renderInicioDeudasMetas() {
+  const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  const setW = (id, pct) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.max(0, Math.min(100, pct))}%`; };
+
+  // Deudas: total adeudado, progreso de cuotas y fecha de la última cuota
+  try {
+    if (document.getElementById('inicio-deudas-total') && typeof calcularModeloDeudas === 'function') {
+      if (!deudasInitialized && !_inicioDeudasStorageCargado) {
+        _cargarDeudasStorage();
+        _inicioDeudasStorageCargado = true;
+      }
+      const modelo = calcularModeloDeudas();
+      const pagadas = modelo.cuotasPagadasGlobal || 0;
+      const total = modelo.cuotasTotalesGlobal || 0;
+      const pct = total > 0 ? (pagadas / total) * 100 : 100;
+      let ultimaFecha = '';
+      (modelo.prestamosResumen || []).forEach(p => {
+        const f = p.ultima ? p.ultima.fecha : (p.loan.cuotas[p.loan.cuotas.length - 1] || {}).fecha;
+        if (f && f > ultimaFecha) ultimaFecha = f;
+      });
+      setTxt('inicio-deudas-total', _deudasFmtARS(modelo.totalARS, 0));
+      setTxt('inicio-deudas-pct', `${Math.round(pct)}%`);
+      setW('inicio-deudas-bar', pct);
+      setTxt('inicio-deudas-cuotas', `${pagadas} de ${total} cuotas pagadas`);
+      setTxt('inicio-deudas-ultima', ultimaFecha ? _deudasFmtFechaCorta(ultimaFecha) : '—');
+    }
+  } catch (e) {
+    console.warn('No se pudo renderizar la tarjeta de Deudas (Inicio):', e);
+  }
+
+  // Metas: próxima meta activa (#1 de la cascada por vencimiento)
+  try {
+    if (document.getElementById('inicio-meta-monto') && typeof _calcularCascadaMetas === 'function') {
+      _cargarMetasStorage();
+      const cascada = _calcularCascadaMetas(_metasResumenFondo());
+      const p = cascada.activasCalc[0];
+      if (p) {
+        setTxt('inicio-meta-monto', _fmtMetaMoneda(p.calc.obj, p.calc.moneda));
+        setTxt('inicio-meta-nombre', `${METAS_CAT_ICON[p.meta.categoria] || '🎯'} ${p.meta.nombre}`);
+        setTxt('inicio-meta-pct', `${Math.round(p.calc.pct)}%`);
+        setW('inicio-meta-bar', p.calc.pct);
+        setTxt('inicio-meta-cumpl', `${p.calc.pct.toFixed(1)}% cumplido`);
+        setTxt('inicio-meta-fecha', p.calc.fechaLabel);
+      } else {
+        setTxt('inicio-meta-monto', '--');
+        setTxt('inicio-meta-nombre', 'Sin metas activas');
+        setTxt('inicio-meta-pct', '0%');
+        setW('inicio-meta-bar', 0);
+        setTxt('inicio-meta-cumpl', 'Registrá tu primera meta');
+        setTxt('inicio-meta-fecha', '—');
+      }
+    }
+  } catch (e) {
+    console.warn('No se pudo renderizar la tarjeta de Metas (Inicio):', e);
+  }
 }
 
 function renderMetas() {
